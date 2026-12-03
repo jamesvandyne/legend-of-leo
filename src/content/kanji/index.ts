@@ -6,6 +6,7 @@
 // school. See README.md in this folder for the format and its sources.
 
 import grade1 from "./grade1.json";
+import grade2 from "./grade2.json";
 
 export interface KanjiEntry {
   on: string[];
@@ -16,7 +17,7 @@ export interface KanjiEntry {
 export type KanjiTable = Record<string, KanjiEntry>;
 
 /** Kanji data for each grade that has some. */
-export const kanjiByGrade: Record<number, KanjiTable> = { 1: grade1 };
+export const kanjiByGrade: Record<number, KanjiTable> = { 1: grade1, 2: grade2 };
 
 /** Grades that have kanji data, in order. */
 export const availableGrades: readonly number[] = Object.keys(kanjiByGrade).map(Number);

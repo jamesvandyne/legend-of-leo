@@ -29,7 +29,7 @@ describe("reading helpers", () => {
   });
 });
 
-describe.each([[[1]]])("reading rooms for grades %j", (grades) => {
+describe.each([[[1]], [[2]], [[1, 2]]])("reading rooms for grades %j", (grades) => {
   const rooms = readingRooms(grades);
   const entry = (kanji: string) =>
     grades.map((g) => kanjiByGrade[g][kanji]).find((e) => e !== undefined)!;
