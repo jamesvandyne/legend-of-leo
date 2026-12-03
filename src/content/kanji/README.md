@@ -22,7 +22,20 @@ List **every** jōyō reading. A missing reading can turn a correct kanji into
 a wrong answer. When unsure whether a reading is taught in elementary school,
 put it in `later`. That is the safe choice: the kanji just sits out that room.
 
+## Sources
+
+- 常用漢字表 (Bunka-chō, 平成22年11月30日 内閣告示):
+  https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf
+  Used for `on` and `kun`. Okurigana splits follow its examples (生い立ち
+  gives お-う, 舌足らず gives た-る).
+- 音訓の小・中・高等学校段階別割り振り表 (MEXT, 平成29年3月):
+  https://www.mext.go.jp/a_menu/shotou/new-cs/__icsFiles/afieldfile/2017/05/15/1385768.pdf
+  (from https://www.mext.go.jp/a_menu/shotou/new-cs/1385768.htm).
+  Used for `later`: a reading goes in `later` unless the 小学校 column
+  is marked.
+
 ## Status
 
-`grade1.json` was written from model knowledge. It has **not** yet been
-checked against the official tables.
+`grade1.json` was checked against both sources (2026-12-04). All 80 kanji
+list exactly the jōyō readings, and `later` holds exactly the readings
+assigned to 中学校 or 高等学校. Grades 2–6 have no data yet.
