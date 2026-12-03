@@ -6,6 +6,8 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 export default defineConfig({
   plugins: [viteSingleFile()],
   test: {
+    // Only this checkout's tests, not those of git worktrees under .claude/.
+    include: ["tests/**/*.test.ts"],
     passWithNoTests: true,
   },
 });
