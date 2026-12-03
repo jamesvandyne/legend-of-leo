@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import {
+  CORRECT_PER_ROOM,
+  generateRoom,
+  kanjiReading,
+  multiples,
+  oneOf,
+  sums,
+  type RoomKind,
+} from "../../src/content";
+import type { Rng } from "../../src/rng";
+
+/** A repeatable Rng (mulberry32), so failures can be reproduced. */
+function seeded(seed: number): Rng {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const kinds: RoomKind[] = [kanjiReading, multiples, sums];
+
+describe.each(kinds)("$id rooms", (kind) => {
+  it("have 30 squares with exactly 8 correct answers, many times over", () => {
+    const rng = seeded(1);
+    for (let i = 0; i < 200; i++) {
+      const room = generateRoom(kind, undefined, rng, 30);
+      expect(room.cells).toHaveLength(30);
+      expect(room.cells.filter(room.isCorrect)).toHaveLength(CORRECT_PER_ROOM);
+    }
+  });
+
+  it("explain every wrong answer", () => {
+    const room = generateRoom(kind, undefined, seeded(2), 30);
+    const wrong = room.cells.find((c) => !room.isCorrect(c))!;
+    expect(room.explainWrong(wrong)).toContain(wrong);
+  });
+
+  it("never repeat the previous room's question", () => {
+    const rng = seeded(3);
+    let last: string | undefined;
+    for (let i = 0; i < 100; i++) {
+      const room = generateRoom(kind, undefined, rng, 30, last);
+      expect(room.key).not.toBe(last);
+      last = room.key;
+    }
+  });
+});
+
+describe("generateRoom", () => {
+  const leaky: RoomKind = {
+    id: "leaky",
+    question: () => ({
+      key: "even",
+      rule: "Munch even numbers",
+      isCorrect: (c) => +c % 2 === 0,
+      explainWrong: (c) => `${c} is odd`,
+      correctAnswer: () => "2",
+      wrongAnswer: (r) => (r() < 0.5 ? "4" : "3"), // sometimes wrongly correct
+    }),
+  };
+
+  it("redraws wrong answers that are also correct", () => {
+    const room = generateRoom(leaky, undefined, seeded(4), 30);
+    expect(room.cells.filter((c) => c === "4")).toHaveLength(0);
+    expect(room.cells.filter((c) => c === "3")).toHaveLength(30 - CORRECT_PER_ROOM);
+  });
+
+  it("refuses a kind that cannot make a wrong answer", () => {
+    const broken: RoomKind = {
+      ...leaky,
+      question: (o, r) => ({ ...leaky.question(o, r), wrongAnswer: () => "4" }),
+    };
+    expect(() => generateRoom(broken, undefined, seeded(5), 30)).toThrow(/leaky "even"/);
+  });
+
+  it("can mix kinds", () => {
+    const math = oneOf("math", [multiples, sums]);
+    const rng = seeded(6);
+    const keys = new Set(Array.from({ length: 50 }, () => generateRoom(math, undefined, rng, 30).key[0]));
+    expect(keys).toEqual(new Set(["x", "+"]));
+  });
+});
+
+describe("multiples", () => {
+  it("accepts multiples and rejects the rest", () => {
+    const room = generateRoom(multiples, undefined, seeded(7), 30);
+    const n = +room.key.slice(1);
+    expect(room.isCorrect(String(n * 7))).toBe(true);
+    expect(room.isCorrect(String(n * 7 + 1))).toBe(false);
+  });
+});
+
+describe("sums", () => {
+  it("accepts sums that make the target and rejects the rest", () => {
+    const room = generateRoom(sums, undefined, seeded(8), 30);
+    const t = +room.key.slice(1);
+    expect(room.isCorrect(`1+${t - 1}`)).toBe(true);
+    expect(room.isCorrect(`1+${t}`)).toBe(false);
+    expect(room.explainWrong(`1+${t}`)).toContain(`= ${t + 1}`);
+  });
+});
