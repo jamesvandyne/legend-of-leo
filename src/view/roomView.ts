@@ -1,0 +1,102 @@
+// Draws a room: the grid, the HUD, the rule and messages, and the sword
+// swing animation. It reads game state and events and never changes them.
+
+import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
+import { inline, stacked, type Bilingual } from "../text";
+import { strings } from "../text/strings";
+import monsterSvg from "./sprites/monster.svg?raw";
+import playerSvg from "./sprites/player.svg?raw";
+
+const PLAYER = playerSvg.trim();
+/** The player drawn see-through, so the answer under them stays readable. */
+const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
+const MONSTER = monsterSvg.trim();
+const SWING_MS = 600;
+
+export interface RoomView {
+  /** Start showing a new room. `gridStyle` is a CSS class for the squares. */
+  showRoom(rule: Bilingual, gridStyle: string): void;
+  /** Draw the room after a game step, playing animations for its events. */
+  update(previous: RoomState, state: RoomState, events: readonly GameEvent[]): void;
+  render(state: RoomState): void;
+  say(...messages: Bilingual[]): void;
+}
+
+export interface RoomViewElements {
+  grid: HTMLElement;
+  hud: HTMLElement;
+  rule: HTMLElement;
+  message: HTMLElement;
+}
+
+export function createRoomView(
+  el: RoomViewElements,
+  size: number,
+  onTap: (cell: number) => void,
+): RoomView {
+  const squares = Array.from({ length: size }, (_, i) => {
+    const b = document.createElement("button");
+    b.onclick = () => onTap(i);
+    el.grid.append(b);
+    return b;
+  });
+  let current: RoomState | undefined;
+  let swingTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function render(state: RoomState) {
+    current = state;
+    const { cells, player, monster, hearts, streak, config } = state;
+    const full = swordReady(state);
+    squares.forEach((b, i) => {
+      // Leave the player's square alone mid-swing so the animation plays out.
+      if (b.classList.contains("swing") && i === player && b.querySelector(".sword")) return;
+      const answer = cells[i] || "";
+      b.innerHTML =
+        i === player && answer
+          ? answer + PLAYER_OVER_ANSWER
+          : answer + (i === player ? PLAYER : "") + (i === monster ? MONSTER : "");
+      b.setAttribute(
+        "aria-label",
+        (answer || "empty") + (i === player ? ", you" : "") + (i === monster ? ", monster" : ""),
+      );
+    });
+    el.grid.classList.toggle("glow", full);
+    const gauge = [...Array(config.swordStreak).keys()]
+      .map((i) => `<i${i < streak ? ' class="on"' : ""}></i>`)
+      .join("");
+    el.hud.innerHTML =
+      "❤️".repeat(hearts) +
+      "🖤".repeat(config.hearts - hearts) +
+      `　⚔️ <span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span>` +
+      `　${inline(strings.left)}: ${goodLeft(state)}`;
+  }
+
+  function swing(cell: number) {
+    const b = squares[cell];
+    b.classList.add("swing");
+    clearTimeout(swingTimer);
+    swingTimer = setTimeout(() => {
+      b.classList.remove("swing");
+      if (current) render(current);
+    }, SWING_MS);
+  }
+
+  return {
+    showRoom(rule, gridStyle) {
+      clearTimeout(swingTimer);
+      squares.forEach((b) => b.classList.remove("swing"));
+      el.rule.innerHTML = stacked(rule);
+      el.grid.className = gridStyle;
+    },
+    update(previous, state, events) {
+      // Moving away cuts a swing short.
+      if (state.player !== previous.player) squares[previous.player].classList.remove("swing");
+      if (events.some((e) => e.type === "swing")) swing(state.player);
+      render(state);
+    },
+    render,
+    say(...messages) {
+      el.message.innerHTML = inline(...messages);
+    },
+  };
+}
