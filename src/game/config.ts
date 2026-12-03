@@ -18,6 +18,9 @@ export interface GameConfig {
   chaseChance: number;
   playerStart: number;
   monsterStart: number;
+  /** Sword hits that beat the monster, or null for an ordinary room that
+   *  is won by munching every correct answer. */
+  bossHp: number | null;
 }
 
 export const defaultConfig: GameConfig = {
@@ -30,4 +33,8 @@ export const defaultConfig: GameConfig = {
   chaseChance: 0.6,
   playerStart: 0,
   monsterStart: SIZE - 1,
+  bossHp: null,
 };
+
+/** A boss room: won by sword hits, not by clearing the board. */
+export const bossConfig: GameConfig = { ...defaultConfig, bossHp: 3 };

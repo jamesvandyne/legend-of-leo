@@ -11,7 +11,7 @@ import { defaultConfig, type GameConfig } from "./config";
 
 export type { Dir } from "./board";
 export type { GameConfig } from "./config";
-export { defaultConfig } from "./config";
+export { bossConfig, defaultConfig } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
@@ -29,8 +29,10 @@ export interface RoomState {
   readonly hearts: number;
   /** Correct munches in a row, up to config.swordStreak. */
   readonly streak: number;
-  /** True once the room is cleared or every heart is lost. */
+  /** True once the room is cleared, the boss is beaten or every heart is lost. */
   readonly over: boolean;
+  /** Sword hits the boss can still take, or null when the monster is not a boss. */
+  readonly bossHp: number | null;
   readonly invulnerableUntil: number;
   readonly stunnedUntil: number;
   /** The square the player is walking to after a tap, if any. */
@@ -54,6 +56,11 @@ export type GameEvent =
   | { type: "roomClear" }
   | { type: "caught" }
   | { type: "swing" }
+  /** A sword swing hit the boss. */
+  | { type: "bossHit"; hpLeft: number }
+  | { type: "bossDefeated" }
+  /** A boss room ran out of correct answers: call refillBoard() with a new question. */
+  | { type: "boardCleared" }
   | { type: "gameOver" };
 
 export interface StepResult {
@@ -76,6 +83,7 @@ export function createRoom(
     hearts: config.hearts,
     streak: 0,
     over: false,
+    bossHp: config.bossHp,
     invulnerableUntil: 0,
     stunnedUntil: 0,
     walkTarget: null,
@@ -91,6 +99,13 @@ export function goodLeft(state: RoomState): number {
 
 export function swordReady(state: RoomState): boolean {
   return state.streak >= state.config.swordStreak;
+}
+
+/** Put a new question on the board, keeping everything else (hearts, sword,
+ *  positions, boss HP). Used when a boss room runs out of correct answers. */
+export function refillBoard(state: RoomState, rules: RoomRules): RoomState {
+  if (state.over) return state;
+  return { ...state, cells: [...rules.cells], isCorrect: rules.isCorrect };
 }
 
 /** Apply one action. `now` is the current game time in ms. When nothing
@@ -152,8 +167,12 @@ function munch(s: Draft, events: GameEvent[]) {
     s.streak = Math.min(s.config.swordStreak, s.streak + 1);
     events.push({ type: "munchGood", cell, streak: s.streak });
     if (goodLeft(s) === 0) {
-      s.over = true;
-      events.push({ type: "roomClear" });
+      if (s.bossHp === null) {
+        s.over = true;
+        events.push({ type: "roomClear" });
+      } else {
+        events.push({ type: "boardCleared" });
+      }
     }
   } else {
     s.streak = 0;
@@ -179,6 +198,7 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
     s.monster = farthestCorner(s.player);
     s.walkTarget = null;
     events.push({ type: "swing" });
+    if (s.bossHp !== null) hitBoss(s, events);
     return;
   }
   if (now > s.invulnerableUntil) {
@@ -187,6 +207,15 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
     s.monster = farthestCorner(s.player);
     events.push({ type: "caught" });
     loseHeart(s, events);
+  }
+}
+
+function hitBoss(s: Draft, events: GameEvent[]) {
+  s.bossHp = Math.max(0, s.bossHp! - 1);
+  events.push({ type: "bossHit", hpLeft: s.bossHp });
+  if (s.bossHp === 0) {
+    s.over = true;
+    events.push({ type: "bossDefeated" });
   }
 }
 

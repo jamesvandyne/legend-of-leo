@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  bossConfig,
   createRoom,
   defaultConfig,
+  refillBoard,
   goodLeft,
   step,
   swordReady,
@@ -246,5 +248,61 @@ describe("walking to a tapped square", () => {
     const r = run(room([20], { monster: 6, streak: 3 }), [{ type: "walkTo", cell: 14 }]);
     expect(r.types).toEqual(["swing"]);
     expect(r.state.walkTarget).toBeNull();
+  });
+});
+
+describe("boss rooms", () => {
+  const boss = (good: number[], overrides: Partial<RoomState> = {}) => {
+    const cells = Array.from({ length: 30 }, (_, i) => (good.includes(i) ? "o" : "x"));
+    return { ...createRoom({ cells, isCorrect }, 0, bossConfig), ...overrides };
+  };
+
+  it("start with the boss's HP", () => {
+    expect(boss([1]).bossHp).toBe(3);
+    expect(room([1]).bossHp).toBeNull();
+  });
+
+  it("take one HP per sword hit, still knocking the boss away and stunning it", () => {
+    const r = run(boss([20], { monster: 1, streak: 3 }), [right], 1000);
+    expect(r.events).toEqual([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }]);
+    expect(r.state.bossHp).toBe(2);
+    expect(r.state.monster).toBe(29);
+    expect(r.state.stunnedUntil).toBe(4000);
+    expect(r.state.over).toBe(false);
+  });
+
+  it("are won by the last hit", () => {
+    const r = run(boss([20], { monster: 1, streak: 3, bossHp: 1 }), [right], 1000);
+    expect(r.types).toEqual(["swing", "bossHit", "bossDefeated"]);
+    expect(r.state.over).toBe(true);
+  });
+
+  it("are not won by clearing the board: they ask for new answers", () => {
+    const r = run(boss([0]), [munch]);
+    expect(r.types).toEqual(["munchGood", "boardCleared"]);
+    expect(r.state.over).toBe(false);
+  });
+
+  it("hurt like any monster when the sword is not ready", () => {
+    const r = run(boss([20], { monster: 1 }), [right], 1000);
+    expect(r.types).toEqual(["caught"]);
+    expect(r.state.bossHp).toBe(3);
+  });
+});
+
+describe("refillBoard", () => {
+  it("puts a new question on the board and keeps the rest", () => {
+    const s = run(room([0, 1], { monster: 9, hearts: 2 }), [munch, right]).state;
+    const isEven = (c: string) => +c % 2 === 0;
+    const cells = Array.from({ length: 30 }, (_, i) => String(i));
+    const r = refillBoard(s, { cells, isCorrect: isEven });
+    expect(r.cells).toEqual(cells);
+    expect(r.isCorrect("4")).toBe(true);
+    expect([r.player, r.monster, r.hearts, r.streak]).toEqual([1, 9, 2, 1]);
+  });
+
+  it("leaves a finished room alone", () => {
+    const over = run(room([0]), [munch]).state;
+    expect(refillBoard(over, { cells: [], isCorrect })).toBe(over);
   });
 });
