@@ -44,6 +44,16 @@ export function bossStatus(region: Region, cleared: readonly string[]): BossStat
   return region.boss.ready ? "open" : "comingSoon";
 }
 
+/** Whether a room (or the boss) on the map can be played: it must be open or cleared. */
+export function canEnter(region: Region, cleared: readonly string[], id: string): boolean {
+  if (id === region.boss.id) {
+    const boss = bossStatus(region, cleared);
+    return boss === "open" || boss === "cleared";
+  }
+  const i = region.rooms.findIndex((r) => r.id === id);
+  return i >= 0 && roomStatuses(region, cleared)[i] !== "locked";
+}
+
 /** The subject of a boss wave, counting from 0. */
 export function bossWave(region: Region, wave: number): Subject {
   const { waves } = region.boss;

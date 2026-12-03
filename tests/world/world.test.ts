@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossStatus, bossWave, forest, roomStatuses, type Region } from "../../src/world";
+import { bossStatus, bossWave, canEnter, forest, roomStatuses, type Region } from "../../src/world";
 
 const region: Region = {
   id: "test",
@@ -27,6 +27,21 @@ describe("world map", () => {
     const ready = { ...region, boss: { ...region.boss, ready: true } };
     expect(bossStatus(ready, ["a", "b", "c"])).toBe("open");
     expect(bossStatus(ready, ["a", "b", "c", "boss"])).toBe("cleared");
+  });
+
+  it("lets the player enter only open or cleared rooms", () => {
+    expect(canEnter(region, [], "a")).toBe(true);
+    expect(canEnter(region, [], "b")).toBe(false);
+    expect(canEnter(region, ["a"], "b")).toBe(true);
+    expect(canEnter(region, ["a", "b"], "a")).toBe(true);
+    expect(canEnter(region, [], "nowhere")).toBe(false);
+  });
+
+  it("keeps the forest boss shut until all 3 rooms are cleared", () => {
+    expect(canEnter(forest, [], forest.boss.id)).toBe(false);
+    expect(canEnter(forest, ["forest-1", "forest-2"], forest.boss.id)).toBe(false);
+    expect(canEnter(forest, ["forest-1", "forest-2", "forest-3"], forest.boss.id)).toBe(true);
+    expect(canEnter(forest, ["forest-1", "forest-2", "forest-3", "forest-boss"], forest.boss.id)).toBe(true);
   });
 
   it("cycles through the boss's waves", () => {

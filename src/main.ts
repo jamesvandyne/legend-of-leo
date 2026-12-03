@@ -25,7 +25,7 @@ import { createMapView } from "./view/mapView";
 import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
-import { bossStatus, bossWave, findRoom, forest, type Subject } from "./world";
+import { bossStatus, bossWave, canEnter, findRoom, forest, type Subject } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
 /** Where the current room came from: a room on the map, the region's boss, or free play. */
@@ -108,6 +108,7 @@ function openMap() {
 }
 
 function enterMapRoom(roomId: string) {
+  if (!canEnter(forest, progress.cleared, roomId)) return;
   if (roomId === forest.boss.id) {
     route = { kind: "boss" };
   } else {
