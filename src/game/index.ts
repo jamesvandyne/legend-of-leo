@@ -35,14 +35,18 @@ export interface RoomState {
   readonly stunnedUntil: number;
   /** The square the player is walking to after a tap, if any. */
   readonly walkTarget: number | null;
+  /** Game time of the next tap-walk step. */
+  readonly nextWalkAt: number;
+  /** Game time of the next monster step. */
+  readonly nextMonsterAt: number;
 }
 
 export type Action =
   | { type: "move"; dir: Dir }
   | { type: "walkTo"; cell: number }
-  | { type: "walkStep" }
   | { type: "munch" }
-  | { type: "monsterStep" };
+  /** Time has passed: take any tap-walk or monster steps that are due. */
+  | { type: "tick" };
 
 export type GameEvent =
   | { type: "munchGood"; cell: string; streak: number }
@@ -57,7 +61,12 @@ export interface StepResult {
   events: GameEvent[];
 }
 
-export function createRoom(rules: RoomRules, config: GameConfig = defaultConfig): RoomState {
+/** A new room starting at game time `now`. */
+export function createRoom(
+  rules: RoomRules,
+  now = 0,
+  config: GameConfig = defaultConfig,
+): RoomState {
   return {
     config,
     isCorrect: rules.isCorrect,
@@ -70,6 +79,8 @@ export function createRoom(rules: RoomRules, config: GameConfig = defaultConfig)
     invulnerableUntil: 0,
     stunnedUntil: 0,
     walkTarget: null,
+    nextWalkAt: now,
+    nextMonsterAt: now + config.monsterStepMs,
   };
 }
 
@@ -82,9 +93,13 @@ export function swordReady(state: RoomState): boolean {
   return state.streak >= state.config.swordStreak;
 }
 
-/** Apply one action. `now` is the current time in ms. */
+/** Apply one action. `now` is the current game time in ms. When nothing
+ *  happens the same state object is returned, so callers can skip work. */
 export function step(state: RoomState, action: Action, now: number, rng: Rng): StepResult {
   if (state.over) return { state, events: [] };
+  if (action.type === "tick" && !walkDue(state, now) && now < state.nextMonsterAt) {
+    return { state, events: [] };
+  }
   const s: Draft = { ...state, cells: [...state.cells] };
   const events: GameEvent[] = [];
   switch (action.type) {
@@ -97,14 +112,16 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
       s.walkTarget = action.cell === s.player ? null : action.cell;
       walkStep(s, now, events);
       break;
-    case "walkStep":
-      walkStep(s, now, events);
-      break;
     case "munch":
       munch(s, events);
       break;
-    case "monsterStep":
-      monsterStep(s, now, rng, events);
+    case "tick":
+      if (walkDue(s, now)) walkStep(s, now, events);
+      if (now >= s.nextMonsterAt && !s.over) {
+        // Keep the monster on a steady beat, skipping any missed beats.
+        while (s.nextMonsterAt <= now) s.nextMonsterAt += s.config.monsterStepMs;
+        monsterStep(s, now, rng, events);
+      }
       break;
   }
   return { state: s, events };
@@ -117,9 +134,12 @@ function moveTo(s: Draft, cell: number, now: number, events: GameEvent[]) {
   checkContact(s, now, events);
 }
 
+const walkDue = (s: RoomState, now: number) => s.walkTarget !== null && now >= s.nextWalkAt;
+
 function walkStep(s: Draft, now: number, events: GameEvent[]) {
   if (s.walkTarget === null) return;
   const target = s.walkTarget;
+  s.nextWalkAt = now + s.config.walkStepMs;
   moveTo(s, stepToward(s.player, target), now, events);
   if (s.player === target || s.over) s.walkTarget = null;
 }

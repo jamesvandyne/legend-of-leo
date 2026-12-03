@@ -113,7 +113,7 @@ describe("munching", () => {
 
   it("ignores every action once the room is over", () => {
     const over = run(room([0]), [munch]).state;
-    const r = run(over, [right, munch, { type: "monsterStep" }]);
+    const r = run(over, [right, munch, { type: "tick" }], 10_000);
     expect(r.state).toBe(over);
     expect(r.events).toEqual([]);
   });
@@ -157,25 +157,49 @@ describe("meeting the monster", () => {
 });
 
 describe("monster steps", () => {
-  const monsterStep: Action = { type: "monsterStep" };
+  // Rooms start at game time 0, so the first monster step is due at 1600.
+  const tick: Action = { type: "tick" };
+  const beat = defaultConfig.monsterStepMs;
+
+  it("waits a full beat before the first step", () => {
+    const s = room([20]);
+    const r = step(s, tick, beat - 1, seq(0));
+    expect(r.state).toBe(s);
+  });
 
   it("chases the player when the roll is under the chase chance", () => {
-    const r = run(room([20]), [monsterStep], 1000, seq(defaultConfig.chaseChance - 0.01));
+    const r = run(room([20]), [tick], beat, seq(defaultConfig.chaseChance - 0.01));
     expect(r.state.monster).toBe(23); // up from 29 ties with left; up wins
   });
 
   it("wanders to a random neighbor otherwise", () => {
-    const r = run(room([20]), [monsterStep], 1000, seq(0.9, 0.6)); // neighbors of 29: [23, 28]
+    const r = run(room([20]), [tick], beat, seq(0.9, 0.6)); // neighbors of 29: [23, 28]
     expect(r.state.monster).toBe(28);
   });
 
-  it("stays put while stunned", () => {
-    const r = run(room([20], { stunnedUntil: 4000 }), [monsterStep], 3999, seq(0));
+  it("steps once per beat", () => {
+    let s = room([20]);
+    s = step(s, tick, beat, seq(0)).state;
+    s = step(s, tick, beat + 1, seq(0)).state;
+    expect(s.monster).toBe(23);
+    s = step(s, tick, 2 * beat, seq(0)).state;
+    expect(s.monster).toBe(17);
+  });
+
+  it("takes one step, not several, after missed beats", () => {
+    const r = run(room([20]), [tick], 5 * beat, seq(0));
+    expect(r.state.monster).toBe(23);
+    expect(r.state.nextMonsterAt).toBe(6 * beat);
+  });
+
+  it("stays put while stunned, but keeps its beat", () => {
+    const r = run(room([20], { stunnedUntil: 4000 }), [tick], 3999, seq(0));
     expect(r.state.monster).toBe(29);
+    expect(r.state.nextMonsterAt).toBe(3 * beat);
   });
 
   it("catches the player by stepping onto them", () => {
-    const r = run(room([20], { player: 23 }), [monsterStep], 1000, seq(0));
+    const r = run(room([20], { player: 23 }), [tick], beat, seq(0));
     expect(r.types).toEqual(["caught"]);
   });
 });
@@ -187,11 +211,23 @@ describe("walking to a tapped square", () => {
     expect(r.state.walkTarget).toBe(14);
   });
 
-  it("stops once it arrives", () => {
-    const walk: Action = { type: "walkStep" };
-    const r = run(room([20]), [{ type: "walkTo", cell: 14 }, walk, walk, walk, walk]);
-    expect(r.state.player).toBe(14);
-    expect(r.state.walkTarget).toBeNull();
+  it("steps every 180ms and stops once it arrives", () => {
+    // Keep the monster out of the way.
+    let s = run(room([20], { nextMonsterAt: Infinity }), [{ type: "walkTo", cell: 14 }]).state;
+    const tickAt = (now: number) => (s = step(s, { type: "tick" }, now, seq()).state);
+    tickAt(1179);
+    expect(s.player).toBe(6);
+    tickAt(1180);
+    expect(s.player).toBe(12);
+    tickAt(1360);
+    tickAt(1540);
+    expect(s.player).toBe(14);
+    expect(s.walkTarget).toBeNull();
+  });
+
+  it("keeps walking while the player munches or uses the keys", () => {
+    const r = run(room([20], { nextMonsterAt: Infinity }), [{ type: "walkTo", cell: 14 }, munch, right]);
+    expect(r.state.walkTarget).toBe(14);
   });
 
   it("does nothing when the target is the player's own square", () => {

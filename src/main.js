@@ -2,10 +2,12 @@ const rooms={"か":"日火花下","し":"四子","き":"木気","せい":"正生
 const others=[..."一右雨円王音貝学休玉金空月犬見五左三山車手十出森人水夕石赤千川先早草足村大男竹中虫町天田土二年白八百文本名立力林六七入"];
 import {SIZE} from './game/board';
 import {createRoom,step,goodLeft,swordReady} from './game';
+import {createClock} from './app/clock';
 const fox='<svg viewBox="0 0 20 20"><path d="M6 10L2 19H14L12 10Z" fill="#c0392b"/><path d="M6 12H12V18H6Z" fill="#2f5fa8"/><path d="M6 15H12V16H6Z" fill="#6b4423"/><path d="M6 18H8V20H6zM10 18H12V20H10z" fill="#4a2f1b"/><path d="M3 1L7 4H11L15 1V8L9 13L3 8Z" fill="#ee8a2e"/><path d="M5 9L9 13L13 9L9 10Z" fill="#fff"/><path d="M6 7h1.5v1.5H6zM10.5 7H12v1.5h-1.5z" fill="#222"/><g class="sword"><path class="blade" d="M16 2L17.5 0L19 2V12H16Z" fill="#e8eef5" stroke="#44505c" stroke-width=".6"/><path d="M14.5 12h6v1.5h-6z" fill="#e0b030"/><path d="M16.7 13.5h1.6V17h-1.6z" fill="#6b4423"/><circle cx="17" cy="14" r="1.6" fill="#ee8a2e"/></g></svg>';
 const blob='<svg viewBox="0 0 10 10"><path d="M1 9Q0 2 5 2T9 9Z" fill="#7a4bb5"/><path d="M3 5h1.3v1.6H3zM5.8 5h1.3v1.6H5.8z" fill="#fff"/></svg>';
 const $=id=>document.getElementById(id),rand=a=>a[Math.random()*a.length|0];
-let key,last,mode='k',isGood,wrong,state,walk,swingT;
+let key,last,mode='k',isGood,wrong,state,swingT;
+const clock=createClock();
 const int=(a,b)=>a+(Math.random()*(b-a+1)|0);
 function mathRoom(){
  let k,good,bad;
@@ -32,13 +34,13 @@ function kanjiRoom(){
 }
 const cellsEl=[...Array(SIZE)].map((_,i)=>{const b=document.createElement('button');b.onclick=()=>tap(i);$('grid').append(b);return b});
 function start(){
- stopWalk();clearTimeout(swingT);cellsEl.forEach(b=>b.classList.remove('swing'));
+ clearTimeout(swingT);cellsEl.forEach(b=>b.classList.remove('swing'));
  $('mk').setAttribute('aria-pressed',mode==='k');$('mm').setAttribute('aria-pressed',mode==='m');
  const [yes,no]=mode==='k'?kanjiRoom():mathRoom();
  const good=new Set;while(good.size<8)good.add(Math.random()*SIZE|0);
  const cells=cellsEl.map((_,i)=>good.has(i)?yes():no());
  $('grid').className=mode;
- state=createRoom({cells,isCorrect:isGood});
+ state=createRoom({cells,isCorrect:isGood},clock.now());
  say('Ready? / じゅんびはいい？');draw();
 }
 const say=t=>$('msg').innerHTML=t;
@@ -71,7 +73,8 @@ function message(events){
  return t;
 }
 function dispatch(action){
- const from=state.player,r=step(state,action,Date.now(),Math.random);
+ const from=state.player,r=step(state,action,clock.now(),Math.random);
+ if(r.state===state)return;
  state=r.state;
  if(state.player!==from)cellsEl[from].classList.remove('swing');
  if(r.events.some(e=>e.type==='swing'))swing();
@@ -80,11 +83,8 @@ function dispatch(action){
 }
 function swing(){const b=cellsEl[state.player];b.classList.add('swing');clearTimeout(swingT);swingT=setTimeout(()=>{b.classList.remove('swing');draw()},600)}
 const munch=()=>dispatch({type:'munch'});
-const walking=()=>state.walkTarget!==null&&!state.over;
-const stopWalk=()=>{clearInterval(walk);walk=null};
-function tap(i){stopWalk();if(state.over)return say(text.pressNew);if(i===state.player)return munch();
- dispatch({type:'walkTo',cell:i});
- if(walking())walk=setInterval(()=>{dispatch({type:'walkStep'});if(!walking())stopWalk()},state.config.walkStepMs)}
+// Tapping a square walks there; tapping your own square stops walking and munches.
+function tap(i){if(state.over)return say(text.pressNew);const own=i===state.player;dispatch({type:'walkTo',cell:i});if(own)munch()}
 addEventListener('keydown',e=>{
  const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
  if(d!==undefined){e.preventDefault();dispatch({type:'move',dir:d})}
@@ -92,5 +92,5 @@ addEventListener('keydown',e=>{
 });
 for(const [id,v] of [['mk','k'],['mm','m']])$(id).onclick=e=>{e.target.blur();mode=v;last=null;start()};
 $('eat').onclick=munch;$('new').onclick=e=>{e.target.blur();start()};
-setInterval(()=>{if(!document.hidden)dispatch({type:'monsterStep'})},1600);
 start();
+clock.start(()=>dispatch({type:'tick'}));
