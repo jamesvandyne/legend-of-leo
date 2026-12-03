@@ -11,7 +11,7 @@ function memoryStorage(initial: Record<string, string> = {}): ProgressStorage & 
   return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => void (data[k] = v) };
 }
 
-const KEY = "kanji-muncher/progress";
+const KEY = "legend-of-leo/progress";
 
 describe("progress", () => {
   it("starts fresh with the first available grade", () => {
@@ -24,6 +24,14 @@ describe("progress", () => {
     saveProgress(storage, { cleared: ["forest-1"], grades: [1, 2] });
     expect(JSON.parse(storage.data[KEY]).version).toBe(1);
     expect(loadProgress(storage, [1, 2])).toEqual({ cleared: ["forest-1"], grades: [1, 2] });
+  });
+
+  it("carries over a save from before the rename", () => {
+    const old = JSON.stringify({ version: 1, cleared: ["forest-1"], grades: [2] });
+    const storage = memoryStorage({ "kanji-muncher/progress": old });
+    expect(loadProgress(storage, [1, 2])).toEqual({ cleared: ["forest-1"], grades: [2] });
+    saveProgress(storage, { cleared: ["forest-1", "forest-2"], grades: [2] });
+    expect(loadProgress(storage, [1, 2]).cleared).toEqual(["forest-1", "forest-2"]);
   });
 
   it("drops saved grades that no longer have data", () => {

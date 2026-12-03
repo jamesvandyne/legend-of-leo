@@ -14,7 +14,9 @@ export interface Progress {
 /** The parts of localStorage this module uses, so tests can pass a fake. */
 export type ProgressStorage = Pick<Storage, "getItem" | "setItem">;
 
-const KEY = "kanji-muncher/progress";
+const KEY = "legend-of-leo/progress";
+/** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
+const OLD_KEY = "kanji-muncher/progress";
 const VERSION = 1;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
@@ -29,7 +31,7 @@ export function loadProgress(
   const fresh = freshProgress([availableGrades[0]]);
   let saved: unknown;
   try {
-    saved = JSON.parse(storage?.getItem(KEY) ?? "null");
+    saved = JSON.parse(storage?.getItem(KEY) ?? storage?.getItem(OLD_KEY) ?? "null");
   } catch {
     return fresh;
   }

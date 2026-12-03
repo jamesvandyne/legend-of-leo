@@ -8,14 +8,16 @@ export interface SoundSettings {
 
 export type SettingsStorage = Pick<Storage, "getItem" | "setItem">;
 
-const KEY = "kanji-muncher/sound";
+const KEY = "legend-of-leo/sound";
+/** Where settings lived when the game was called Kanji Muncher; still read so they carry over. */
+const OLD_KEY = "kanji-muncher/sound";
 const VERSION = 1;
 
 export const defaultSoundSettings: SoundSettings = { effects: true, music: true };
 
 export function loadSoundSettings(storage: SettingsStorage | undefined): SoundSettings {
   try {
-    const s = JSON.parse(storage?.getItem(KEY) ?? "null");
+    const s = JSON.parse(storage?.getItem(KEY) ?? storage?.getItem(OLD_KEY) ?? "null");
     if (s?.version === VERSION && typeof s.effects === "boolean" && typeof s.music === "boolean") {
       return { effects: s.effects, music: s.music };
     }
