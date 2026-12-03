@@ -20,3 +20,10 @@
 - Grade selection and grades 2-6 data
 - Pixel art, sound, playtesting with kids
 - Check kanji readings against an official list (current ones were written from model knowledge)
+
+## Git / PRs
+
+- Do not add the "Generated with Claude Code" footer to PR bodies.
+- Commit subjects are in the imperative mood ("Add photo map", not "Added").
+- One thing per commit, and each commit is atomic. Never mix refactoring with functional changes in the same commit.
+- Clean up mistakes by rewriting history (fixup/amend/rebase) rather than adding "fix typo" commits.
