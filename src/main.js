@@ -1,5 +1,6 @@
 const rooms={"か":"日火花下","し":"四子","き":"木気","せい":"正生青","しょう":"小正生","こう":"口校","ひ":"日火"};
 const others=[..."一右雨円王音貝学休玉金空月犬見五左三山車手十出森人水夕石赤千川先早草足村大男竹中虫町天田土二年白八百文本名立力林六七入"];
+import {SIZE,neighbors as near,neighbor,stepToward,farthestCorner,closest} from './game/board';
 const fox='<svg viewBox="0 0 20 20"><path d="M6 10L2 19H14L12 10Z" fill="#c0392b"/><path d="M6 12H12V18H6Z" fill="#2f5fa8"/><path d="M6 15H12V16H6Z" fill="#6b4423"/><path d="M6 18H8V20H6zM10 18H12V20H10z" fill="#4a2f1b"/><path d="M3 1L7 4H11L15 1V8L9 13L3 8Z" fill="#ee8a2e"/><path d="M5 9L9 13L13 9L9 10Z" fill="#fff"/><path d="M6 7h1.5v1.5H6zM10.5 7H12v1.5h-1.5z" fill="#222"/><g class="sword"><path class="blade" d="M16 2L17.5 0L19 2V12H16Z" fill="#e8eef5" stroke="#44505c" stroke-width=".6"/><path d="M14.5 12h6v1.5h-6z" fill="#e0b030"/><path d="M16.7 13.5h1.6V17h-1.6z" fill="#6b4423"/><circle cx="17" cy="14" r="1.6" fill="#ee8a2e"/></g></svg>';
 const blob='<svg viewBox="0 0 10 10"><path d="M1 9Q0 2 5 2T9 9Z" fill="#7a4bb5"/><path d="M3 5h1.3v1.6H3zM5.8 5h1.3v1.6H5.8z" fill="#fff"/></svg>';
 const $=id=>document.getElementById(id),rand=a=>a[Math.random()*a.length|0];
@@ -28,15 +29,15 @@ function kanjiRoom(){
  wrong=c=>`Oops! ${c} is not read ${key}. / ざんねん！「${c}」は「${key}」と<ruby>読<rt>よ</rt></ruby>まないよ。`;
  return[()=>rand([...rooms[key]]),()=>rand(others)];
 }
-const cellsEl=[...Array(30)].map((_,i)=>{const b=document.createElement('button');b.onclick=()=>tap(i);$('grid').append(b);return b});
+const cellsEl=[...Array(SIZE)].map((_,i)=>{const b=document.createElement('button');b.onclick=()=>tap(i);$('grid').append(b);return b});
 function start(){
  clearInterval(walk);streak=0;dizzy=0;clearTimeout(swingT);cellsEl.forEach(b=>b.classList.remove('swing'));
  $('mk').setAttribute('aria-pressed',mode==='k');$('mm').setAttribute('aria-pressed',mode==='m');
  const [yes,no]=mode==='k'?kanjiRoom():mathRoom();
- const good=new Set;while(good.size<8)good.add(Math.random()*30|0);
+ const good=new Set;while(good.size<8)good.add(Math.random()*SIZE|0);
  cells=cellsEl.map((_,i)=>good.has(i)?yes():no());
  $('grid').className=mode;
- p=0;m=29;hearts=3;over=false;safe=0;
+ p=0;m=SIZE-1;hearts=3;over=false;safe=0;
  say('Ready? / じゅんびはいい？');draw();
 }
 const say=t=>$('msg').innerHTML=t;
@@ -49,12 +50,10 @@ function draw(){
 function end(t){over=true;say(t)}
 function hurt(t){hearts--;if(!hearts)end(t+' Game over. / ゲームオーバー');else say(t)}
 function swing(){stopWalk();const b=cellsEl[p];b.classList.add('swing');clearTimeout(swingT);swingT=setTimeout(()=>{b.classList.remove('swing');draw()},600)}
-const far=()=>[0,5,24,29].sort((a,b)=>dist(b,p)-dist(a,p))[0];
+const far=()=>farthestCorner(p);
 function caught(){if(over||p!==m||Date.now()<dizzy)return;
  if(streak>=3){streak=0;dizzy=Date.now()+3000;m=far();swing();say('Swing! The monster is dizzy. / えいっ！モンスターは<ruby>目<rt>め</rt></ruby>を<ruby>回<rt>まわ</rt></ruby>しているよ。');return}
  if(Date.now()>safe){stopWalk();safe=Date.now()+2000;m=far();hurt('A monster got you! / モンスターにつかまった！')}}
-const dist=(a,b)=>Math.abs(a%6-b%6)+Math.abs((a/6|0)-(b/6|0));
-const near=i=>[i-6,i+6,i%6?i-1:-1,i%6<5?i+1:-1].filter(n=>n>=0&&n<30);
 function move(n){if(over||n==null)return;cellsEl[p].classList.remove('swing');p=n;caught();draw()}
 function munch(){
  const c=cells[p];if(over||!c)return;cells[p]='';
@@ -65,14 +64,14 @@ function munch(){
 let walk,streak=0,dizzy=0,swingT;
 const stopWalk=()=>{clearInterval(walk);walk=null};
 function tap(i){stopWalk();if(over)return say('Press New room. / 「<ruby>新<rt>あたら</rt></ruby>しい<ruby>部屋<rt>へや</rt></ruby>」をおしてね。');if(i===p)return munch();
- const step=()=>{move(near(p).sort((a,b)=>dist(a,i)-dist(b,i))[0]);if(p===i||over)stopWalk()};
+ const step=()=>{move(stepToward(p,i));if(p===i||over)stopWalk()};
  walk=0;step();if(walk===0)walk=setInterval(step,180)}
 addEventListener('keydown',e=>{
- const d={ArrowUp:p-6,ArrowDown:p+6,ArrowLeft:p%6?p-1:-1,ArrowRight:p%6<5?p+1:-1}[e.key];
- if(d!==undefined){e.preventDefault();if(near(p).includes(d))move(d)}
+ const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+ if(d!==undefined){e.preventDefault();move(neighbor(p,d))}
  else if(e.key===' '){e.preventDefault();munch()}
 });
 for(const [id,v] of [['mk','k'],['mm','m']])$(id).onclick=e=>{e.target.blur();mode=v;last=null;start()};
 $('eat').onclick=munch;$('new').onclick=e=>{e.target.blur();start()};
-setInterval(()=>{if(over||document.hidden)return;if(Date.now()<dizzy)return;const n=near(m);m=Math.random()<.6?n.sort((a,b)=>dist(a,p)-dist(b,p))[0]:rand(n);caught();draw()},1600);
+setInterval(()=>{if(over||document.hidden)return;if(Date.now()<dizzy)return;const n=near(m);m=Math.random()<.6?closest(n,p):rand(n);caught();draw()},1600);
 start();
