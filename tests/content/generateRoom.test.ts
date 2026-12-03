@@ -20,20 +20,25 @@ function seeded(seed: number): Rng {
   };
 }
 
-const kinds: RoomKind[] = [kanjiReading, multiples, sums];
+// Each kind with the options to test it with.
+const kinds: { kind: RoomKind<any>; options: unknown }[] = [
+  { kind: kanjiReading, options: { grades: [1] } },
+  { kind: multiples, options: undefined },
+  { kind: sums, options: undefined },
+];
 
-describe.each(kinds)("$id rooms", (kind) => {
+describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
   it("have 30 squares with exactly 8 correct answers, many times over", () => {
     const rng = seeded(1);
     for (let i = 0; i < 200; i++) {
-      const room = generateRoom(kind, undefined, rng, 30);
+      const room = generateRoom(kind, options, rng, 30);
       expect(room.cells).toHaveLength(30);
       expect(room.cells.filter(room.isCorrect)).toHaveLength(CORRECT_PER_ROOM);
     }
   });
 
   it("explain every wrong answer", () => {
-    const room = generateRoom(kind, undefined, seeded(2), 30);
+    const room = generateRoom(kind, options, seeded(2), 30);
     const wrong = room.cells.find((c) => !room.isCorrect(c))!;
     expect(room.explainWrong(wrong)).toContain(wrong);
   });
@@ -42,7 +47,7 @@ describe.each(kinds)("$id rooms", (kind) => {
     const rng = seeded(3);
     let last: string | undefined;
     for (let i = 0; i < 100; i++) {
-      const room = generateRoom(kind, undefined, rng, 30, last);
+      const room = generateRoom(kind, options, rng, 30, last);
       expect(room.key).not.toBe(last);
       last = room.key;
     }

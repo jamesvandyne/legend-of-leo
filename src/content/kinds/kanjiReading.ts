@@ -1,36 +1,35 @@
 import { pick } from "../../rng";
+import { readingRooms, type ReadingRoom } from "../kanji";
 import type { RoomKind } from "../types";
 
-// Grade 1 readings, written from model knowledge and not yet checked
-// against an official list. `others` are grade 1 kanji used as wrong
-// answers; none of them has any of the readings in `rooms`.
-const rooms: Record<string, string> = {
-  か: "日火花下",
-  し: "四子",
-  き: "木気",
-  せい: "正生青",
-  しょう: "小正生",
-  こう: "口校",
-  ひ: "日火",
-};
-const others = [
-  ..."一右雨円王音貝学休玉金空月犬見五左三山車手十出森人水夕石赤千川先早草足村大男竹中虫町天田土二年白八百文本名立力林六七入",
-];
+export interface KanjiReadingOptions {
+  /** School grades whose kanji appear, such as [1] or [1, 2]. */
+  grades: readonly number[];
+}
+
+const roomsByGrades = new Map<string, ReadingRoom[]>();
+
+function roomsFor(grades: readonly number[]): ReadingRoom[] {
+  const key = [...grades].sort().join(",");
+  let rooms = roomsByGrades.get(key);
+  if (!rooms) roomsByGrades.set(key, (rooms = readingRooms(grades)));
+  if (rooms.length === 0) throw new Error(`No reading rooms for grades ${key}`);
+  return rooms;
+}
 
 /** Munch every kanji with a given reading. */
-export const kanjiReading: RoomKind = {
+export const kanjiReading: RoomKind<KanjiReadingOptions> = {
   id: "kanjiReading",
-  question(_options, rng) {
-    const reading = pick(rng, Object.keys(rooms));
-    const kanji = rooms[reading];
+  question({ grades }, rng) {
+    const { reading, correct, wrong } = pick(rng, roomsFor(grades));
     return {
       key: reading,
       rule: `Munch every kanji read 「${reading}」<br>「${reading}」と<ruby>読<rt>よ</rt></ruby>む<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！`,
-      isCorrect: (c) => kanji.includes(c),
+      isCorrect: (c) => correct.includes(c),
       explainWrong: (c) =>
         `Oops! ${c} is not read ${reading}. / ざんねん！「${c}」は「${reading}」と<ruby>読<rt>よ</rt></ruby>まないよ。`,
-      correctAnswer: (r) => pick(r, [...kanji]),
-      wrongAnswer: (r) => pick(r, others),
+      correctAnswer: (r) => pick(r, correct),
+      wrongAnswer: (r) => pick(r, wrong),
     };
   },
 };

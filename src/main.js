@@ -7,12 +7,12 @@ const blob='<svg viewBox="0 0 10 10"><path d="M1 9Q0 2 5 2T9 9Z" fill="#7a4bb5"/
 const $=id=>document.getElementById(id);
 let last,mode='k',wrong,state,swingT;
 const clock=createClock();
-const kinds={k:kanjiReading,m:oneOf('math',[multiples,sums])};
+const kinds={k:[kanjiReading,{grades:[1]}],m:[oneOf('math',[multiples,sums]),undefined]};
 const cellsEl=[...Array(SIZE)].map((_,i)=>{const b=document.createElement('button');b.onclick=()=>tap(i);$('grid').append(b);return b});
 function start(){
  clearTimeout(swingT);cellsEl.forEach(b=>b.classList.remove('swing'));
  $('mk').setAttribute('aria-pressed',mode==='k');$('mm').setAttribute('aria-pressed',mode==='m');
- const room=generateRoom(kinds[mode],undefined,Math.random,SIZE,last);
+ const [kind,options]=kinds[mode],room=generateRoom(kind,options,Math.random,SIZE,last);
  last=room.key;wrong=room.explainWrong;$('rule').innerHTML=room.rule;
  $('grid').className=mode;
  state=createRoom(room,clock.now());
