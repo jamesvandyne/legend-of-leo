@@ -9,17 +9,27 @@
 - Instructions are shown in English and Japanese together. Japanese uses simple kanji with furigana; harder words stay in kana. Answer squares have no furigana.
 - Classic chasing monster; 3 hearts. Current monster speed (1.6s per step) was playtested as good.
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
-- Progress: world map. First target is one forest region with 3 rooms and a boss (swing hits could damage the boss).
+- Progress: world map. The forest region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) stays alongside the map and does not affect progress.
+- Boss: 3 HP, and each sword hit takes 1 (still knocked away and stunned). Clearing the board does not win a boss room; a new question wave appears, alternating kanji and math. Same speed and hearts as normal rooms. Not playtested yet.
+- Kanji data lists every jōyō reading of each kanji. Readings not taught in elementary school (per MEXT's 割り振り表) are marked `later`: they are never correct, and a kanji with one never appears as a distractor for it. When unsure, mark a reading `later`.
 
 ## State
-`index.html` is a single-file prototype with grade 1 kanji rooms and math rooms.
+A Vite + TypeScript project; `npm run build` makes one self-contained `dist/index.html`. See `docs/architecture-plan.md` for the design.
+- `src/game`: pure room rules (`createRoom`, `step`, boss HP, board refill). No DOM; time and randomness are passed in.
+- `src/content`: room kinds (kanji readings, multiples, sums) behind `generateRoom`, which enforces the distractor rule. Kanji data is `src/content/kanji/gradeN.json`, picked up automatically, with verification notes in `notes/gradeN.md`.
+- `src/text`: every bilingual string in `strings.ts`, with furigana markup like `読{よ}む`.
+- `src/view`, `src/input`: drawing (room, map, grade picker, SVG sprites) and keyboard input.
+- `src/world`: the forest region (`forest.json`), unlock rules, and saved progress in localStorage (versioned).
+- `src/app`: the single game clock and grade selection; `src/main.ts` wires it all together.
+- Grades 1 and 2 are verified against the official tables. Grades 3–6 are being added in separate sessions, one branch per grade.
+- `npm test` runs the Vitest suite in `tests/`.
 
 ## Next
-- Map, third room, boss, saved progress
-- Move question data into separate data files (note: fetch() of local files needs a local server)
-- Grade selection and grades 2-6 data
-- Pixel art, sound, playtesting with kids
-- Check kanji readings against an official list (current ones were written from model knowledge)
+- Merge grades 3–6 data as each is ready
+- Playtest the boss and the map with kids (boss HP, wave length, speed)
+- Pixel art and sound
+- More math kinds: differences, times tables
+- More regions after the forest
 
 ## Git / PRs
 
