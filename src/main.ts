@@ -1,5 +1,6 @@
 // Wires the game together: content makes a room, the game core plays it,
-// the view draws it, and input and the clock drive it.
+// the view draws it, and input and the clock drive it. The world map picks
+// which room to play and remembers which rooms are cleared.
 
 import { createClock } from "./app/clock";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
@@ -16,24 +17,29 @@ import { createRoom, step, type Action, type RoomState } from "./game";
 import { SIZE } from "./game/board";
 import { bindKeyboard } from "./input/controls";
 import { strings } from "./text/strings";
+import { createGradePicker } from "./view/gradePicker";
+import { createMapView } from "./view/mapView";
 import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
-import { createGradePicker } from "./view/gradePicker";
 import { createRoomView } from "./view/roomView";
-import { loadProgress, saveProgress } from "./world/progress";
+import { bossStatus, findRoom, forest, type Subject } from "./world";
+import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
-type Mode = "k" | "m";
+/** Where the current room came from: a room on the map, or free play. */
+type Route = { kind: "map"; roomId: string } | { kind: "free" };
+type Scene = "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
 const clock = createClock();
 const math = oneOf("math", [multiples, sums]);
-const newContent: Record<Mode, (avoid?: string) => RoomContent> = {
-  k: (avoid) => generateRoom(kanjiReading, { grades }, rng, SIZE, avoid),
-  m: (avoid) => generateRoom(math, undefined, rng, SIZE, avoid),
+const newContent: Record<Subject, (avoid?: string) => RoomContent> = {
+  kanji: (avoid) => generateRoom(kanjiReading, { grades }, rng, SIZE, avoid),
+  math: (avoid) => generateRoom(math, undefined, rng, SIZE, avoid),
 };
+/** CSS class for the grid: math answers use a smaller font. */
+const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
 
-let mode: Mode = "k";
 const storage = (() => {
   try {
     return window.localStorage;
@@ -43,6 +49,9 @@ const storage = (() => {
 })();
 let progress = loadProgress(storage, availableGrades);
 let grades = progress.grades;
+let scene: Scene = "map";
+let route: Route = { kind: "free" };
+let subject: Subject = "kanji";
 let lastKey: string | undefined;
 let room: RoomContent;
 let state: RoomState;
@@ -55,30 +64,58 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   progress = { ...progress, grades };
   saveProgress(storage, progress);
   gradePicker.show(grades);
-  mode = "k";
-  lastKey = undefined;
-  start();
 });
 gradePicker.show(grades);
+const mapView = createMapView($("path"), enterMapRoom);
 const view = createRoomView(
   { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
   SIZE,
   tap,
 );
 
+function showScene(next: Scene) {
+  scene = next;
+  $("map").hidden = next !== "map";
+  $("room").hidden = next !== "room";
+}
+
+function openMap() {
+  showScene("map");
+  mapView.render(forest, progress.cleared);
+}
+
+function enterMapRoom(roomId: string) {
+  const mapRoom = findRoom(forest, roomId);
+  if (!mapRoom) return;
+  route = { kind: "map", roomId };
+  subject = mapRoom.subject;
+  lastKey = undefined;
+  showScene("room");
+  start();
+}
+
+function freePlay(newSubject = subject) {
+  route = { kind: "free" };
+  subject = newSubject;
+  lastKey = undefined;
+  showScene("room");
+  start();
+}
+
 function start() {
-  $("mk").setAttribute("aria-pressed", String(mode === "k"));
-  $("mm").setAttribute("aria-pressed", String(mode === "m"));
-  gradePicker.setVisible(mode === "k");
-  room = newContent[mode](lastKey);
+  $("modes").hidden = route.kind !== "free";
+  $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
+  $("mm").setAttribute("aria-pressed", String(subject === "math"));
+  room = newContent[subject](lastKey);
   lastKey = room.key;
-  view.showRoom(room.rule, mode);
+  view.showRoom(room.rule, GRID_STYLE[subject]);
   state = createRoom(room, clock.now());
   view.say(strings.ready);
   view.render(state);
 }
 
 function dispatch(action: Action) {
+  if (scene !== "room") return;
   const result = step(state, action, clock.now(), rng);
   if (result.state === state) return;
   const previous = state;
@@ -87,8 +124,20 @@ function dispatch(action: Action) {
     swordStreak: state.config.swordStreak,
     explainWrong: room.explainWrong,
   });
-  if (message) view.say(...message);
+  const news = result.events.some((e) => e.type === "roomClear") ? recordClear() : [];
+  if (message) view.say(...message, ...news);
   view.update(previous, state, result.events);
+}
+
+/** Save a cleared map room. Returns what to tell the player about the map. */
+function recordClear() {
+  if (route.kind !== "map") return [];
+  const before = progress;
+  progress = markCleared(progress, route.roomId);
+  if (progress === before) return [];
+  saveProgress(storage, progress);
+  const done = bossStatus(forest, progress.cleared) !== "locked";
+  return [done ? strings.forestCleared : strings.newRoomOpen];
 }
 
 const munch = () => dispatch({ type: "munch" });
@@ -101,22 +150,21 @@ function tap(cell: number) {
   if (own) munch();
 }
 
-/** Start a room without leaving focus on the button, so space munches.
- *  Choosing a mode starts fresh, so its first room may repeat the last one. */
-const startFrom = (button: HTMLElement, newMode?: Mode) => {
-  button.blur();
-  if (newMode) {
-    mode = newMode;
-    lastKey = undefined;
-  }
-  start();
+/** Run a button's action without leaving focus on it, so space munches. */
+const onButton = (id: string, action: () => void) => {
+  $(id).onclick = () => {
+    $(id).blur();
+    action();
+  };
 };
 
 bindKeyboard(window, dispatch);
-$("mk").onclick = () => startFrom($("mk"), "k");
-$("mm").onclick = () => startFrom($("mm"), "m");
+onButton("mk", () => freePlay("kanji"));
+onButton("mm", () => freePlay("math"));
+onButton("free", () => freePlay());
+onButton("tomap", openMap);
+onButton("new", start);
 $("eat").onclick = munch;
-$("new").onclick = () => startFrom($("new"));
 
-start();
+openMap();
 clock.start(() => dispatch({ type: "tick" }));

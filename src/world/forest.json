@@ -1,0 +1,9 @@
+{
+  "id": "forest",
+  "rooms": [
+    { "id": "forest-1", "subject": "kanji" },
+    { "id": "forest-2", "subject": "math" },
+    { "id": "forest-3", "subject": "kanji" }
+  ],
+  "boss": { "id": "forest-boss", "ready": false }
+}

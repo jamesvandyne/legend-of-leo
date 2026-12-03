@@ -3,14 +3,22 @@
 <link rel="stylesheet" href="/src/view/styles.css">
 </head><body><main>
 <h1 data-text="title"></h1>
-<div><button class="b" id="mk" data-text="modeKanji"></button><button class="b" id="mm" data-text="modeMath"></button></div>
+<section id="map">
+<h2 data-text="forest"></h2>
+<p data-text="pickRoom"></p>
+<ol id="path" class="path"></ol>
 <div id="grades" class="grades"></div>
+<div><button class="b" id="free" data-text="freePlay"></button></div>
+</section>
+<section id="room" hidden>
+<div><button class="b" id="tomap" data-text="map"></button><span id="modes"><button class="b" id="mk" data-text="modeKanji"></button><button class="b" id="mm" data-text="modeMath"></button></span></div>
 <p id="hud"></p>
 <div id="rule"></div>
 <div id="grid"></div>
 <p id="msg" aria-live="polite"></p>
 <div><button class="b" id="eat" data-text="munch"></button><button class="b" id="new" data-text="newRoom"></button></div>
 <p><small data-text="help" data-layout="stacked"></small></p>
+</section>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

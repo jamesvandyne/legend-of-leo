@@ -19,6 +19,24 @@ export const strings = {
   grade: (grade: number) => ({ en: text`Grade ${grade}`, ja: text`${grade}年生{ねんせい}` }),
   comingSoon: { en: text`coming soon`, ja: text`もうすぐ` },
 
+  // World map
+  forest: { en: text`The Forest`, ja: text`森{もり}` },
+  pickRoom: { en: text`Pick a room to explore.`, ja: text`部屋{へや}をえらんでね。` },
+  map: { en: text`Map`, ja: text`地図{ちず}` },
+  freePlay: { en: text`Free play`, ja: text`じゆうにあそぶ` },
+  room: (n: number) => ({ en: text`Room ${n}`, ja: text`部屋{へや}${n}` }),
+  boss: { en: text`Boss`, ja: text`ボス` },
+  cleared: { en: text`cleared`, ja: text`クリア` },
+  locked: { en: text`locked`, ja: text`まだ入{はい}れないよ` },
+  newRoomOpen: {
+    en: text`A new room is open on the map!`,
+    ja: text`地図{ちず}に新{あたら}しい部屋{へや}が出{で}たよ！`,
+  },
+  forestCleared: {
+    en: text`You cleared every room in the forest! The boss is coming soon.`,
+    ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+  },
+
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
   yum: { en: text`Yum!`, ja: text`おいしい！` },
