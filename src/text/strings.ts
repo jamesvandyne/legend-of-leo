@@ -18,6 +18,8 @@ export const strings = {
   grades: { en: text`Grades`, ja: text`学年{がくねん}` },
   grade: (grade: number) => ({ en: text`Grade ${grade}`, ja: text`${grade}年生{ねんせい}` }),
   comingSoon: { en: text`coming soon`, ja: text`もうすぐ` },
+  soundEffects: { en: text`Sound`, ja: text`音{おと}` },
+  music: { en: text`Music`, ja: text`音楽{おんがく}` },
 
   // World map
   forest: { en: text`The Forest`, ja: text`森{もり}` },

@@ -1,0 +1,70 @@
+// Which sound effects one game step should make. Pure, like messageFor():
+// the synth turns these names into actual sound.
+
+import type { GameEvent } from "../game";
+
+export type CueName =
+  | "step"
+  | "yum"
+  | "swordReady"
+  | "wrong"
+  | "hurt"
+  | "swing"
+  | "bossHit"
+  | "wave"
+  | "clear"
+  | "victory"
+  | "gameOver"
+  | "start"
+  | "select";
+
+export interface Cue {
+  readonly name: CueName;
+  /** For "yum": the streak so far, so each munch in a row sounds a little higher. */
+  readonly level?: number;
+}
+
+export interface CueContext {
+  swordStreak: number;
+  /** The player moved to another square in this step. */
+  moved: boolean;
+}
+
+export function cuesFor(events: readonly GameEvent[], ctx: CueContext): Cue[] {
+  const cues: Cue[] = [];
+  // A move that ends in a hit or a swing is heard as that, not as a footstep.
+  const contact = events.some((e) => e.type === "caught" || e.type === "swing");
+  if (ctx.moved && !contact) cues.push({ name: "step" });
+  for (const e of events) {
+    switch (e.type) {
+      case "munchGood":
+        cues.push(e.streak >= ctx.swordStreak ? { name: "swordReady" } : { name: "yum", level: e.streak });
+        break;
+      case "munchBad":
+        cues.push({ name: "wrong" });
+        break;
+      case "caught":
+        cues.push({ name: "hurt" });
+        break;
+      case "swing":
+        cues.push({ name: "swing" });
+        break;
+      case "bossHit":
+        if (e.hpLeft > 0) cues.push({ name: "bossHit" });
+        break;
+      case "boardCleared":
+        cues.push({ name: "wave" });
+        break;
+      case "roomClear":
+        cues.push({ name: "clear" });
+        break;
+      case "bossDefeated":
+        cues.push({ name: "victory" });
+        break;
+      case "gameOver":
+        cues.push({ name: "gameOver" });
+        break;
+    }
+  }
+  return cues;
+}

@@ -1,0 +1,266 @@
+// Chiptune-style sound made on the fly with the Web Audio API: no sound
+// files, so the single-file build stays small and everything is original.
+//
+// Browsers only allow sound after the player has pressed or tapped
+// something, so the audio context is made on the first key or pointer
+// press; music asked for before then starts at that moment. Sound pauses
+// while the tab is hidden, like the game clock.
+
+import type { Cue } from "./cues";
+import { parseVoice, tracks, voiceLength, type Note, type TrackName, type Wave } from "./music";
+import type { SoundSettings } from "./settings";
+
+export interface Sound {
+  play(cue: Cue): void;
+  /** Start a looping track, or stop the music with null. */
+  music(track: TrackName | null): void;
+  set(settings: SoundSettings): void;
+}
+
+const EFFECTS_VOLUME = 0.35;
+const MUSIC_VOLUME = 0.12;
+/** How far ahead music notes are scheduled, in seconds. */
+const LOOKAHEAD = 0.25;
+
+interface Tone {
+  wave: Wave;
+  /** Start frequency, and optionally where it slides to. */
+  freq: number;
+  to?: number;
+  at: number;
+  dur: number;
+  gain?: number;
+}
+
+interface Noise {
+  at: number;
+  dur: number;
+  gain?: number;
+  /** Band-pass filter frequency at the start and end, for a whoosh. */
+  from: number;
+  to: number;
+}
+
+type Sfx = { tones?: Tone[]; noises?: Noise[] };
+
+/** A run of notes, one after another: [frequency, length in seconds]. */
+function run(wave: Wave, notes: [number, number][], gain = 1, at = 0): Tone[] {
+  let t = at;
+  return notes.map(([freq, dur]) => {
+    const tone = { wave, freq, at: t, dur, gain };
+    t += dur;
+    return tone;
+  });
+}
+
+const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880, B5 = 987.77;
+const C6 = 1046.5, E6 = 1318.5, G6 = 1568, C7 = 2093;
+const G4 = 392, Fs4 = 369.99, F4 = 349.23, E4 = 329.63, C4 = 261.63, G3 = 196, E3 = 164.81;
+
+function effect(cue: Cue): Sfx {
+  switch (cue.name) {
+    case "step":
+      return { tones: [{ wave: "triangle", freq: 180, to: 120, at: 0, dur: 0.05, gain: 0.5 }] };
+    case "yum": {
+      // A chomp that rises a little with each munch in a row.
+      const up = 2 ** (((cue.level ?? 1) - 1) * 4 / 12);
+      return {
+        tones: run("square", [[E5 * up, 0.05], [A5 * up, 0.09]], 0.6),
+        noises: [{ at: 0, dur: 0.04, gain: 0.3, from: 2000, to: 800 }],
+      };
+    }
+    case "swordReady":
+      return { tones: run("square", [[C6, 0.05], [E6, 0.05], [G6, 0.05], [C7, 0.18]], 0.5) };
+    case "wrong":
+      return { tones: run("square", [[220, 0.12], [E3, 0.25]], 0.7) };
+    case "hurt":
+      return {
+        tones: [{ wave: "square", freq: 500, to: 90, at: 0, dur: 0.35, gain: 0.7 }],
+        noises: [{ at: 0, dur: 0.15, gain: 0.5, from: 1200, to: 300 }],
+      };
+    case "swing":
+      return {
+        noises: [{ at: 0, dur: 0.22, gain: 0.8, from: 600, to: 5000 }],
+        tones: [{ wave: "square", freq: 800, to: 1800, at: 0.02, dur: 0.12, gain: 0.3 }],
+      };
+    case "bossHit":
+      return {
+        tones: [{ wave: "square", freq: 220, to: 55, at: 0.08, dur: 0.4, gain: 0.8 }],
+        noises: [{ at: 0.08, dur: 0.25, gain: 0.7, from: 800, to: 150 }],
+      };
+    case "wave":
+      return { tones: run("square", [[C5, 0.08], [D5, 0.08], [E5, 0.08], [G5, 0.2]], 0.5) };
+    case "clear":
+      return {
+        tones: [
+          ...run("square", [[C5, 0.1], [E5, 0.1], [G5, 0.1], [C6, 0.12], [G5, 0.1], [C6, 0.45]], 0.5, 0.15),
+          ...run("triangle", [[C4, 0.4], [G3, 0.17], [C4, 0.5]], 1, 0.15),
+        ],
+      };
+    case "victory":
+      return {
+        tones: [
+          ...run("square", [[G5, 0.12], [G5, 0.12], [G5, 0.12], [E5, 0.36], [F5, 0.36], [G5, 0.24], [F5, 0.12], [G5, 0.7]], 0.5, 0.2),
+          ...run("triangle", [[C4, 0.36], [C4, 0.36], [F4, 0.36], [G4, 0.36], [C4, 0.82]], 1, 0.2),
+          ...run("square", [[E6, 0.06], [G6, 0.06], [C7, 0.3]], 0.3, 2.4),
+        ],
+      };
+    case "gameOver":
+      return { tones: run("triangle", [[G4, 0.3], [Fs4, 0.3], [F4, 0.3], [E4, 0.8]], 1, 0.3) };
+    case "start":
+      return { tones: run("square", [[G5, 0.07], [C6, 0.14]], 0.45) };
+    case "select":
+      return { tones: run("square", [[B5, 0.04]], 0.35) };
+  }
+}
+
+export function createSound(target: Window & typeof globalThis, initial: SoundSettings): Sound {
+  // Older Safari only has the prefixed name.
+  const AudioCtx: typeof AudioContext | undefined =
+    target.AudioContext ?? (target as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  let settings = initial;
+  let ctx: AudioContext | null = null;
+  let effectsBus: GainNode;
+  let musicBus: GainNode;
+  let noiseBuffer: AudioBuffer;
+  let wanted: TrackName | null = null;
+  let playing: { name: TrackName; stop(): void } | null = null;
+
+  function unlock() {
+    if (!AudioCtx) return;
+    const c = ctx ?? new AudioCtx();
+    if (!ctx) {
+      ctx = c;
+      effectsBus = c.createGain();
+      musicBus = c.createGain();
+      effectsBus.connect(c.destination);
+      musicBus.connect(c.destination);
+      noiseBuffer = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      applySettings();
+    }
+    if (c.state === "suspended" && !target.document.hidden) void c.resume();
+    syncMusic();
+  }
+  target.addEventListener("pointerdown", unlock, true);
+  target.addEventListener("keydown", unlock, true);
+  target.document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (target.document.hidden) void ctx.suspend();
+    else void ctx.resume();
+  });
+
+  function applySettings() {
+    if (!ctx) return;
+    effectsBus.gain.value = settings.effects ? EFFECTS_VOLUME : 0;
+    musicBus.gain.value = MUSIC_VOLUME;
+  }
+
+  function tone(dest: AudioNode, t: Tone, now: number) {
+    const c = ctx!;
+    const start = now + t.at;
+    const end = start + t.dur;
+    const osc = c.createOscillator();
+    osc.type = t.wave;
+    osc.frequency.setValueAtTime(t.freq, start);
+    if (t.to) osc.frequency.exponentialRampToValueAtTime(t.to, end);
+    const env = c.createGain();
+    const peak = t.gain ?? 1;
+    env.gain.setValueAtTime(0, start);
+    env.gain.linearRampToValueAtTime(peak, start + 0.005);
+    env.gain.setValueAtTime(peak, Math.max(start + 0.005, end - 0.03));
+    env.gain.linearRampToValueAtTime(0, end);
+    osc.connect(env).connect(dest);
+    osc.start(start);
+    osc.stop(end + 0.01);
+  }
+
+  function noise(dest: AudioNode, n: Noise, now: number) {
+    const c = ctx!;
+    const start = now + n.at;
+    const end = start + n.dur;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = c.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(n.from, start);
+    filter.frequency.exponentialRampToValueAtTime(n.to, end);
+    const env = c.createGain();
+    env.gain.setValueAtTime(n.gain ?? 1, start);
+    env.gain.linearRampToValueAtTime(0, end);
+    src.connect(filter).connect(env).connect(dest);
+    src.start(start);
+    src.stop(end);
+  }
+
+  function startTrack(name: TrackName) {
+    const c = ctx!;
+    const track = tracks[name];
+    const eighth = 60 / track.bpm / 2;
+    const voices = track.voices.map((v) => ({ voice: v, notes: parseVoice(v), length: voiceLength(v) }));
+    const bus = c.createGain();
+    bus.connect(musicBus);
+    const loopStart = c.currentTime + 0.05;
+    // Each voice remembers the next note it has not scheduled yet.
+    const next = voices.map(() => ({ loop: 0, index: 0 }));
+    const schedule = () => {
+      const until = c.currentTime + LOOKAHEAD;
+      voices.forEach((v, i) => {
+        if (!v.notes.length) return;
+        const pos = next[i];
+        for (;;) {
+          const note: Note = v.notes[pos.index];
+          const at = loopStart + (pos.loop * v.length + note.start) * eighth;
+          if (at > until) break;
+          // Leave a small gap so repeated notes stay separate.
+          const dur = note.length * eighth * 0.9;
+          tone(bus, { wave: v.voice.wave, freq: note.freq, at: 0, dur, gain: v.voice.gain }, at);
+          if (++pos.index === v.notes.length) {
+            pos.index = 0;
+            pos.loop++;
+          }
+        }
+      });
+    };
+    schedule();
+    const timer = target.setInterval(schedule, 50);
+    return {
+      name,
+      stop() {
+        target.clearInterval(timer);
+        bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+        bus.gain.linearRampToValueAtTime(0, c.currentTime + 0.15);
+        target.setTimeout(() => bus.disconnect(), 300);
+      },
+    };
+  }
+
+  /** Make the playing track match what the game wants and the settings allow. */
+  function syncMusic() {
+    if (!ctx) return;
+    const name = settings.music ? wanted : null;
+    if (playing?.name === name) return;
+    playing?.stop();
+    playing = name ? startTrack(name) : null;
+  }
+
+  return {
+    play(cue: Cue) {
+      if (!ctx || !settings.effects) return;
+      const sfx = effect(cue);
+      const now = ctx.currentTime;
+      for (const t of sfx.tones ?? []) tone(effectsBus, t, now);
+      for (const n of sfx.noises ?? []) noise(effectsBus, n, now);
+    },
+    music(track) {
+      wanted = track;
+      syncMusic();
+    },
+    set(next) {
+      settings = next;
+      applySettings();
+      syncMusic();
+    },
+  };
+}

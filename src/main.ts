@@ -16,6 +16,9 @@ import {
 import { bossConfig, createRoom, defaultConfig, refillBoard, step, type Action, type RoomState } from "./game";
 import { SIZE } from "./game/board";
 import { bindKeyboard } from "./input/controls";
+import { cuesFor } from "./sound/cues";
+import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
+import { createSound } from "./sound/synth";
 import { strings } from "./text/strings";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
@@ -49,6 +52,8 @@ const storage = (() => {
 })();
 let progress = loadProgress(storage, availableGrades);
 let grades = progress.grades;
+let soundSettings = loadSoundSettings(storage);
+const sound = createSound(window, soundSettings);
 let scene: Scene = "map";
 let route: Route = { kind: "free" };
 let subject: Subject = "kanji";
@@ -75,6 +80,20 @@ const view = createRoomView(
   tap,
 );
 
+/** Show the sound buttons as pressed when that sound is on. */
+function showSoundSettings() {
+  $("sfx").setAttribute("aria-pressed", String(soundSettings.effects));
+  $("bgm").setAttribute("aria-pressed", String(soundSettings.music));
+}
+
+function toggleSound(key: keyof SoundSettings) {
+  soundSettings = { ...soundSettings, [key]: !soundSettings[key] };
+  saveSoundSettings(storage, soundSettings);
+  sound.set(soundSettings);
+  sound.play({ name: "select" });
+  showSoundSettings();
+}
+
 function showScene(next: Scene) {
   scene = next;
   $("map").hidden = next !== "map";
@@ -83,6 +102,8 @@ function showScene(next: Scene) {
 
 function openMap() {
   showScene("map");
+  sound.music("map");
+  sound.play({ name: "select" });
   mapView.render(forest, progress.cleared);
 }
 
@@ -123,6 +144,8 @@ function start() {
   state = createRoom(room, clock.now(), isBoss ? bossConfig : defaultConfig);
   view.say(isBoss ? strings.bossIntro : strings.ready);
   view.render(state);
+  sound.music(isBoss ? "boss" : "room");
+  sound.play({ name: "start" });
 }
 
 function dispatch(action: Action) {
@@ -140,6 +163,12 @@ function dispatch(action: Action) {
   const news = won ? recordClear() : [];
   if (message) view.say(...message, ...news);
   view.update(previous, state, result.events);
+  if (state.over) sound.music(null);
+  const cues = cuesFor(result.events, {
+    swordStreak: state.config.swordStreak,
+    moved: state.player !== previous.player,
+  });
+  for (const cue of cues) sound.play(cue);
 }
 
 /** A boss room ran out of correct answers: put the next wave's question up. */
@@ -189,6 +218,9 @@ onButton("mm", () => freePlay("math"));
 onButton("free", () => freePlay());
 onButton("tomap", openMap);
 onButton("new", start);
+onButton("sfx", () => toggleSound("effects"));
+onButton("bgm", () => toggleSound("music"));
+showSoundSettings();
 $("eat").onclick = munch;
 
 openMap();

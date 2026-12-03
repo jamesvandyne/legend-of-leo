@@ -1,0 +1,118 @@
+// Background music as data. Each track is a few voices written one note
+// per eighth note: a note name like "C5" or "F#3" starts a note, "-" holds
+// the one before it and "." is a rest. "|" only marks bars for reading.
+// All tunes here are original.
+
+export type TrackName = "map" | "room" | "boss";
+export type Wave = "square" | "triangle" | "sawtooth" | "sine";
+
+export interface Voice {
+  wave: Wave;
+  /** Loudness from 0 to 1, before the music volume. */
+  gain: number;
+  notes: string;
+}
+
+export interface Track {
+  bpm: number;
+  voices: Voice[];
+}
+
+export interface Note {
+  /** Position in eighth notes from the start of the loop. */
+  start: number;
+  /** Length in eighth notes. */
+  length: number;
+  freq: number;
+}
+
+export const tracks: Record<TrackName, Track> = {
+  // Calm walk across the map.
+  map: {
+    bpm: 100,
+    voices: [
+      {
+        wave: "triangle",
+        gain: 0.5,
+        notes: "E5 - - G5 C6 - B5 - | A5 - - G5 E5 - - - | F5 - - A5 G5 - E5 - | D5 - - - C5 - - -",
+      },
+      {
+        wave: "triangle",
+        gain: 0.45,
+        notes: "C3 - - - G3 - - - | A2 - - - E3 - - - | F2 - - - C3 - - - | G2 - - - C3 - - -",
+      },
+    ],
+  },
+  // Bouncy tune for a forest room.
+  room: {
+    bpm: 132,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.22,
+        notes:
+          "C5 - E5 G5 A5 - G5 E5 | F5 - A5 - G5 E5 C5 - | D5 - F5 A5 G5 - E5 C5 | D5 E5 D5 B4 C5 - - . | " +
+          "E5 - G5 - C6 - B5 A5 | G5 - E5 - F5 - D5 - | E5 F5 G5 - A5 G5 F5 E5 | D5 - B4 - C5 - - .",
+      },
+      {
+        wave: "triangle",
+        gain: 0.5,
+        notes:
+          "C3 . G3 . C3 . G3 . | F3 . C4 . F3 . C4 . | D3 . A3 . G3 . D3 . | G3 . B3 . C3 . G2 . | " +
+          "A2 . E3 . A2 . E3 . | E3 . B3 . D3 . A3 . | C3 . G3 . F3 . C4 . | G2 . D3 . C3 . G2 .",
+      },
+    ],
+  },
+  // Fast and tense, in a minor key.
+  boss: {
+    bpm: 160,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.2,
+        notes:
+          "A4 C5 E5 A5 G5 E5 C5 E5 | F4 A4 C5 F5 E5 C5 A4 C5 | G4 B4 D5 G5 F5 D5 B4 D5 | E5 - G#5 - B5 - E5 .",
+      },
+      {
+        wave: "sawtooth",
+        gain: 0.18,
+        notes:
+          "A2 A2 A3 A2 A2 A2 A3 A2 | F2 F2 F3 F2 F2 F2 F3 F2 | G2 G2 G3 G2 G2 G2 G3 G2 | E2 E2 E3 E2 E2 E2 E3 E2",
+      },
+    ],
+  },
+};
+
+const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const NOTE = /^([A-G])(#|b)?(-?\d)$/;
+
+/** Frequency in Hz of a note name such as "A4" (440) or "F#3". */
+export function frequency(name: string): number {
+  const m = NOTE.exec(name);
+  if (!m) throw new Error(`Not a note: ${name}`);
+  const shift = m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0;
+  const midi = 12 * (Number(m[3]) + 1) + STEPS[m[1]] + shift;
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+/** The tokens of a voice, one per eighth note. */
+const tokens = (notes: string) => notes.split(/\s+/).filter((t) => t && t !== "|");
+
+/** Loop length of a voice in eighth notes. */
+export function voiceLength(voice: Voice): number {
+  return tokens(voice.notes).length;
+}
+
+/** A voice's notes with their start times and lengths. */
+export function parseVoice(voice: Voice): Note[] {
+  const notes: Note[] = [];
+  tokens(voice.notes).forEach((t, i) => {
+    if (t === "-") {
+      const last = notes[notes.length - 1];
+      if (last && last.start + last.length === i) last.length++;
+    } else if (t !== ".") {
+      notes.push({ start: i, length: 1, freq: frequency(t) });
+    }
+  });
+  return notes;
+}
