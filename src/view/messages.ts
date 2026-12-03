@@ -28,6 +28,15 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
       case "swing":
         message = [strings.swing];
         break;
+      case "bossHit":
+        if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft)];
+        break;
+      case "bossDefeated":
+        message = [strings.bossDefeated];
+        break;
+      case "boardCleared":
+        message = [strings.newWave];
+        break;
       case "gameOver":
         message = [...(message ?? []), strings.gameOver];
         break;

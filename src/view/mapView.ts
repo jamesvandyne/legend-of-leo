@@ -46,14 +46,17 @@ export function createMapView(list: HTMLElement, onPick: (roomId: string) => voi
         b.onclick = () => onPick(room.id);
       });
       const boss = bossStatus(region, cleared);
-      node(
+      const note = { open: [], cleared: [strings.cleared], comingSoon: [strings.comingSoon], locked: [strings.locked] }[boss];
+      const playable = boss === "open" || boss === "cleared";
+      const b = node(
         "👑",
         inline(strings.boss),
-        plain(strings.boss, boss === "comingSoon" ? strings.comingSoon : strings.locked),
-        boss === "open" ? "open" : "locked",
-        boss === "open",
-        boss === "open" ? "" : "🔒",
+        plain(strings.boss, ...note),
+        playable ? boss : "locked",
+        playable,
+        boss === "cleared" ? MARK.cleared : boss === "open" ? "" : MARK.locked,
       );
+      b.onclick = () => onPick(region.boss.id);
     },
   };
 }

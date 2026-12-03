@@ -4,6 +4,7 @@
 import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
 import { inline, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import bossSvg from "./sprites/boss.svg?raw";
 import monsterSvg from "./sprites/monster.svg?raw";
 import playerSvg from "./sprites/player.svg?raw";
 
@@ -11,11 +12,14 @@ const PLAYER = playerSvg.trim();
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const MONSTER = monsterSvg.trim();
+const BOSS = bossSvg.trim();
 const SWING_MS = 600;
 
 export interface RoomView {
   /** Start showing a new room. `gridStyle` is a CSS class for the squares. */
   showRoom(rule: Bilingual, gridStyle: string): void;
+  /** Show a new question in the same room, without interrupting animations. */
+  showQuestion(rule: Bilingual, gridStyle: string): void;
   /** Draw the room after a game step, playing animations for its events. */
   update(previous: RoomState, state: RoomState, events: readonly GameEvent[]): void;
   render(state: RoomState): void;
@@ -45,8 +49,11 @@ export function createRoomView(
 
   function render(state: RoomState) {
     current = state;
-    const { cells, player, monster, hearts, streak, config } = state;
+    const { cells, player, monster, hearts, streak, config, bossHp } = state;
     const full = swordReady(state);
+    const isBoss = bossHp !== null;
+    const enemy = isBoss ? BOSS : MONSTER;
+    const enemyName = isBoss ? ", boss" : ", monster";
     squares.forEach((b, i) => {
       // Leave the player's square alone mid-swing so the animation plays out.
       if (b.classList.contains("swing") && i === player && b.querySelector(".sword")) return;
@@ -54,10 +61,10 @@ export function createRoomView(
       b.innerHTML =
         i === player && answer
           ? answer + PLAYER_OVER_ANSWER
-          : answer + (i === player ? PLAYER : "") + (i === monster ? MONSTER : "");
+          : answer + (i === player ? PLAYER : "") + (i === monster ? enemy : "");
       b.setAttribute(
         "aria-label",
-        (answer || "empty") + (i === player ? ", you" : "") + (i === monster ? ", monster" : ""),
+        (answer || "empty") + (i === player ? ", you" : "") + (i === monster ? enemyName : ""),
       );
     });
     el.grid.classList.toggle("glow", full);
@@ -68,7 +75,9 @@ export function createRoomView(
       "❤️".repeat(hearts) +
       "🖤".repeat(config.hearts - hearts) +
       `　⚔️ <span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span>` +
-      `　${inline(strings.left)}: ${goodLeft(state)}`;
+      (isBoss
+        ? `　${inline(strings.boss)}: <span aria-label="${bossHp} of ${config.bossHp}">${"💜".repeat(bossHp)}${"🤍".repeat(config.bossHp! - bossHp)}</span>`
+        : `　${inline(strings.left)}: ${goodLeft(state)}`);
   }
 
   function swing(cell: number) {
@@ -85,8 +94,11 @@ export function createRoomView(
     showRoom(rule, gridStyle) {
       clearTimeout(swingTimer);
       squares.forEach((b) => b.classList.remove("swing"));
+      this.showQuestion(rule, gridStyle);
+    },
+    showQuestion(rule, gridStyle) {
       el.rule.innerHTML = stacked(rule);
-      el.grid.className = gridStyle;
+      el.grid.className = gridStyle; // render() sets the glow class again
     },
     update(previous, state, events) {
       // Moving away cuts a swing short.

@@ -32,6 +32,23 @@ export const strings = {
     en: text`A new room is open on the map!`,
     ja: text`地図{ちず}に新{あたら}しい部屋{へや}が出{で}たよ！`,
   },
+  bossWaiting: {
+    en: text`You cleared every room in the forest! The boss is waiting on the map.`,
+    ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
+  },
+  bossIntro: {
+    en: text`The boss! Munch 3 in a row, then touch it with your glowing sword.`,
+    ja: text`ボスだ！3つつづけて食{た}べて、光{ひか}る剣{けん}でボスにさわろう！`,
+  },
+  bossHit: (hpLeft: number) => ({
+    en: text`Hit! The boss can take ${hpLeft} more.`,
+    ja: text`えいっ！あと${hpLeft}回{かい}でボスをたおせるよ。`,
+  }),
+  bossDefeated: { en: text`You beat the forest boss!`, ja: text`森{もり}のボスをたおしたよ！` },
+  newWave: {
+    en: text`New answers! Fill your sword again.`,
+    ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,
+  },
   forestCleared: {
     en: text`You cleared every room in the forest! The boss is coming soon.`,
     ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,

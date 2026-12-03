@@ -32,6 +32,16 @@ describe("messageFor", () => {
     ]);
   });
 
+  it("reports boss hits, the win and new waves", () => {
+    expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toEqual([strings.bossHit(2)]);
+    expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" })).toEqual([
+      strings.bossDefeated,
+    ]);
+    expect(say({ type: "munchGood", cell: "日", streak: 1 }, { type: "boardCleared" })).toEqual([
+      strings.newWave,
+    ]);
+  });
+
   it("reports the monster and the sword", () => {
     expect(say({ type: "caught" }, { type: "gameOver" })).toEqual([strings.caught, strings.gameOver]);
     expect(say({ type: "swing" })).toEqual([strings.swing]);

@@ -5,5 +5,5 @@
     { "id": "forest-2", "subject": "math" },
     { "id": "forest-3", "subject": "kanji" }
   ],
-  "boss": { "id": "forest-boss", "ready": false }
+  "boss": { "id": "forest-boss", "ready": true, "waves": ["kanji", "math"] }
 }

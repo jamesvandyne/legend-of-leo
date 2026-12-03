@@ -13,7 +13,7 @@ import {
   sums,
   type RoomContent,
 } from "./content";
-import { createRoom, step, type Action, type RoomState } from "./game";
+import { bossConfig, createRoom, defaultConfig, refillBoard, step, type Action, type RoomState } from "./game";
 import { SIZE } from "./game/board";
 import { bindKeyboard } from "./input/controls";
 import { strings } from "./text/strings";
@@ -22,11 +22,11 @@ import { createMapView } from "./view/mapView";
 import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
-import { bossStatus, findRoom, forest, type Subject } from "./world";
+import { bossStatus, bossWave, findRoom, forest, type Subject } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
-/** Where the current room came from: a room on the map, or free play. */
-type Route = { kind: "map"; roomId: string } | { kind: "free" };
+/** Where the current room came from: a room on the map, the region's boss, or free play. */
+type Route = { kind: "map"; roomId: string } | { kind: "boss" } | { kind: "free" };
 type Scene = "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -52,6 +52,8 @@ let grades = progress.grades;
 let scene: Scene = "map";
 let route: Route = { kind: "free" };
 let subject: Subject = "kanji";
+/** Which question wave of the boss fight is on the board, from 0. */
+let wave = 0;
 let lastKey: string | undefined;
 let room: RoomContent;
 let state: RoomState;
@@ -85,10 +87,14 @@ function openMap() {
 }
 
 function enterMapRoom(roomId: string) {
-  const mapRoom = findRoom(forest, roomId);
-  if (!mapRoom) return;
-  route = { kind: "map", roomId };
-  subject = mapRoom.subject;
+  if (roomId === forest.boss.id) {
+    route = { kind: "boss" };
+  } else {
+    const mapRoom = findRoom(forest, roomId);
+    if (!mapRoom) return;
+    route = { kind: "map", roomId };
+    subject = mapRoom.subject;
+  }
   lastKey = undefined;
   showScene("room");
   start();
@@ -103,14 +109,19 @@ function freePlay(newSubject = subject) {
 }
 
 function start() {
+  const isBoss = route.kind === "boss";
+  if (isBoss) {
+    wave = 0;
+    subject = bossWave(forest, wave);
+  }
   $("modes").hidden = route.kind !== "free";
   $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
   $("mm").setAttribute("aria-pressed", String(subject === "math"));
   room = newContent[subject](lastKey);
   lastKey = room.key;
   view.showRoom(room.rule, GRID_STYLE[subject]);
-  state = createRoom(room, clock.now());
-  view.say(strings.ready);
+  state = createRoom(room, clock.now(), isBoss ? bossConfig : defaultConfig);
+  view.say(isBoss ? strings.bossIntro : strings.ready);
   view.render(state);
 }
 
@@ -120,24 +131,38 @@ function dispatch(action: Action) {
   if (result.state === state) return;
   const previous = state;
   state = result.state;
+  if (result.events.some((e) => e.type === "boardCleared")) nextWave();
   const message = messageFor(result.events, {
     swordStreak: state.config.swordStreak,
     explainWrong: room.explainWrong,
   });
-  const news = result.events.some((e) => e.type === "roomClear") ? recordClear() : [];
+  const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
+  const news = won ? recordClear() : [];
   if (message) view.say(...message, ...news);
   view.update(previous, state, result.events);
 }
 
-/** Save a cleared map room. Returns what to tell the player about the map. */
+/** A boss room ran out of correct answers: put the next wave's question up. */
+function nextWave() {
+  wave++;
+  subject = bossWave(forest, wave);
+  room = newContent[subject](lastKey);
+  lastKey = room.key;
+  state = refillBoard(state, room);
+  view.showQuestion(room.rule, GRID_STYLE[subject]);
+}
+
+/** Save a cleared map room or boss. Returns what to tell the player about the map. */
 function recordClear() {
-  if (route.kind !== "map") return [];
+  if (route.kind === "free") return [];
   const before = progress;
-  progress = markCleared(progress, route.roomId);
+  progress = markCleared(progress, route.kind === "boss" ? forest.boss.id : route.roomId);
   if (progress === before) return [];
   saveProgress(storage, progress);
-  const done = bossStatus(forest, progress.cleared) !== "locked";
-  return [done ? strings.forestCleared : strings.newRoomOpen];
+  if (route.kind === "boss") return [];
+  const boss = bossStatus(forest, progress.cleared);
+  if (boss === "open") return [strings.bossWaiting];
+  return [boss === "comingSoon" ? strings.forestCleared : strings.newRoomOpen];
 }
 
 const munch = () => dispatch({ type: "munch" });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossStatus, forest, roomStatuses, type Region } from "../../src/world";
+import { bossStatus, bossWave, forest, roomStatuses, type Region } from "../../src/world";
 
 const region: Region = {
   id: "test",
@@ -8,7 +8,7 @@ const region: Region = {
     { id: "b", subject: "math" },
     { id: "c", subject: "kanji" },
   ],
-  boss: { id: "boss", ready: false },
+  boss: { id: "boss", ready: false, waves: ["kanji", "math"] },
 };
 
 describe("world map", () => {
@@ -24,7 +24,17 @@ describe("world map", () => {
 
   it("shows the boss as coming soon after every room until it is built", () => {
     expect(bossStatus(region, ["a", "b", "c"])).toBe("comingSoon");
-    expect(bossStatus({ ...region, boss: { id: "boss", ready: true } }, ["a", "b", "c"])).toBe("open");
+    const ready = { ...region, boss: { ...region.boss, ready: true } };
+    expect(bossStatus(ready, ["a", "b", "c"])).toBe("open");
+    expect(bossStatus(ready, ["a", "b", "c", "boss"])).toBe("cleared");
+  });
+
+  it("cycles through the boss's waves", () => {
+    expect([0, 1, 2, 3].map((w) => bossWave(region, w))).toEqual(["kanji", "math", "kanji", "math"]);
+  });
+
+  it("has a forest boss that is ready to fight", () => {
+    expect(forest.boss.ready).toBe(true);
   });
 
   it("has a forest of kanji, math and kanji rooms", () => {

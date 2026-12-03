@@ -13,14 +13,20 @@ export interface MapRoom {
 export interface Region {
   id: string;
   rooms: MapRoom[];
-  /** `ready` is false while the boss fight is not built yet. */
-  boss: { id: string; ready: boolean };
+  boss: {
+    id: string;
+    /** False while a region's boss fight is not built yet. */
+    ready: boolean;
+    /** Subjects of the boss's question waves, in turn: a new wave starts
+     *  whenever the board runs out of correct answers. */
+    waves: Subject[];
+  };
 }
 
 export const forest = forestData as Region;
 
 export type RoomStatus = "cleared" | "open" | "locked";
-export type BossStatus = "locked" | "comingSoon" | "open";
+export type BossStatus = "locked" | "comingSoon" | "open" | "cleared";
 
 /** Each room's status: the first room is open, and clearing a room opens the next.
  *  Cleared rooms stay playable. */
@@ -33,8 +39,15 @@ export function roomStatuses(region: Region, cleared: readonly string[]): RoomSt
 
 /** The boss opens once every room is cleared. */
 export function bossStatus(region: Region, cleared: readonly string[]): BossStatus {
+  if (cleared.includes(region.boss.id)) return "cleared";
   if (!region.rooms.every((r) => cleared.includes(r.id))) return "locked";
   return region.boss.ready ? "open" : "comingSoon";
+}
+
+/** The subject of a boss wave, counting from 0. */
+export function bossWave(region: Region, wave: number): Subject {
+  const { waves } = region.boss;
+  return waves[wave % waves.length];
 }
 
 export function findRoom(region: Region, id: string): MapRoom | undefined {
