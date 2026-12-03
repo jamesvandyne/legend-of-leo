@@ -2,9 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kanji Muncher: Forest Room</title>
 <link rel="stylesheet" href="/src/view/styles.css">
 </head><body><main>
-<h1 data-text="title"></h1>
+<h1 id="header" data-text="title" hidden></h1>
 <div class="sound"><button class="b" id="sfx" data-text="soundEffects"></button><button class="b" id="bgm" data-text="music"></button></div>
-<section id="map">
+<section id="title" class="title">
+<h1 data-text="title" data-layout="stacked"></h1>
+<div id="title-art" class="title-art"></div>
+<p data-text="tagline" data-layout="stacked"></p>
+<button class="b start" id="start" data-text="start"></button>
+<p><small data-text="pressStart"></small></p>
+</section>
+<section id="map" hidden>
 <h2 data-text="forest"></h2>
 <p data-text="pickRoom"></p>
 <ol id="path" class="path"></ol>

@@ -21,6 +21,14 @@ export const strings = {
   soundEffects: { en: text`Sound`, ja: text`音{おと}` },
   music: { en: text`Music`, ja: text`音楽{おんがく}` },
 
+  // Title page
+  tagline: {
+    en: text`Munch the right answers. Run from the monster!`,
+    ja: text`正{ただ}しいこたえを食{た}べよう。モンスターからにげろ！`,
+  },
+  start: { en: text`Start`, ja: text`スタート` },
+  pressStart: { en: text`Press space or tap Start.`, ja: text`スペースか「スタート」をおしてね。` },
+
   // World map
   forest: { en: text`The Forest`, ja: text`森{もり}` },
   pickRoom: { en: text`Pick a room to explore.`, ja: text`部屋{へや}をえらんでね。` },

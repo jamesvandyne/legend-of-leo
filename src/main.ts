@@ -25,12 +25,13 @@ import { createMapView } from "./view/mapView";
 import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
+import { drawTitleArt } from "./view/titleView";
 import { bossStatus, bossWave, canEnter, findRoom, forest, type Subject } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
 /** Where the current room came from: a room on the map, the region's boss, or free play. */
 type Route = { kind: "map"; roomId: string } | { kind: "boss" } | { kind: "free" };
-type Scene = "map" | "room";
+type Scene = "title" | "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -54,7 +55,7 @@ let progress = loadProgress(storage, availableGrades);
 let grades = progress.grades;
 let soundSettings = loadSoundSettings(storage);
 const sound = createSound(window, soundSettings);
-let scene: Scene = "map";
+let scene: Scene = "title";
 let route: Route = { kind: "free" };
 let subject: Subject = "kanji";
 /** Which question wave of the boss fight is on the board, from 0. */
@@ -96,8 +97,16 @@ function toggleSound(key: keyof SoundSettings) {
 
 function showScene(next: Scene) {
   scene = next;
+  $("title").hidden = next !== "title";
+  $("header").hidden = next === "title";
   $("map").hidden = next !== "map";
   $("room").hidden = next !== "room";
+}
+
+/** The title page. Its music begins with the first key or tap, like all sound. */
+function openTitle() {
+  showScene("title");
+  sound.music("map");
 }
 
 function openMap() {
@@ -214,6 +223,12 @@ const onButton = (id: string, action: () => void) => {
 };
 
 bindKeyboard(window, dispatch);
+window.addEventListener("keydown", (e) => {
+  if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
+  e.preventDefault();
+  openMap();
+});
+onButton("start", openMap);
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 onButton("free", () => freePlay());
@@ -224,5 +239,6 @@ onButton("bgm", () => toggleSound("music"));
 showSoundSettings();
 $("eat").onclick = munch;
 
-openMap();
+drawTitleArt($("title-art"));
+openTitle();
 clock.start(() => dispatch({ type: "tick" }));
