@@ -1,0 +1,214 @@
+import { describe, expect, it } from "vitest";
+import {
+  createRoom,
+  defaultConfig,
+  goodLeft,
+  step,
+  swordReady,
+  type Action,
+  type GameEvent,
+  type RoomState,
+} from "../../src/game";
+import type { Rng } from "../../src/rng";
+
+// "o" squares are correct answers, "x" squares are wrong ones.
+const isCorrect = (c: string) => c === "o";
+
+/** A board with correct answers at the given cells and wrong ones elsewhere. */
+function room(good: number[], overrides: Partial<RoomState> = {}): RoomState {
+  const cells = Array.from({ length: 30 }, (_, i) => (good.includes(i) ? "o" : "x"));
+  return { ...createRoom({ cells, isCorrect }), ...overrides };
+}
+
+/** An Rng that returns the given values in order, then 0.99. */
+const seq = (...values: number[]): Rng => () => values.shift() ?? 0.99;
+
+/** Apply actions in order at a fixed time, collecting every event. */
+function run(state: RoomState, actions: Action[], now = 1000, rng: Rng = seq()) {
+  const events: GameEvent[] = [];
+  for (const a of actions) {
+    const r = step(state, a, now, rng);
+    state = r.state;
+    events.push(...r.events);
+  }
+  return { state, events, types: events.map((e) => e.type) };
+}
+
+const munch: Action = { type: "munch" };
+const right: Action = { type: "move", dir: "right" };
+const down: Action = { type: "move", dir: "down" };
+
+describe("createRoom", () => {
+  it("starts with 3 hearts, an empty gauge, player top-left and monster bottom-right", () => {
+    const s = room([1]);
+    expect(s.hearts).toBe(3);
+    expect(s.streak).toBe(0);
+    expect(s.player).toBe(0);
+    expect(s.monster).toBe(29);
+    expect(s.over).toBe(false);
+  });
+});
+
+describe("moving", () => {
+  it("moves one square in a direction", () => {
+    expect(run(room([1]), [right, down]).state.player).toBe(7);
+  });
+
+  it("does not move off the edge", () => {
+    expect(run(room([1]), [{ type: "move", dir: "up" }]).state.player).toBe(0);
+  });
+
+  it("does not change the state it was given", () => {
+    const s = room([0, 1]);
+    run(s, [munch, right]);
+    expect(s.player).toBe(0);
+    expect(s.cells[0]).toBe("o");
+  });
+});
+
+describe("munching", () => {
+  it("eats a correct answer and fills one gauge segment", () => {
+    const r = run(room([0, 1]), [munch]);
+    expect(r.state.cells[0]).toBe("");
+    expect(r.state.streak).toBe(1);
+    expect(r.events).toEqual([{ type: "munchGood", cell: "o", streak: 1 }]);
+    expect(goodLeft(r.state)).toBe(1);
+  });
+
+  it("does nothing on an empty square", () => {
+    const r = run(room([0, 1]), [munch, munch]);
+    expect(r.types).toEqual(["munchGood"]);
+  });
+
+  it("fills the sword gauge after 3 correct munches in a row", () => {
+    const r = run(room([0, 1, 2, 3]), [munch, right, munch, right, munch]);
+    expect(r.state.streak).toBe(3);
+    expect(swordReady(r.state)).toBe(true);
+  });
+
+  it("keeps the gauge full on further correct munches", () => {
+    const r = run(room([0, 1, 2, 3, 4]), [munch, right, munch, right, munch, right, munch]);
+    expect(r.state.streak).toBe(3);
+  });
+
+  it("empties the gauge and loses a heart on a wrong munch", () => {
+    const r = run(room([0, 1, 5]), [munch, right, munch, right, munch]);
+    expect(r.state.streak).toBe(0);
+    expect(r.state.hearts).toBe(2);
+    expect(r.events.at(-1)).toEqual({ type: "munchBad", cell: "x" });
+  });
+
+  it("clears the room when the last correct answer is eaten", () => {
+    const r = run(room([0, 1]), [munch, right, munch]);
+    expect(r.types).toEqual(["munchGood", "munchGood", "roomClear"]);
+    expect(r.state.over).toBe(true);
+  });
+
+  it("ends the game when the third heart is lost", () => {
+    const r = run(room([5]), [munch, right, munch, right, munch]);
+    expect(r.state.hearts).toBe(0);
+    expect(r.state.over).toBe(true);
+    expect(r.types.slice(-2)).toEqual(["munchBad", "gameOver"]);
+  });
+
+  it("ignores every action once the room is over", () => {
+    const over = run(room([0]), [munch]).state;
+    const r = run(over, [right, munch, { type: "monsterStep" }]);
+    expect(r.state).toBe(over);
+    expect(r.events).toEqual([]);
+  });
+});
+
+describe("meeting the monster", () => {
+  it("costs a heart, sends the monster to the far corner and gives 2s of safety", () => {
+    const r = run(room([20], { monster: 1 }), [right], 1000);
+    expect(r.types).toEqual(["caught"]);
+    expect(r.state.hearts).toBe(2);
+    expect(r.state.monster).toBe(29); // farthest corner from square 1
+    expect(r.state.invulnerableUntil).toBe(3000);
+  });
+
+  it("does not hurt again while still invulnerable", () => {
+    const s = room([20], { monster: 1, invulnerableUntil: 3000 });
+    const r = run(s, [right], 2999);
+    expect(r.state.hearts).toBe(3);
+    expect(r.state.monster).toBe(1);
+  });
+
+  it("swings the sword when the gauge is full: monster to far corner, stunned 3s, gauge empty", () => {
+    const r = run(room([20], { monster: 1, streak: 3 }), [right], 1000);
+    expect(r.types).toEqual(["swing"]);
+    expect(r.state.hearts).toBe(3);
+    expect(r.state.streak).toBe(0);
+    expect(r.state.monster).toBe(29);
+    expect(r.state.stunnedUntil).toBe(4000);
+  });
+
+  it("ignores contact with a stunned monster", () => {
+    const s = room([20], { monster: 1, stunnedUntil: 4000 });
+    expect(run(s, [right], 3999).types).toEqual([]);
+  });
+
+  it("can end the game", () => {
+    const r = run(room([20], { monster: 1, hearts: 1 }), [right]);
+    expect(r.types).toEqual(["caught", "gameOver"]);
+    expect(r.state.over).toBe(true);
+  });
+});
+
+describe("monster steps", () => {
+  const monsterStep: Action = { type: "monsterStep" };
+
+  it("chases the player when the roll is under the chase chance", () => {
+    const r = run(room([20]), [monsterStep], 1000, seq(defaultConfig.chaseChance - 0.01));
+    expect(r.state.monster).toBe(23); // up from 29 ties with left; up wins
+  });
+
+  it("wanders to a random neighbor otherwise", () => {
+    const r = run(room([20]), [monsterStep], 1000, seq(0.9, 0.6)); // neighbors of 29: [23, 28]
+    expect(r.state.monster).toBe(28);
+  });
+
+  it("stays put while stunned", () => {
+    const r = run(room([20], { stunnedUntil: 4000 }), [monsterStep], 3999, seq(0));
+    expect(r.state.monster).toBe(29);
+  });
+
+  it("catches the player by stepping onto them", () => {
+    const r = run(room([20], { player: 23 }), [monsterStep], 1000, seq(0));
+    expect(r.types).toEqual(["caught"]);
+  });
+});
+
+describe("walking to a tapped square", () => {
+  it("takes one step at once and keeps the target", () => {
+    const r = run(room([20]), [{ type: "walkTo", cell: 14 }]);
+    expect(r.state.player).toBe(6);
+    expect(r.state.walkTarget).toBe(14);
+  });
+
+  it("stops once it arrives", () => {
+    const walk: Action = { type: "walkStep" };
+    const r = run(room([20]), [{ type: "walkTo", cell: 14 }, walk, walk, walk, walk]);
+    expect(r.state.player).toBe(14);
+    expect(r.state.walkTarget).toBeNull();
+  });
+
+  it("does nothing when the target is the player's own square", () => {
+    const r = run(room([20]), [{ type: "walkTo", cell: 0 }]);
+    expect(r.state.player).toBe(0);
+    expect(r.state.walkTarget).toBeNull();
+  });
+
+  it("stops when the monster is met, even on the first step", () => {
+    const r = run(room([20], { monster: 6 }), [{ type: "walkTo", cell: 14 }]);
+    expect(r.types).toEqual(["caught"]);
+    expect(r.state.walkTarget).toBeNull();
+  });
+
+  it("stops after a sword swing", () => {
+    const r = run(room([20], { monster: 6, streak: 3 }), [{ type: "walkTo", cell: 14 }]);
+    expect(r.types).toEqual(["swing"]);
+    expect(r.state.walkTarget).toBeNull();
+  });
+});
