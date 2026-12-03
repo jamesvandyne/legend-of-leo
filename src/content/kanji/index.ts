@@ -18,6 +18,9 @@ export type KanjiTable = Record<string, KanjiEntry>;
 /** Kanji data for each grade that has some. */
 export const kanjiByGrade: Record<number, KanjiTable> = { 1: grade1 };
 
+/** Grades that have kanji data, in order. */
+export const availableGrades: readonly number[] = Object.keys(kanjiByGrade).map(Number);
+
 /** A reading a room can ask for, with the kanji for each square. */
 export interface ReadingRoom {
   /** In hiragana, as shown to the player. */

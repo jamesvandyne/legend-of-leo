@@ -15,6 +15,9 @@ export const strings = {
     ja: text`動{うご}く：やじるしキーか、行{い}きたいますをタップ。食{た}べる：スペースか、自分{じぶん}のますをタップ。`,
   },
   left: { en: text`Left`, ja: text`残{のこ}り` },
+  grades: { en: text`Grades`, ja: text`学年{がくねん}` },
+  grade: (grade: number) => ({ en: text`Grade ${grade}`, ja: text`${grade}年生{ねんせい}` }),
+  comingSoon: { en: text`coming soon`, ja: text`もうすぐ` },
 
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },

@@ -2,7 +2,9 @@
 // the view draws it, and input and the clock drive it.
 
 import { createClock } from "./app/clock";
+import { ALL_GRADES, toggleGrade } from "./app/grades";
 import {
+  availableGrades,
   generateRoom,
   kanjiReading,
   multiples,
@@ -16,6 +18,7 @@ import { bindKeyboard } from "./input/controls";
 import { strings } from "./text/strings";
 import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
+import { createGradePicker } from "./view/gradePicker";
 import { createRoomView } from "./view/roomView";
 
 type Mode = "k" | "m";
@@ -25,25 +28,37 @@ const rng = Math.random;
 const clock = createClock();
 const math = oneOf("math", [multiples, sums]);
 const newContent: Record<Mode, (avoid?: string) => RoomContent> = {
-  k: (avoid) => generateRoom(kanjiReading, { grades: [1] }, rng, SIZE, avoid),
+  k: (avoid) => generateRoom(kanjiReading, { grades }, rng, SIZE, avoid),
   m: (avoid) => generateRoom(math, undefined, rng, SIZE, avoid),
 };
 
+let mode: Mode = "k";
+let grades: readonly number[] = [availableGrades[0]];
+let lastKey: string | undefined;
+let room: RoomContent;
+let state: RoomState;
+
 fillText(document);
+const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, (grade) => {
+  const next = toggleGrade(grades, grade, availableGrades);
+  if (next === grades) return;
+  grades = next;
+  gradePicker.show(grades);
+  mode = "k";
+  lastKey = undefined;
+  start();
+});
+gradePicker.show(grades);
 const view = createRoomView(
   { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
   SIZE,
   tap,
 );
 
-let mode: Mode = "k";
-let lastKey: string | undefined;
-let room: RoomContent;
-let state: RoomState;
-
 function start() {
   $("mk").setAttribute("aria-pressed", String(mode === "k"));
   $("mm").setAttribute("aria-pressed", String(mode === "m"));
+  gradePicker.setVisible(mode === "k");
   room = newContent[mode](lastKey);
   lastKey = room.key;
   view.showRoom(room.rule, mode);

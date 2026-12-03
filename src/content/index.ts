@@ -6,6 +6,7 @@ import { pick, type Rng } from "../rng";
 import type { Question, RoomContent, RoomKind } from "./types";
 
 export type { Question, RoomContent, RoomKind } from "./types";
+export { availableGrades } from "./kanji";
 export { kanjiReading, type KanjiReadingOptions } from "./kinds/kanjiReading";
 export { multiples } from "./kinds/multiples";
 export { sums } from "./kinds/sums";
