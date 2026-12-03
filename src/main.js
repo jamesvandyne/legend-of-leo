@@ -48,11 +48,11 @@ function draw(){
 }
 function end(t){over=true;say(t)}
 function hurt(t){hearts--;if(!hearts)end(t+' Game over. / ゲームオーバー');else say(t)}
-function swing(){clearInterval(walk);const b=cellsEl[p];b.classList.add('swing');clearTimeout(swingT);swingT=setTimeout(()=>{b.classList.remove('swing');draw()},600)}
+function swing(){stopWalk();const b=cellsEl[p];b.classList.add('swing');clearTimeout(swingT);swingT=setTimeout(()=>{b.classList.remove('swing');draw()},600)}
 const far=()=>[0,5,24,29].sort((a,b)=>dist(b,p)-dist(a,p))[0];
 function caught(){if(over||p!==m||Date.now()<dizzy)return;
  if(streak>=3){streak=0;dizzy=Date.now()+3000;m=far();swing();say('Swing! The monster is dizzy. / えいっ！モンスターは<ruby>目<rt>め</rt></ruby>を<ruby>回<rt>まわ</rt></ruby>しているよ。');return}
- if(Date.now()>safe){clearInterval(walk);safe=Date.now()+2000;m=far();hurt('A monster got you! / モンスターにつかまった！')}}
+ if(Date.now()>safe){stopWalk();safe=Date.now()+2000;m=far();hurt('A monster got you! / モンスターにつかまった！')}}
 const dist=(a,b)=>Math.abs(a%6-b%6)+Math.abs((a/6|0)-(b/6|0));
 const near=i=>[i-6,i+6,i%6?i-1:-1,i%6<5?i+1:-1].filter(n=>n>=0&&n<30);
 function move(n){if(over||n==null)return;cellsEl[p].classList.remove('swing');p=n;caught();draw()}
@@ -63,9 +63,10 @@ function munch(){
  draw();
 }
 let walk,streak=0,dizzy=0,swingT;
-function tap(i){clearInterval(walk);if(over)return say('Press New room. / 「<ruby>新<rt>あたら</rt></ruby>しい<ruby>部屋<rt>へや</rt></ruby>」をおしてね。');if(i===p)return munch();
- const step=()=>{move(near(p).sort((a,b)=>dist(a,i)-dist(b,i))[0]);if(p===i||over)clearInterval(walk)};
- step();if(p!==i&&!over)walk=setInterval(step,180)}
+const stopWalk=()=>{clearInterval(walk);walk=null};
+function tap(i){stopWalk();if(over)return say('Press New room. / 「<ruby>新<rt>あたら</rt></ruby>しい<ruby>部屋<rt>へや</rt></ruby>」をおしてね。');if(i===p)return munch();
+ const step=()=>{move(near(p).sort((a,b)=>dist(a,i)-dist(b,i))[0]);if(p===i||over)stopWalk()};
+ walk=0;step();if(walk===0)walk=setInterval(step,180)}
 addEventListener('keydown',e=>{
  const d={ArrowUp:p-6,ArrowDown:p+6,ArrowLeft:p%6?p-1:-1,ArrowRight:p%6<5?p+1:-1}[e.key];
  if(d!==undefined){e.preventDefault();if(near(p).includes(d))move(d)}
