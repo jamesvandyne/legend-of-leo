@@ -36,17 +36,6 @@ put it in `later`. That is the safe choice: the kanji just sits out that room.
 
 ## Status
 
-`grade1.json` was checked against both sources (2026-12-04). All 80 kanji
-list exactly the jōyō readings, and `later` holds exactly the readings
-assigned to 中学校 or 高等学校.
-
-`grade2.json` was built from the same two sources (2026-12-04). The list
-and order of its 160 kanji follow the 学年別漢字配当表 in the 小学校学習指導要領
-(平成29年告示) 別表:
-https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/09/26/1413522_001.pdf
-(page 42). For every kanji, the readings in the 常用漢字表 match the
-readings in the 割り振り表, and `later` holds exactly the readings assigned
-to 中学校 or 高等学校. Okurigana splits follow the 常用漢字表 examples (明かり
-gives あ-かり, 細かだ gives こま-か, 答え gives こた-え).
-
-Grades 3–6 have no data yet.
+Each grade's checks against these sources are recorded in
+`notes/gradeN.md`. A grade is added by adding its `gradeN.json` and
+`notes/gradeN.md`; the game and tests pick the file up automatically.

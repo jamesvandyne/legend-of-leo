@@ -5,9 +5,6 @@
 // okurigana (い-きる). `later` lists readings not taught in elementary
 // school. See README.md in this folder for the format and its sources.
 
-import grade1 from "./grade1.json";
-import grade2 from "./grade2.json";
-
 export interface KanjiEntry {
   on: string[];
   kun: string[];
@@ -16,11 +13,18 @@ export interface KanjiEntry {
 
 export type KanjiTable = Record<string, KanjiEntry>;
 
-/** Kanji data for each grade that has some. */
-export const kanjiByGrade: Record<number, KanjiTable> = { 1: grade1, 2: grade2 };
+/** Kanji data for each grade that has some. Every gradeN.json in this
+ *  folder is picked up automatically, so adding a grade is adding its file. */
+export const kanjiByGrade: Record<number, KanjiTable> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<KanjiTable>("./grade*.json", { eager: true, import: "default" }),
+  ).map(([path, table]) => [Number(/grade(\d+)\.json$/.exec(path)![1]), table]),
+);
 
 /** Grades that have kanji data, in order. */
-export const availableGrades: readonly number[] = Object.keys(kanjiByGrade).map(Number);
+export const availableGrades: readonly number[] = Object.keys(kanjiByGrade)
+  .map(Number)
+  .sort((a, b) => a - b);
 
 /** A reading a room can ask for, with the kanji for each square. */
 export interface ReadingRoom {

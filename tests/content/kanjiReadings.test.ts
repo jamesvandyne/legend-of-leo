@@ -3,6 +3,7 @@ import {
   MIN_CORRECT,
   allReadingForms,
   askableReadings,
+  availableGrades,
   kanjiByGrade,
   readingRooms,
   toHiragana,
@@ -29,7 +30,10 @@ describe("reading helpers", () => {
   });
 });
 
-describe.each([[[1]], [[2]], [[1, 2]]])("reading rooms for grades %j", (grades) => {
+// Every grade on its own, and all grades together.
+const gradeSets = [...availableGrades.map((g) => [g]), [...availableGrades]];
+
+describe.each(gradeSets.map((g) => [g]))("reading rooms for grades %j", (grades) => {
   const rooms = readingRooms(grades);
   const entry = (kanji: string) =>
     grades.map((g) => kanjiByGrade[g][kanji]).find((e) => e !== undefined)!;
