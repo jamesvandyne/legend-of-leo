@@ -1,4 +1,5 @@
 import { randomInt, type Rng } from "../../rng";
+import { strings } from "../../text/strings";
 import type { RoomKind } from "../types";
 
 const total = (c: string) => c.split("+").reduce((a, b) => a + +b, 0);
@@ -16,9 +17,9 @@ export const sums: RoomKind = {
     const t = randomInt(rng, 6, 15);
     return {
       key: "+" + t,
-      rule: `Munch every sum that makes ${t}<br><ruby>答<rt>こた</rt></ruby>えが${t}になる<ruby>足<rt>た</rt></ruby>し<ruby>算<rt>ざん</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！`,
+      rule: strings.sumsRule(t),
       isCorrect: (c) => total(c) === t,
-      explainWrong: (c) => `Oops! ${c} = ${total(c)}, not ${t}. / ざんねん！${c}は ${total(c)}だよ。`,
+      explainWrong: (c) => strings.wrongSum(c, total(c), t),
       correctAnswer: (r) => sumMaking(r, t),
       wrongAnswer: (r) => {
         let v;

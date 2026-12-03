@@ -9,6 +9,7 @@ import {
   type RoomKind,
 } from "../../src/content";
 import type { Rng } from "../../src/rng";
+import { text, toPlain } from "../../src/text";
 
 /** A repeatable Rng (mulberry32), so failures can be reproduced. */
 function seeded(seed: number): Rng {
@@ -40,7 +41,8 @@ describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
   it("explain every wrong answer", () => {
     const room = generateRoom(kind, options, seeded(2), 30);
     const wrong = room.cells.find((c) => !room.isCorrect(c))!;
-    expect(room.explainWrong(wrong)).toContain(wrong);
+    expect(toPlain(room.explainWrong(wrong).en)).toContain(wrong);
+    expect(toPlain(room.explainWrong(wrong).ja)).toContain(wrong);
   });
 
   it("never repeat the previous room's question", () => {
@@ -59,9 +61,9 @@ describe("generateRoom", () => {
     id: "leaky",
     question: () => ({
       key: "even",
-      rule: "Munch even numbers",
+      rule: { en: text`Munch even numbers`, ja: text`ぐうすうを食{た}べよう` },
       isCorrect: (c) => +c % 2 === 0,
-      explainWrong: (c) => `${c} is odd`,
+      explainWrong: (c) => ({ en: text`${c} is odd`, ja: text`${c}はきすう` }),
       correctAnswer: () => "2",
       wrongAnswer: (r) => (r() < 0.5 ? "4" : "3"), // sometimes wrongly correct
     }),
@@ -104,6 +106,6 @@ describe("sums", () => {
     const t = +room.key.slice(1);
     expect(room.isCorrect(`1+${t - 1}`)).toBe(true);
     expect(room.isCorrect(`1+${t}`)).toBe(false);
-    expect(room.explainWrong(`1+${t}`)).toContain(`= ${t + 1}`);
+    expect(toPlain(room.explainWrong(`1+${t}`).en)).toContain(`= ${t + 1}`);
   });
 });

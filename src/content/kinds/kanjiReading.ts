@@ -1,5 +1,6 @@
 import { pick } from "../../rng";
 import { readingRooms, type ReadingRoom } from "../kanji";
+import { strings } from "../../text/strings";
 import type { RoomKind } from "../types";
 
 export interface KanjiReadingOptions {
@@ -24,10 +25,9 @@ export const kanjiReading: RoomKind<KanjiReadingOptions> = {
     const { reading, correct, wrong } = pick(rng, roomsFor(grades));
     return {
       key: reading,
-      rule: `Munch every kanji read 「${reading}」<br>「${reading}」と<ruby>読<rt>よ</rt></ruby>む<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！`,
+      rule: strings.kanjiRule(reading),
       isCorrect: (c) => correct.includes(c),
-      explainWrong: (c) =>
-        `Oops! ${c} is not read ${reading}. / ざんねん！「${c}」は「${reading}」と<ruby>読<rt>よ</rt></ruby>まないよ。`,
+      explainWrong: (c) => strings.notRead(c, reading),
       correctAnswer: (r) => pick(r, correct),
       wrongAnswer: (r) => pick(r, wrong),
     };

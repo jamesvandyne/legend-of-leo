@@ -1,0 +1,54 @@
+// Bilingual text: every player-facing string is English plus Japanese.
+//
+// Write strings with the `text` tag. Japanese marks furigana with braces
+// after the kanji they belong to: 読{よ}む becomes <ruby>読<rt>よ</rt></ruby>む.
+// The kanji run right before "{" is the ruby base. Furigana markup applies
+// only to the template itself, never to inserted values, so an answer such
+// as a kanji square can never get furigana by accident.
+
+export interface Text {
+  readonly strings: readonly string[];
+  readonly values: readonly (string | number)[];
+}
+
+export interface Bilingual {
+  readonly en: Text;
+  readonly ja: Text;
+}
+
+/** Tag for a piece of text: text`「${reading}」と読{よ}む`. */
+export function text(strings: TemplateStringsArray, ...values: (string | number)[]): Text {
+  return { strings: [...strings], values };
+}
+
+const RUBY = /(\p{Script=Han}+)\{([^{}]+)\}/gu;
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** One piece of text as HTML, with furigana as <ruby>. */
+export function toHtml(t: Text): string {
+  return t.strings
+    .map((s, i) => {
+      const literal = escapeHtml(s).replace(RUBY, "<ruby>$1<rt>$2</rt></ruby>");
+      return i < t.values.length ? literal + escapeHtml(String(t.values[i])) : literal;
+    })
+    .join("");
+}
+
+/** One piece of text as plain text, without furigana. */
+export function toPlain(t: Text): string {
+  return t.strings
+    .map((s, i) => s.replace(RUBY, "$1") + (i < t.values.length ? String(t.values[i]) : ""))
+    .join("");
+}
+
+/** "English / 日本語" on one line. Several messages are joined with a space. */
+export function inline(...messages: Bilingual[]): string {
+  return messages.map((m) => `${toHtml(m.en)} / ${toHtml(m.ja)}`).join(" ");
+}
+
+/** English above Japanese. */
+export function stacked(m: Bilingual): string {
+  return `${toHtml(m.en)}<br>${toHtml(m.ja)}`;
+}

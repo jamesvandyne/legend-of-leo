@@ -1,0 +1,66 @@
+// Every player-facing string, in English and Japanese. Japanese uses
+// simple kanji with furigana (漢字{かんじ}); harder words stay in kana.
+
+import { text, type Bilingual } from "./index";
+
+export const strings = {
+  // Page
+  title: { en: text`Kanji Muncher`, ja: text`漢字{かんじ}もぐもぐ` },
+  modeKanji: { en: text`Kanji`, ja: text`漢字{かんじ}` },
+  modeMath: { en: text`Math`, ja: text`算数{さんすう}` },
+  munch: { en: text`Munch`, ja: text`食{た}べる` },
+  newRoom: { en: text`New room`, ja: text`新{あたら}しい部屋{へや}` },
+  help: {
+    en: text`Move: arrow keys or tap any square. Munch: space, or tap your own square.`,
+    ja: text`動{うご}く：やじるしキーか、行{い}きたいますをタップ。食{た}べる：スペースか、自分{じぶん}のますをタップ。`,
+  },
+  left: { en: text`Left`, ja: text`残{のこ}り` },
+
+  // Messages
+  ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
+  yum: { en: text`Yum!`, ja: text`おいしい！` },
+  swordGlowing: { en: text`Your sword is glowing!`, ja: text`剣{けん}が光{ひか}っているよ！` },
+  roomClear: { en: text`Room clear!`, ja: text`クリア！` },
+  caught: { en: text`A monster got you!`, ja: text`モンスターにつかまった！` },
+  swing: {
+    en: text`Swing! The monster is dizzy.`,
+    ja: text`えいっ！モンスターは目{め}を回{まわ}しているよ。`,
+  },
+  gameOver: { en: text`Game over.`, ja: text`ゲームオーバー` },
+  pressNewRoom: { en: text`Press New room.`, ja: text`「新{あたら}しい部屋{へや}」をおしてね。` },
+
+  // Kanji reading rooms
+  kanjiRule: (reading: string) => ({
+    en: text`Munch every kanji read 「${reading}」`,
+    ja: text`「${reading}」と読{よ}む漢字{かんじ}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  notRead: (kanji: string, reading: string) => ({
+    en: text`Oops! ${kanji} is not read ${reading}.`,
+    ja: text`ざんねん！「${kanji}」は「${reading}」と読{よ}まないよ。`,
+  }),
+
+  // Multiples rooms
+  multiplesRule: (n: number) => ({
+    en: text`Munch the multiples of ${n}`,
+    ja: text`${n}の倍数{ばいすう}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  notMultiple: (answer: string, n: number) => ({
+    en: text`Oops! ${answer} is not a multiple of ${n}.`,
+    ja: text`ざんねん！${answer}は ${n}の倍数{ばいすう}ではないよ。`,
+  }),
+
+  // Sums rooms
+  sumsRule: (total: number) => ({
+    en: text`Munch every sum that makes ${total}`,
+    ja: text`答{こた}えが${total}になる足{た}し算{ざん}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  wrongSum: (sum: string, actual: number, total: number) => ({
+    en: text`Oops! ${sum} = ${actual}, not ${total}.`,
+    ja: text`ざんねん！${sum}は ${actual}だよ。`,
+  }),
+} satisfies Record<string, Bilingual | ((...args: never[]) => Bilingual)>;
+
+/** Keys of the strings that take no parameters, for use from HTML. */
+export type StaticStringKey = {
+  [K in keyof typeof strings]: (typeof strings)[K] extends Bilingual ? K : never;
+}[keyof typeof strings];
