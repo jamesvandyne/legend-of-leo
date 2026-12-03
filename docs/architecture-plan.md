@@ -1,4 +1,4 @@
-# Kanji Muncher: modular architecture plan
+# The Legend of Leo: modular architecture plan
 
 ## Why change
 

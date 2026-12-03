@@ -1,4 +1,4 @@
-# Kanji Muncher: project notes
+# The Legend of Leo: project notes
 
 ## Decisions
 - Audience: kids aged 8-10. Runs in a web browser.

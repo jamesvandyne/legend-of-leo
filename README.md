@@ -1,4 +1,4 @@
-# Kanji Muncher
+# The Legend of Leo
 
 A browser game for ages 8–10: Number Munchers-style rooms for math and Japanese kanji readings, with a 16-bit-inspired adventure feel.
 

@@ -5,7 +5,7 @@ import { text, type Bilingual } from "./index";
 
 export const strings = {
   // Page
-  title: { en: text`Kanji Muncher`, ja: text`漢字{かんじ}もぐもぐ` },
+  title: { en: text`The Legend of Leo`, ja: text`レオのでんせつ` },
   modeKanji: { en: text`Kanji`, ja: text`漢字{かんじ}` },
   modeMath: { en: text`Math`, ja: text`算数{さんすう}` },
   munch: { en: text`Munch`, ja: text`食{た}べる` },

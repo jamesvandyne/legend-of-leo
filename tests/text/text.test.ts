@@ -36,7 +36,7 @@ describe("text", () => {
 // strings into it changed nothing on screen.
 describe("strings render as before", () => {
   const cases: [string, string, string][] = [
-    ["title", inline(strings.title), "Kanji Muncher / <ruby>漢字<rt>かんじ</rt></ruby>もぐもぐ"],
+    ["title", inline(strings.title), "The Legend of Leo / レオのでんせつ"],
     ["modeKanji", inline(strings.modeKanji), "Kanji / <ruby>漢字<rt>かんじ</rt></ruby>"],
     ["modeMath", inline(strings.modeMath), "Math / <ruby>算数<rt>さんすう</rt></ruby>"],
     ["munch", inline(strings.munch), "Munch / <ruby>食<rt>た</rt></ruby>べる"],
