@@ -20,6 +20,7 @@ import { messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createGradePicker } from "./view/gradePicker";
 import { createRoomView } from "./view/roomView";
+import { loadProgress, saveProgress } from "./world/progress";
 
 type Mode = "k" | "m";
 
@@ -33,7 +34,15 @@ const newContent: Record<Mode, (avoid?: string) => RoomContent> = {
 };
 
 let mode: Mode = "k";
-let grades: readonly number[] = [availableGrades[0]];
+const storage = (() => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined; // storage blocked: play without saving
+  }
+})();
+let progress = loadProgress(storage, availableGrades);
+let grades = progress.grades;
 let lastKey: string | undefined;
 let room: RoomContent;
 let state: RoomState;
@@ -43,6 +52,8 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   const next = toggleGrade(grades, grade, availableGrades);
   if (next === grades) return;
   grades = next;
+  progress = { ...progress, grades };
+  saveProgress(storage, progress);
   gradePicker.show(grades);
   mode = "k";
   lastKey = undefined;
