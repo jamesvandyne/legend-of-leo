@@ -132,3 +132,7 @@ main{position:relative}
 .icon .cross{stroke:#ff7a6b}
 .icon[aria-pressed=false]{color:#fdf6dc88;border-color:#c99a3b88}
 #header{padding:0 84px}
+/* The room's Quit button, in the top-left corner. */
+.roombar{position:absolute;top:8px;left:8px;z-index:3}
+.b.quit{font-size:14px;padding:4px 12px;margin:0}
+#room{padding-top:46px}

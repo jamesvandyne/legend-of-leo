@@ -33,7 +33,7 @@ import { cuesFor } from "./sound/cues";
 import { trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
-import { inline, type Bilingual } from "./text";
+import type { Bilingual } from "./text";
 import { regionText, strings } from "./text/strings";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
@@ -147,7 +147,8 @@ function showScene(next: Scene) {
   panel.hide();
   if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
-  $("header").hidden = next === "title";
+  // A room keeps its top row for Quit and the sound icons.
+  $("header").hidden = next === "title" || next === "room";
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
   $("room").hidden = next !== "room";
@@ -214,8 +215,6 @@ function start() {
     wave = 0;
     subject = bossWave(bossRegion, wave);
   }
-  // Free play has no region map, so its way back leads to the overworld.
-  $("tomap").innerHTML = inline(route.kind === "free" ? strings.world : strings.map);
   const region = route.kind === "free" ? null : route.region;
   const regionId = region?.id ?? null;
   const hearts = heartsFor(regions, progress.cleared);
@@ -393,7 +392,8 @@ window.addEventListener("keydown", (e) => {
 onButton("start", openWorld);
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
-onButton("tomap", () => (route.kind === "free" ? openWorld() : openMap()));
+// Free play has no region map, so quitting it leads back to the overworld.
+onButton("quit", () => (route.kind === "free" ? openWorld() : openMap()));
 onButton("toworld", openWorld);
 onButton("new", start);
 onButton("sfx", () => toggleSound("effects"));

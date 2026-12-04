@@ -35,6 +35,7 @@ export const strings = {
   pickRoom: { en: text`Pick a room to explore.`, ja: text`部屋{へや}をえらんでね。` },
   map: { en: text`Map`, ja: text`地図{ちず}` },
   freePlay: { en: text`Free play`, ja: text`じゆうにあそぶ` },
+  quit: { en: text`Quit`, ja: text`やめる` },
   room: (n: number) => ({ en: text`Room ${n}`, ja: text`部屋{へや}${n}` }),
   boss: { en: text`Boss`, ja: text`ボス` },
   cleared: { en: text`cleared`, ja: text`クリア` },
