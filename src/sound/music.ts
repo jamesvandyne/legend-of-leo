@@ -3,7 +3,7 @@
 // the one before it and "." is a rest. "|" only marks bars for reading.
 // All tunes here are original.
 
-export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss" | "seaRoom" | "seaBoss";
+export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss" | "seaRoom" | "seaBoss" | "iceRoom" | "iceBoss";
 export type Wave = "square" | "triangle" | "sawtooth" | "sine";
 
 export interface Voice {
@@ -155,6 +155,43 @@ export const tracks: Record<TrackName, Track> = {
       },
     ],
   },
+  // Bright bells in the cold, in A major, for an Ice Mountain room.
+  iceRoom: {
+    bpm: 112,
+    voices: [
+      {
+        wave: "triangle",
+        gain: 0.4,
+        notes:
+          "E6 - C#6 - A5 - C#6 E6 | D6 - B5 - G#5 - B5 D6 | C#6 - A5 - E5 - A5 C#6 | B5 - - . E5 - - . | " +
+          "E6 - C#6 - A5 - F#6 E6 | D6 - B5 - E6 - D6 C#6 | B5 - A5 - G#5 - B5 - | A5 - - . A5 - - .",
+      },
+      {
+        wave: "triangle",
+        gain: 0.5,
+        notes:
+          "A2 . . . E3 . . . | E2 . . . B2 . . . | A2 . . . E3 . . . | E2 . . . G#2 . B2 . | " +
+          "A2 . . . E3 . . . | E2 . . . B2 . . . | E2 . . . G#2 . B2 . | A2 . E3 . A3 . . .",
+      },
+    ],
+  },
+  // The Ice Mountain boss: a cold, driving blizzard in F# minor.
+  iceBoss: {
+    bpm: 164,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.2,
+        notes:
+          "F#5 A5 C#6 F#6 E6 C#6 A5 C#6 | D5 F#5 A5 D6 C#6 A5 F#5 A5 | B4 D5 F#5 B5 A5 F#5 G#5 A5 | C#6 - G#5 - F5 - C#5 .",
+      },
+      {
+        wave: "sawtooth",
+        gain: 0.16,
+        notes: "F#2 . F#2 F#3 . F#2 C#3 . | D2 . D2 D3 . D2 A2 . | B1 . B1 B2 . B1 F#2 . | C#2 . C#2 C#3 . C#2 G#2 .",
+      },
+    ],
+  },
 };
 
 /** Each region's room and boss music, by region id. */
@@ -162,7 +199,7 @@ const REGION_MUSIC: Readonly<Record<string, Record<"room" | "boss", TrackName>>>
   forest: { room: "room", boss: "boss" },
   volcano: { room: "volcanoRoom", boss: "volcanoBoss" },
   sea: { room: "seaRoom", boss: "seaBoss" },
-  ice: { room: "room", boss: "boss" },
+  ice: { room: "iceRoom", boss: "iceBoss" },
 };
 
 /** The music for a room or boss of a region. Free play (no region) uses the

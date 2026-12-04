@@ -26,6 +26,7 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <path d="M22 56L50 40L78 54M22 26L50 40L78 26" stroke="#e8c879" stroke-width="2.4" fill="none" stroke-dasharray="3 1.2"/>
 <path d="M6 26L15 8L21 17L27 5L38 26Z" fill="#d6ecf7"/>
 <path d="M15 8L12.5 12.5H17.5ZM27 5L24 10.5H30Z" fill="#fff"/>
+<path d="M3 13v3M1.5 14.5h3M36 9v3M34.5 10.5h3M42 19v3M40.5 20.5h3" stroke="#fff" stroke-width=".6"/>
 <path d="M64 26L73 7H83L92 26Z" fill="#7a4a35"/>
 <path d="M73 7Q78 12 83 7L81 11Q78 13 75 11Z" fill="#ff7a2f"/>
 <path d="M76 6Q75 3 77.5 4Q78 2 80 3.5" stroke="#9a9a9a" stroke-width=".8" fill="none"/>
