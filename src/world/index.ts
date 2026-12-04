@@ -174,6 +174,18 @@ export function heartsFor(regions: readonly Region[], cleared: readonly string[]
   return Math.min(MAX_HEARTS, defaultConfig.hearts + beaten);
 }
 
+/** Sword hits the first boss takes. Each boss beaten adds one more for the
+ *  bosses still to come. */
+const FIRST_BOSS_HP = 4;
+
+/** Sword hits a region's boss takes: 4, plus one for every other boss
+ *  already beaten, so later bosses are harder whatever order they are
+ *  played in (4, 5, 6, 7). Worked out from the cleared list, like hearts. */
+export function bossHpFor(regions: readonly Region[], cleared: readonly string[], region: Region): number {
+  const others = regions.filter((r) => r.id !== region.id && cleared.includes(r.boss.id)).length;
+  return FIRST_BOSS_HP + others;
+}
+
 /** The new number of hearts if going from `before` to `after` added one, or null. */
 export function heartGained(
   regions: readonly Region[],

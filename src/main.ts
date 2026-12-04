@@ -31,6 +31,7 @@ import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { drawTitleArt } from "./view/titleView";
 import {
+  bossHpFor,
   bossWave,
   canEnter,
   canEnterPlace,
@@ -203,7 +204,10 @@ function start() {
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], regionId);
   const hearts = heartsFor(regions, progress.cleared);
-  const config = withTwist({ ...(bossRegion ? bossConfig : defaultConfig), hearts }, region, rng);
+  const base = bossRegion
+    ? { ...bossConfig, bossHp: bossHpFor(regions, progress.cleared, bossRegion) }
+    : defaultConfig;
+  const config = withTwist({ ...base, hearts }, region, rng);
   state = createRoom(room, clock.now(), config);
   const hint = region && regionText(region.id).twistHint;
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));

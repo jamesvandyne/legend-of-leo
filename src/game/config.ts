@@ -73,5 +73,6 @@ export const defaultConfig: GameConfig = {
   ice: null,
 };
 
-/** A boss room: won by sword hits, not by clearing the board. */
+/** A boss room: won by sword hits, not by clearing the board. The world
+ *  sets each boss's own number of hits (bossHpFor). */
 export const bossConfig: GameConfig = { ...defaultConfig, bossHp: 3 };
