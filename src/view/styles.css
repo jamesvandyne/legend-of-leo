@@ -136,3 +136,22 @@ main{position:relative}
 .roombar{position:absolute;top:8px;left:8px;z-index:3}
 .b.quit{font-size:14px;padding:4px 12px;margin:0}
 #room{padding-top:46px}
+/* The room's status bar: a chip for each stat. */
+.status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:0 0 8px}
+.hud{display:contents}
+.stat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#0d1f15;border:2px solid #c99a3b;font-weight:700;line-height:1.6;white-space:nowrap}
+.pips{display:inline-flex;gap:3px;font-style:normal}
+.pips svg{width:22px;height:21px;display:block}
+.life path{fill:#ff4d5e;stroke:#fff;stroke-width:1}
+.boss-hp path{fill:#b36bff;stroke:#fff;stroke-width:1}
+.pips svg.off path{fill:#2c3d33;stroke:#5d7366}
+.stat .label{font-size:13px;font-weight:400}
+.stat .count{font-size:24px;line-height:1;color:#ffe45c;min-width:1.2em;font-variant-numeric:tabular-nums}
+.stat.time{font-size:15px;gap:8px}
+.stat .best{color:#ffe45c}
+.gauge i{width:20px;height:14px}
+.bump{animation:bump .45s ease-out}
+.hearts.bump{animation:bump .45s ease-out,hurt .6s ease-out}
+@keyframes bump{30%{transform:scale(1.25)}}
+@keyframes hurt{0%,40%{background:#a8222f}}
+@media (prefers-reduced-motion:reduce){.bump,.hearts.bump{animation:none}}

@@ -10,6 +10,8 @@ import { bossSprite, MONSTER, PLAYER } from "./sprites";
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
+/** One heart of the HUD's hearts and boss meter; CSS colours it. */
+const HEART = `<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M8 14.5C3 10.6 0 7.9 0 4.6 0 2 2 0 4.4 0 5.9 0 7.2.8 8 2 8.8.8 10.1 0 11.6 0 14 0 16 2 16 4.6c0 3.3-3 6-8 9.9z"/></svg>`;
 
 export interface RoomView {
   /** Start showing a new room on a board of this shape. `gridStyle` is a CSS
@@ -46,6 +48,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
   let swingTimer: ReturnType<typeof setTimeout> | undefined;
   /** The time on show, so the clock is only redrawn when it changes. */
   let shownSeconds: number | undefined;
+  /** The stats last drawn, to bump the ones that went down. */
+  let shown: { hearts: number; left: number; bossHp: number | null } | undefined;
 
   function render(state: RoomState) {
     current = state;
@@ -81,13 +85,18 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
     const gauge = [...Array(config.swordStreak).keys()]
       .map((i) => `<i${i < streak ? ' class="on"' : ""}></i>`)
       .join("");
+    const left = goodLeft(state);
+    // A stat that just went down bumps, so a lost heart or a munch is noticed.
+    const bump = (now: number, before: number | undefined) => (before !== undefined && now < before ? " bump" : "");
+    const pips = (on: number, all: number, cls: string) =>
+      `<i class="pips ${cls}">${HEART.repeat(on)}${HEART.replace("<svg", '<svg class="off"').repeat(all - on)}</i>`;
     el.hud.innerHTML =
-      "❤️".repeat(hearts) +
-      "🖤".repeat(config.hearts - hearts) +
-      `　⚔️ <span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span>` +
+      `<span class="stat hearts${bump(hearts, shown?.hearts)}" role="img" aria-label="${hearts} of ${config.hearts} hearts">${pips(hearts, config.hearts, "life")}</span>` +
+      `<span class="stat sword"><span aria-hidden="true">⚔️</span><span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span></span>` +
       (isBoss
-        ? `　${inline(strings.boss)}: <span aria-label="${bossHp} of ${config.bossHp}">${"💜".repeat(bossHp)}${"🤍".repeat(config.bossHp! - bossHp)}</span>`
-        : `　${inline(strings.left)}: ${goodLeft(state)}`);
+        ? `<span class="stat boss${bump(bossHp, shown?.bossHp ?? undefined)}"><span class="label">${inline(strings.boss)}</span><span role="img" aria-label="${bossHp} of ${config.bossHp}">${pips(bossHp, config.bossHp!, "boss-hp")}</span></span>`
+        : `<span class="stat left${bump(left, shown?.left)}"><span class="label">${inline(strings.left)}</span><span class="count">${left}</span></span>`);
+    shown = { hearts, left, bossHp };
   }
 
   /** Put down a fresh square for each cell of the board. */
@@ -114,6 +123,7 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
   return {
     showRoom(rule, gridStyle, regionId, board) {
       boss = regionId ? bossSprite(regionId) : MONSTER;
+      shown = undefined;
       clearTimeout(swingTimer);
       layOut(board);
       this.showQuestion(rule, gridStyle);
