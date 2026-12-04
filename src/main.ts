@@ -9,10 +9,8 @@ import {
   availableGrades,
   generateRoom,
   kanjiReading,
-  multiples,
-  oneOf,
+  math,
   remember,
-  sums,
   type RoomContent,
 } from "./content";
 import {
@@ -71,11 +69,10 @@ type Scene = "title" | "world" | "map" | "room";
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
 const clock = createClock();
-const math = oneOf("math", [multiples, sums]);
 const newContent: Record<Subject, (config: GameConfig, asked: readonly string[]) => RoomContent> = {
   kanji: (config, asked) =>
     generateRoom(kanjiReading, { grades }, rng, sizeOf(config.board), config.correctSquares, asked),
-  math: (config, asked) => generateRoom(math, undefined, rng, sizeOf(config.board), config.correctSquares, asked),
+  math: (config, asked) => generateRoom(math, { grades }, rng, sizeOf(config.board), config.correctSquares, asked),
 };
 /** CSS class for the grid: math answers use a smaller font. */
 const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };

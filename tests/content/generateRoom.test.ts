@@ -4,6 +4,7 @@ import {
   remember,
   division,
   kanjiReading,
+  math,
   multiples,
   oneOf,
   subtraction,
@@ -34,6 +35,8 @@ const kinds: { kind: RoomKind<any>; options: unknown }[] = [
   { kind: subtraction, options: { grade: 1 } },
   { kind: subtraction, options: { grade: 2 } },
   { kind: division, options: undefined },
+  { kind: math, options: { grades: [1] } },
+  { kind: math, options: { grades: [1, 6] } },
 ];
 
 describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
@@ -204,5 +207,35 @@ describe("division", () => {
         expect(a / b).toBeLessThanOrEqual(9);
       }
     }
+  });
+});
+
+describe("math", () => {
+  /** The kinds of question asked over many rooms for these grades. */
+  function kindsAsked(grades: number[]): Set<string> {
+    const rng = seeded(16);
+    const seen = new Set<string>();
+    for (let i = 0; i < 300; i++) seen.add(generateRoom(math, { grades }, rng, 30, CORRECT).key[0]);
+    return seen;
+  }
+
+  it("asks only sums and subtraction in grade 1", () => {
+    expect(kindsAsked([1])).toEqual(new Set(["+", "-"]));
+  });
+
+  it("adds multiples in grade 2 and division in grade 3", () => {
+    expect(kindsAsked([2])).toEqual(new Set(["+", "-", "x"]));
+    expect(kindsAsked([3])).toEqual(new Set(["+", "-", "x", "/"]));
+  });
+
+  it("follows the highest selected grade", () => {
+    expect(kindsAsked([1, 3])).toEqual(kindsAsked([3]));
+  });
+
+  it("asks all 19 grade 1 questions before any comes round again", () => {
+    const rng = seeded(17);
+    let asked: string[] = [];
+    for (let i = 0; i < 19; i++) asked = remember(asked, generateRoom(math, { grades: [1] }, rng, 30, CORRECT, asked).key);
+    expect(asked).toHaveLength(19);
   });
 });

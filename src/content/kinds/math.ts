@@ -1,0 +1,31 @@
+import { pick, type Rng } from "../../rng";
+import type { Question, RoomKind } from "../types";
+import { division } from "./division";
+import { multiples } from "./multiples";
+import { subtraction } from "./subtraction";
+import { sums } from "./sums";
+
+export interface MathOptions {
+  /** School grades selected: math is taught up to the highest one. */
+  grades: readonly number[];
+}
+
+/** Each kind of math room and the school grade it is taught from, following
+ *  Japan's course of study: sums and subtraction in grade 1, times tables
+ *  (and so multiples) in grade 2, division in grade 3. */
+const KINDS: { from: number; question(grade: number, rng: Rng): Question }[] = [
+  { from: 1, question: (_grade, rng) => sums.question(undefined, rng) },
+  { from: 1, question: (grade, rng) => subtraction.question({ grade }, rng) },
+  { from: 2, question: (_grade, rng) => multiples.question(undefined, rng) },
+  { from: 3, question: (_grade, rng) => division.question(undefined, rng) },
+];
+
+/** A math room for the selected grades: one of the kinds taught by then, at
+ *  random. */
+export const math: RoomKind<MathOptions> = {
+  id: "math",
+  question({ grades }, rng) {
+    const grade = Math.max(...grades);
+    return pick(rng, KINDS.filter((k) => k.from <= grade)).question(grade, rng);
+  },
+};

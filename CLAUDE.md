@@ -4,7 +4,8 @@
 - Audience: kids aged 8-10. Runs in a web browser.
 - Zelda-inspired 16-bit adventure feel, using only original art and names (no Nintendo characters or assets).
 - Leo is a little boy with shaggy dark-brown hair and a fringe, ears that stick out, light skin, round eyes and a simple smile. He wears an original adventurer outfit (blue hooded cloak, rust tunic, belt and pouch, boots, round shield) with a sword. Not green and no pointed cap, so it never looks like Link.
-- Content: math (multiples, sums; later differences, times tables) and Japanese kanji **readings**.
+- Content: math and Japanese kanji **readings**.
+- Math follows the highest selected grade, by Japan's course of study: grade 1 has sums (making 6–15) and subtraction (a single digit taken from up to 18, answers 1–9); grade 2 adds multiples of 2–9 and bigger subtraction (answers 10–20, up to 49−29); grade 3 and up add division within the times tables (`24÷6`, no remainders). Each math room picks one kind at random. Not playtested yet.
 - Kanji are grouped and selectable by school grade (kyoiku kanji: 80/160/200/202/193/191). Several grades can be selected.
 - A reading room accepts readings taught up to the highest selected grade. Distractors must never also be correct.
 - Instructions are shown in English and Japanese together. Japanese uses simple kanji with furigana; harder words stay in kana. Answer squares have no furigana.
@@ -18,7 +19,7 @@
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back. Under the picture, a lantern lights one pane for each boss beaten (Forest, Volcano, Sea, Ice). Pieces are worked out from the cleared bosses, not saved.
 - Progress: world map. Each region has 5 rooms (kanji, math, kanji, math, kanji) that unlock in order, then a boss that opens only once all 5 are cleared. Rooms 4 and 5 were added later: in an older save they open in order after room 3, and a boss already beaten stays beaten. The Forest is open from the start; the Volcano, the Sea and the Ice Mountain all open once the forest boss is beaten, and can be played in any order (one message names every place a boss win opened). Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
 - Boss: the first boss fought takes 4 sword hits, and each boss beaten adds one for the rest (4, 5, 6, 7, whatever the order), worked out from the cleared bosses. Each hit still knocks it away and stuns it. After each hit that leaves it standing, and whenever the board runs out of correct answers, a new question wave appears, alternating kanji and math. Clearing the board does not win a boss room. Same speed and hearts as normal rooms. Hits and waves after each hit came from the user's playtest; the new counts are not playtested yet.
-- Questions: each world (a region, or free play) asks every question it can before repeating one, remembered until the page is closed (not saved). Math has only 18 questions (multiples of 2–9, sums making 6–15), so a long boss fight will start over.
+- Questions: each world (a region, or free play) asks every question it can before repeating one, remembered until the page is closed (not saved). Math has 19 questions at grade 1, 29 at grade 2 and 37 from grade 3, so a long boss fight will start over.
 - Sound: chiptune effects and original looping music (map, room, boss) synthesized with Web Audio, no sound files. Sound and Music each have an on/off button, saved apart from progress. Not playtested yet (volume, whether the music gets tiring).
 - Volcano twist: in its rooms and boss, about every 8s one uneaten square glows for about 4s, then swaps answers with another uneaten square. Leo's square is never picked; stepping on the glow puts it out. No damage. Rooms start with a hint. Not playtested yet.
 - Sea twist: 5 random squares per regular room, 8 in the boss room (never the start squares), are deep water. A step out of one waits until 360ms after Leo stepped in (twice a tap-walk step); a key pressed meanwhile is taken when the wading ends. The monster is not slowed. Not playtested yet.
@@ -28,7 +29,7 @@
 ## State
 A Vite + TypeScript project; `npm run build` makes one self-contained `dist/index.html`. See `docs/architecture-plan.md` for the design.
 - `src/game`: pure room rules (`createRoom`, `step`, boss HP, board refill). No DOM; time and randomness are passed in.
-- `src/content`: room kinds (kanji readings, multiples, sums) behind `generateRoom`, which enforces the distractor rule. Kanji data is `src/content/kanji/gradeN.json`, picked up automatically, with verification notes in `notes/gradeN.md`.
+- `src/content`: room kinds (kanji readings; multiples, sums, subtraction, division, picked by grade in `kinds/math.ts`) behind `generateRoom`, which enforces the distractor rule. Kanji data is `src/content/kanji/gradeN.json`, picked up automatically, with verification notes in `notes/gradeN.md`.
 - `src/text`: every bilingual string in `strings.ts`, with furigana markup like `読{よ}む`.
 - `src/sound`: `cuesFor` turns game events into effect names (pure, like `messageFor`); `music.ts` holds the tunes as note strings; `synth.ts` plays both, starting audio on the first key or tap.
 - `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites with a boss per region, a look per region via `data-area`) and keyboard input.
@@ -41,7 +42,8 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Playtest the boss and the map with kids (boss HP, wave length, speed)
 - Pixel art
 - Playtest the sound with kids (volume, music on by default?)
-- More math kinds: differences, times tables
+- Playtest the math by grade with kids (are two-digit subtraction squares too slow to work out mid-chase?)
+- Harder math for grades 4–6 (squares fit about 5 characters on a phone boss board)
 - Playtest the Volcano (look, music, twist) with kids
 - Playtest the burning answers (8s / 4s)
 - Playtest the Sea and Ice (look, music, deep water 360ms, sliding off ice)

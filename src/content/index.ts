@@ -9,6 +9,7 @@ export type { Question, RoomContent, RoomKind } from "./types";
 export { availableGrades } from "./kanji";
 export { kanjiReading, type KanjiReadingOptions } from "./kinds/kanjiReading";
 export { division } from "./kinds/division";
+export { math, type MathOptions } from "./kinds/math";
 export { multiples } from "./kinds/multiples";
 export { subtraction, type SubtractionOptions } from "./kinds/subtraction";
 export { sums } from "./kinds/sums";

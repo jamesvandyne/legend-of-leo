@@ -7,7 +7,7 @@
 export interface Progress {
   /** Ids of the map rooms the player has cleared. */
   readonly cleared: readonly string[];
-  /** The grades chosen for kanji rooms. */
+  /** The grades chosen for kanji and math rooms. */
   readonly grades: readonly number[];
   /** The best result in each map room and boss won since stars came in, by id. */
   readonly records: Readonly<Record<string, RoomRecord>>;
