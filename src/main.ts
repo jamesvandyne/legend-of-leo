@@ -19,19 +19,21 @@ import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
+import { inline } from "./text";
 import { regionText, strings } from "./text/strings";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
+import { createOverworldView } from "./view/overworldView";
 import { mapNewsMessage, messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { drawTitleArt } from "./view/titleView";
-import { bossWave, canEnter, findRoom, forest, mapNews, type Region, type Subject } from "./world";
+import { bossWave, canEnter, findRoom, forest, mapNews, overworld, type Place, type Region, type Subject } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
 /** Where the current room came from: a room on the map, a region's boss, or free play. */
 type Route = { kind: "map"; region: Region; roomId: string } | { kind: "boss"; region: Region } | { kind: "free" };
-type Scene = "title" | "map" | "room";
+type Scene = "title" | "world" | "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -57,7 +59,7 @@ let soundSettings = loadSoundSettings(storage);
 const sound = createSound(window, soundSettings);
 let scene: Scene = "title";
 let route: Route = { kind: "free" };
-/** The region shown on the map. */
+/** The region whose room path the map shows: the last one picked on the overworld. */
 let mapRegion: Region = forest;
 let subject: Subject = "kanji";
 /** Which question wave of the boss fight is on the board, from 0. */
@@ -76,6 +78,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   gradePicker.show(grades);
 });
 gradePicker.show(grades);
+const overworldView = createOverworldView($("places"), enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const view = createRoomView(
   { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
@@ -101,6 +104,7 @@ function showScene(next: Scene) {
   scene = next;
   $("title").hidden = next !== "title";
   $("header").hidden = next === "title";
+  $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
   $("room").hidden = next !== "room";
 }
@@ -109,6 +113,19 @@ function showScene(next: Scene) {
 function openTitle() {
   showScene("title");
   sound.music("map");
+}
+
+function openWorld() {
+  showScene("world");
+  sound.music("map");
+  sound.play({ name: "select" });
+  overworldView.render(overworld, progress.cleared);
+}
+
+function enterPlace(place: Place) {
+  if (place.kind !== "region") return;
+  mapRegion = place.region;
+  openMap();
 }
 
 function openMap() {
@@ -148,6 +165,8 @@ function start() {
     subject = bossWave(bossRegion, wave);
   }
   $("modes").hidden = route.kind !== "free";
+  // Free play has no region map, so its way back leads to the overworld.
+  $("tomap").innerHTML = inline(route.kind === "free" ? strings.world : strings.map);
   $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
   $("mm").setAttribute("aria-pressed", String(subject === "math"));
   room = newContent[subject](lastKey);
@@ -228,13 +247,14 @@ bindKeyboard(window, dispatch, () => scene === "room");
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
   e.preventDefault();
-  openMap();
+  openWorld();
 });
-onButton("start", openMap);
+onButton("start", openWorld);
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 onButton("free", () => freePlay());
-onButton("tomap", openMap);
+onButton("tomap", () => (route.kind === "free" ? openWorld() : openMap()));
+onButton("toworld", openWorld);
 onButton("new", start);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));

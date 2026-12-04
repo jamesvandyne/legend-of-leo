@@ -2,6 +2,7 @@
 // boss. Regions are data (forest.json); adding one needs no code.
 
 import forestData from "./forest.json";
+import overworldData from "./overworld.json";
 
 export type Subject = "kanji" | "math";
 
@@ -27,6 +28,35 @@ export const forest = forestData as Region;
 
 /** Every region in the world. Room and boss ids are unique across all of them. */
 export const regions: readonly Region[] = [forest];
+
+/** A place on the overworld picture: a region to play, a region not built
+ *  yet, or the final area. */
+export type Place =
+  | { id: string; kind: "region"; region: Region }
+  | { id: string; kind: "comingSoon" }
+  | { id: string; kind: "final" };
+
+export type PlaceStatus = "open" | "cleared" | "comingSoon" | "locked";
+
+/** The overworld's places, in order. A region's place names it by id in overworld.json. */
+export const overworld: readonly Place[] = overworldData.places.map((p): Place => {
+  if (p.kind === "comingSoon" || p.kind === "final") return { id: p.id, kind: p.kind };
+  const region = regions.find((r) => r.id === p.region);
+  if (!region) throw new Error(`No region "${p.region}" for place "${p.id}"`);
+  return { id: p.id, kind: "region", region };
+});
+
+/** A region's place is cleared once its boss is beaten. The final area stays locked for now. */
+export function placeStatus(place: Place, cleared: readonly string[]): PlaceStatus {
+  switch (place.kind) {
+    case "final":
+      return "locked";
+    case "comingSoon":
+      return "comingSoon";
+    case "region":
+      return cleared.includes(place.region.boss.id) ? "cleared" : "open";
+  }
+}
 
 export type RoomStatus = "cleared" | "open" | "locked";
 export type BossStatus = "locked" | "comingSoon" | "open" | "cleared";

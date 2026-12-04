@@ -1,0 +1,70 @@
+// Draws the overworld: a picture of the world with a button on each place.
+
+import { inline, stacked } from "../text";
+import { placeName } from "../text/strings";
+import { placeStatus, type Place } from "../world";
+import { markHtml, NOTE, plain } from "./marks";
+
+/** Where each place's label sits on the picture, below its landmark, as
+ *  percentages of the picture's width and height. */
+const SPOTS: Record<string, { x: number; y: number }> = {
+  forest: { x: 20, y: 64 },
+  volcano: { x: 78, y: 41 },
+  sea: { x: 78, y: 76 },
+  ice: { x: 22, y: 41 },
+  final: { x: 50, y: 61 },
+};
+
+// The landscape, drawn on a 100 × 75 grid: ice mountains (top left), the
+// volcano (top right), the forest (bottom left), the sea (bottom right) and
+// a walled hill in the middle for the final area, joined by sand paths.
+const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
+<rect width="100" height="75" fill="#6fae4f"/>
+<path d="M54 75Q58 50 76 48T100 44V75Z" fill="#3f8fd2"/>
+<path d="M64 66q3-1.5 6 0M82 58q3-1.5 6 0M86 70q3-1.5 6 0" stroke="#bfe3ff" stroke-width=".8" fill="none"/>
+<path d="M22 56L50 40L78 54M22 26L50 40L78 26" stroke="#e8c879" stroke-width="2.4" fill="none" stroke-dasharray="3 1.2"/>
+<path d="M6 26L15 8L21 17L27 5L38 26Z" fill="#d6ecf7"/>
+<path d="M15 8L12.5 12.5H17.5ZM27 5L24 10.5H30Z" fill="#fff"/>
+<path d="M64 26L73 7H83L92 26Z" fill="#7a4a35"/>
+<path d="M73 7Q78 12 83 7L81 11Q78 13 75 11Z" fill="#ff7a2f"/>
+<path d="M76 6Q75 3 77.5 4Q78 2 80 3.5" stroke="#9a9a9a" stroke-width=".8" fill="none"/>
+<g fill="#2f6b3a"><path d="M4 69L8 57L12 69Z"/><path d="M12 73L16.5 59L21 73Z"/><path d="M26 71L30 60L34 71Z"/><path d="M33 75L36.5 64L40 75Z"/><path d="M2 75L5 66L8 75Z"/></g>
+<g fill="#5b3a24"><rect x="7.4" y="69" width="1.2" height="2"/><rect x="15.9" y="73" width="1.2" height="2"/><rect x="29.4" y="71" width="1.2" height="2"/></g>
+<ellipse cx="50" cy="41" rx="12" ry="5" fill="#5d9142"/>
+<path d="M42 40V32H44V33.5H46V32H48V33.5H50V32H52V33.5H54V32H56V33.5H58V32V40Z" fill="#8b8f99"/>
+<path d="M48.3 40V36Q50 34 51.7 36V40Z" fill="#3b3e46"/>
+</svg>`;
+
+export interface OverworldView {
+  /** Draw the places, and put keyboard focus on the first one that can be entered. */
+  render(places: readonly Place[], cleared: readonly string[]): void;
+}
+
+export function createOverworldView(container: HTMLElement, onPick: (place: Place) => void): OverworldView {
+  return {
+    render(places, cleared) {
+      container.innerHTML = PICTURE;
+      let first: HTMLButtonElement | undefined;
+      for (const place of places) {
+        const status = placeStatus(place, cleared);
+        const name = placeName(place.id);
+        const spot = SPOTS[place.id];
+        if (!spot) throw new Error(`No spot on the overworld picture for place "${place.id}"`);
+        const playable = status === "open" || status === "cleared";
+        const b = document.createElement("button");
+        b.className = `place ${status}`;
+        b.style.left = `${spot.x}%`;
+        b.style.top = `${spot.y}%`;
+        // Not `disabled`, so every place can still be reached and read with Tab.
+        b.setAttribute("aria-disabled", String(!playable));
+        const note = playable ? "" : `<small>${inline(...NOTE[status])}</small>`;
+        b.innerHTML = `${stacked(name)}${note}${markHtml(status)}`;
+        b.setAttribute("aria-label", plain(name, ...NOTE[status]));
+        if (playable) b.onclick = () => onPick(place);
+        container.append(b);
+        if (playable) first ??= b;
+      }
+      first?.focus();
+    },
+  };
+}

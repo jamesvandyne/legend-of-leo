@@ -1,0 +1,9 @@
+{
+  "places": [
+    { "id": "forest", "kind": "region", "region": "forest" },
+    { "id": "volcano", "kind": "comingSoon" },
+    { "id": "sea", "kind": "comingSoon" },
+    { "id": "ice", "kind": "comingSoon" },
+    { "id": "final", "kind": "final" }
+  ]
+}

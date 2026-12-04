@@ -30,6 +30,8 @@ export const strings = {
   pressStart: { en: text`Press space or tap Start.`, ja: text`スペースか「スタート」をおしてね。` },
 
   // World map
+  world: { en: text`World`, ja: text`世界{せかい}` },
+  pickPlace: { en: text`Pick a place to explore.`, ja: text`行{い}きたい場所{ばしょ}をえらんでね。` },
   pickRoom: { en: text`Pick a room to explore.`, ja: text`部屋{へや}をえらんでね。` },
   map: { en: text`Map`, ja: text`地図{ちず}` },
   freePlay: { en: text`Free play`, ja: text`じゆうにあそぶ` },
@@ -106,9 +108,13 @@ export type StaticStringKey = {
 /** Each place's name, by place id (a region's place shares its id). */
 export const placeNames: Readonly<Record<string, Bilingual>> = {
   forest: { en: text`The Forest`, ja: text`森{もり}` },
+  volcano: { en: text`The Volcano`, ja: text`火山{かざん}` },
+  sea: { en: text`The Sea`, ja: text`海{うみ}` },
+  ice: { en: text`The Ice Mountain`, ja: text`氷{こおり}の山{やま}` },
+  final: { en: text`The Last Place`, ja: text`さいごの場所{ばしょ}` },
 };
 
-/** A place's name. Every place must have one. */
+/** A place's name. Every place on the overworld must have one. */
 export function placeName(placeId: string): Bilingual {
   const name = placeNames[placeId];
   if (!name) throw new Error(`No name for place "${placeId}"`);

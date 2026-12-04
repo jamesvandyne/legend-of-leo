@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inline, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
 import { placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
-import { regions } from "../../src/world";
+import { overworld, regions } from "../../src/world";
 
 describe("text", () => {
   it("turns furigana markup into ruby", () => {
@@ -140,6 +140,11 @@ describe("string catalog", () => {
     }
     expect(() => placeName("nowhere")).toThrow();
     expect(() => regionText("nowhere")).toThrow();
+  });
+
+  it("names every place on the overworld", () => {
+    for (const p of overworld) expect(() => placeName(p.id)).not.toThrow();
+    expect(inline(placeName("volcano"))).toBe("The Volcano / <ruby>火山<rt>かざん</rt></ruby>");
   });
 
   it.each(all)("%s has well-formed furigana markup", (_, s) => {
