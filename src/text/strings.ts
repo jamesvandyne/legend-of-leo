@@ -105,7 +105,7 @@ export const strings = {
   newBest: { en: text`New best!`, ja: text`新記録{しんきろく}！` },
   time: { en: text`Time`, ja: text`タイム` },
   bestTime: { en: text`Best`, ja: text`ベスト` },
-  starsLabel: (stars: number) => ({ en: text`${stars} of 3 stars`, ja: text`ほし3つ中{ちゅう}${stars}つ` }),
+  starsLabel: (stars: number) => ({ en: text`${stars} of 3 stars`, ja: text`ほし3こ中{ちゅう}${stars}こ` }),
   regionStars: (earned: number, total: number) => ({
     en: text`${earned} of ${total} stars`,
     ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
