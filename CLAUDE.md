@@ -13,6 +13,7 @@
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
 - End of a room: winning opens a "Room clear!" panel (Leo cheering) with Next room focused, then Map and Play again; losing opens an "Oh no!" panel with Try again focused, then Map. Free play has Next room/Try again and World. Panels ignore input for 1s so a mashed Space can't press a button. Next goes to the next room, the boss after the last room, and the world map after the boss, where newly opened places and the new lantern pane pulse.
 - Clock: every room shows a clock counting up in whole seconds (`1:23`). It starts on Leo's first move or munch, so reading the question is free, and stops when the room is won or lost. It never counts down.
+- Stars: ★ cleared, ★★ no wrong munches, ★★★ no wrong munches and never caught (bosses too, across every wave). The win panel fills the stars in one at a time with chimes and shows the time, with "New best!" and a sound when the shown time beats the room's best (a tie doesn't). Each map room and boss saves its most stars and best time (whole seconds, one per room whatever the grades); a replay never lowers them. The room bar shows the best time, the room path the stars, and the world map each region's total. Free play has no stars or best times. No reward for every star yet. Not playtested yet.
 - The game opens on a title page (Start, Space or Enter) that leads to the overworld.
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back. Under the picture, a lantern lights one pane for each boss beaten (Forest, Volcano, Sea, Ice). Pieces are worked out from the cleared bosses, not saved.
 - Progress: world map. Each region has 5 rooms (kanji, math, kanji, math, kanji) that unlock in order, then a boss that opens only once all 5 are cleared. Rooms 4 and 5 were added later: in an older save they open in order after room 3, and a boss already beaten stays beaten. The Forest is open from the start; the Volcano, the Sea and the Ice Mountain all open once the forest boss is beaten, and can be played in any order (one message names every place a boss win opened). Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
@@ -31,8 +32,8 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/text`: every bilingual string in `strings.ts`, with furigana markup like `読{よ}む`.
 - `src/sound`: `cuesFor` turns game events into effect names (pure, like `messageFor`); `music.ts` holds the tunes as note strings; `synth.ts` plays both, starting audio on the first key or tap.
 - `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites with a boss per region, a look per region via `data-area`) and keyboard input.
-- `src/world`: regions (`regions/*.json`, picked up automatically), the overworld's places (`overworld.json`), unlock rules, and saved progress in localStorage (versioned). Place names and region messages are in `src/text/strings.ts`.
-- `src/app`: the single game clock and grade selection; `src/main.ts` wires it all together.
+- `src/world`: regions (`regions/*.json`, picked up automatically), the overworld's places (`overworld.json`), unlock rules, and saved progress in localStorage (versioned: version 2 added each room's stars and best time). Place names and region messages are in `src/text/strings.ts`.
+- `src/app`: the single game clock, grade selection, and where play goes when a room ends (`flow.ts`); `src/main.ts` wires it all together.
 - All six grades have kanji data, each checked against the official tables (see `notes/gradeN.md`).
 - `npm test` runs the Vitest suite in `tests/`.
 
@@ -45,6 +46,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Playtest the burning answers (8s / 4s)
 - Playtest the Sea and Ice (look, music, deep water 360ms, sliding off ice)
 - Playtest the small board with kids (chase feel at 1.6s, how full the board feels with 6 correct)
+- Playtest the end-of-room panels, the clock and the stars with kids (is ★★★ on a boss too hard? does the clock stress anyone?)
 - Design the final area (The Last Place)
 
 ## Git / PRs

@@ -2,7 +2,7 @@
 // swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
-import { clockText, inline, lines, stacked, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
 
@@ -23,12 +23,16 @@ export interface RoomView {
   say(...messages: Bilingual[]): void;
   /** Show how long the room has been played, in whole seconds. */
   showTime(seconds: number): void;
+  /** Show the room's best time in whole seconds next to the clock, or
+   *  nothing with null. */
+  showBest(seconds: number | null): void;
 }
 
 export interface RoomViewElements {
   grid: HTMLElement;
   hud: HTMLElement;
   clock: HTMLElement;
+  best: HTMLElement;
   rule: HTMLElement;
   message: HTMLElement;
 }
@@ -131,6 +135,12 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       if (seconds === shownSeconds) return;
       shownSeconds = seconds;
       el.clock.textContent = `⏱️ ${clockText(seconds)}`;
+    },
+    showBest(seconds) {
+      el.best.hidden = seconds === null;
+      if (seconds === null) return;
+      el.best.textContent = `🏆 ${clockText(seconds)}`;
+      el.best.setAttribute("aria-label", `${toPlain(strings.bestTime.en)} / ${toPlain(strings.bestTime.ja)} ${clockText(seconds)}`);
     },
   };
 }

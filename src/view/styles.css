@@ -108,3 +108,17 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 @keyframes fresh{50%{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 18px 8px #ffe45c}}
 @keyframes fresh-pane{50%{fill:#fff6a8;filter:drop-shadow(0 0 4px #ffe45c)}}
 @media (prefers-reduced-motion:reduce){.place.new,.lantern .pane.lit.new{animation:none}}
+/* Stars: grey outlines that fill in gold. */
+.stars{color:#b9b09a;letter-spacing:2px}
+.stars .on{color:#f2b51d;text-shadow:0 0 6px #ffe45c}
+.panel .stars{font-size:44px;line-height:1.2;margin:0}
+.panel .stars .star{display:inline-block;transition:color .2s}
+.panel .stars .star.on{animation:star-in .35s ease-out}
+.panel .time{font-weight:700;font-size:18px}
+.panel .record{color:#c2410c;opacity:0}
+.panel .record.on{opacity:1;animation:pop .3s ease-out}
+.path .stars{font-size:clamp(10px,3vw,14px);line-height:1;letter-spacing:0}
+.path .stars i{font-style:normal}
+.place small.stars{color:#8a6a10;font-weight:700;letter-spacing:0}
+@keyframes star-in{from{transform:scale(2) rotate(-30deg)}}
+@media (prefers-reduced-motion:reduce){.panel .stars .star.on,.panel .record.on{animation:none}}

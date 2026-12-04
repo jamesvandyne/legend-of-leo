@@ -23,6 +23,7 @@ import {
   refillBoard,
   roomTime,
   sizeOf,
+  stars,
   step,
   type Action,
   type GameConfig,
@@ -36,7 +37,7 @@ import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./soun
 import { createSound } from "./sound/synth";
 import { inline, type Bilingual } from "./text";
 import { regionText, strings } from "./text/strings";
-import { createEndPanel } from "./view/endPanel";
+import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
@@ -63,7 +64,7 @@ import {
   type Region,
   type Subject,
 } from "./world";
-import { loadProgress, markCleared, saveProgress } from "./world/progress";
+import { loadProgress, markCleared, recordResult, saveProgress } from "./world/progress";
 
 type Scene = "title" | "world" | "map" | "room";
 
@@ -120,7 +121,7 @@ gradePicker.show(grades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const panel = createEndPanel($("panel"));
-const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), rule: $("rule"), message: $("msg") }, tap);
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg") }, tap);
 
 /** Show the sound buttons as pressed when that sound is on. */
 function showSoundSettings() {
@@ -163,7 +164,7 @@ function openWorld() {
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
-  overworldView.render(overworld, progress.cleared, celebrateFrom);
+  overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom);
   celebrateFrom = undefined;
 }
 
@@ -178,7 +179,7 @@ function openMap() {
   setArea(mapRegion.id);
   sound.music("map");
   sound.play({ name: "select" });
-  mapView.render(mapRegion, progress.cleared);
+  mapView.render(mapRegion, progress.cleared, progress.records);
 }
 
 /** Play a room or the boss on a region's map. Returns false, doing nothing,
@@ -232,6 +233,8 @@ function start() {
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
   showTime();
+  const id = roomId();
+  view.showBest(id === null ? null : (progress.records[id]?.best ?? null));
   sound.music(trackFor(bossRegion ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
@@ -249,12 +252,12 @@ function dispatch(action: Action) {
     region: route.kind === "free" ? undefined : regionText(route.region.id),
   });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
-  const news = won ? recordClear() : [];
+  const { news, score } = won ? recordWin() : { news: [], score: undefined };
   if (message) view.say(...message, ...news);
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);
-    showEnd(won, won ? news : (message ?? []));
+    showEnd(won, won ? news : (message ?? []), score);
   }
   const cues = cuesFor(result.events, {
     swordStreak: state.config.swordStreak,
@@ -283,23 +286,41 @@ function nextWave() {
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }
 
-/** Save a cleared map room or boss. Returns what to tell the player about
- *  the map, or about the heart container, lantern piece and places opened
- *  by a first boss win. */
-function recordClear() {
-  if (route.kind === "free") return [];
+/** The id of the map room or boss being played, or null in free play. */
+function roomId(): string | null {
+  return route.kind === "free" ? null : route.kind === "boss" ? route.region.boss.id : route.roomId;
+}
+
+/** Save a won map room or boss: cleared, with its stars and time. Returns
+ *  how it went, and what to tell the player about the map, or about the
+ *  heart container, lantern piece and places opened by a first boss win.
+ *  Free play saves nothing. */
+function recordWin(): { news: Bilingual[]; score?: Score } {
+  const id = roomId();
+  if (id === null) return { news: [] };
   const before = progress;
-  progress = markCleared(progress, route.kind === "boss" ? route.region.boss.id : route.roomId);
-  if (progress === before) return [];
+  const seconds = wholeSeconds(roomTime(state, clock.now()));
+  const earned = stars(state);
+  const result = recordResult(markCleared(progress, id), id, earned, seconds);
+  progress = result.progress;
   saveProgress(storage, progress);
+  const firstClear = !before.cleared.includes(id);
+  return { news: firstClear ? clearNews(before.cleared) : [], score: { stars: earned, seconds, newBest: result.newBest } };
+}
+
+/** What a first clear opened, given what was cleared before it: the map's
+ *  next room or boss, or a boss win's heart container, lantern piece and
+ *  places. A boss win also has the world map celebrate them. */
+function clearNews(before: readonly string[]): Bilingual[] {
+  if (route.kind === "free") return [];
   if (route.kind === "boss") {
-    celebrateFrom = before.cleared;
-    const hearts = heartGained(regions, before.cleared, progress.cleared);
-    const pieces = pieceGained(overworld, before.cleared, progress.cleared);
+    celebrateFrom = before;
+    const hearts = heartGained(regions, before, progress.cleared);
+    const pieces = pieceGained(overworld, before, progress.cleared);
     return [
       ...(hearts ? [strings.heartGained(hearts)] : []),
       ...(pieces ? [strings.pieceGained(pieces.found, pieces.total)] : []),
-      ...placesOpenedMessages(placesOpened(overworld, before.cleared, progress.cleared)),
+      ...placesOpenedMessages(placesOpened(overworld, before, progress.cleared)),
     ];
   }
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
@@ -307,7 +328,7 @@ function recordClear() {
 
 /** Open the panel over a room that has just ended. `lines` say what the win
  *  earned, or what went wrong. */
-function showEnd(won: boolean, lines: Bilingual[]) {
+function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
   const title = !won ? strings.ohNo : route.kind === "boss" ? regionText(route.region.id).bossDefeated : strings.roomClear;
   const next = nextRoute(route);
   const nextLabel = next === "world" ? strings.world : next.kind === "boss" ? strings.toBoss : strings.nextRoom;
@@ -317,7 +338,15 @@ function showEnd(won: boolean, lines: Bilingual[]) {
     map: { label: strings.map, onPress: openMap },
     world: { label: strings.world, onPress: openWorld },
   };
-  panel.show({ won, title, lines, buttons: endChoices(route, won).map((c) => buttons[c]) });
+  panel.show({
+    won,
+    title,
+    lines,
+    buttons: endChoices(route, won).map((c) => buttons[c]),
+    score,
+    onStar: (n) => sound.play({ name: "star", level: n }),
+    onNewBest: () => sound.play({ name: "newBest" }),
+  });
 }
 
 /** Go on from a won room: the next room, the boss, the world map, or another

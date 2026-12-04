@@ -102,6 +102,14 @@ export const strings = {
   toBoss: { en: text`On to the boss`, ja: text`ボスへ` },
   playAgain: { en: text`Play again`, ja: text`もう一回{いっかい}` },
   tryAgain: { en: text`Try again`, ja: text`もう一回{いっかい}` },
+  newBest: { en: text`New best!`, ja: text`新記録{しんきろく}！` },
+  time: { en: text`Time`, ja: text`タイム` },
+  bestTime: { en: text`Best`, ja: text`ベスト` },
+  starsLabel: (stars: number) => ({ en: text`${stars} of 3 stars`, ja: text`ほし3つ中{ちゅう}${stars}つ` }),
+  regionStars: (earned: number, total: number) => ({
+    en: text`${earned} of ${total} stars`,
+    ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
+  }),
 
   // Kanji reading rooms
   kanjiRule: (reading: string) => ({

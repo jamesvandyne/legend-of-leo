@@ -2,7 +2,8 @@
 
 import { inline, stacked } from "../text";
 import { placeName, strings } from "../text/strings";
-import { canEnterPlace, foundPieces, lanternCount, lanternPieces, placeStatus, type Place } from "../world";
+import { canEnterPlace, foundPieces, lanternCount, lanternPieces, placeStatus, regionStars, type Place } from "../world";
+import type { RoomRecord } from "../world/progress";
 import { markHtml, NOTE, plain } from "./marks";
 
 /** Where each place's label sits on the picture, below its landmark, as
@@ -58,10 +59,16 @@ ${panes}
 }
 
 export interface OverworldView {
-  /** Draw the places, and put keyboard focus on the first one that can be
-   *  entered. With `before`, what was cleared until just now, places that
-   *  have opened and lantern panes that have lit since then are celebrated. */
-  render(places: readonly Place[], cleared: readonly string[], before?: readonly string[]): void;
+  /** Draw the places, each region with its stars, and put keyboard focus on
+   *  the first one that can be entered. With `before`, what was cleared until
+   *  just now, places that have opened and lantern panes that have lit since
+   *  then are celebrated. */
+  render(
+    places: readonly Place[],
+    cleared: readonly string[],
+    records: Readonly<Record<string, RoomRecord>>,
+    before?: readonly string[],
+  ): void;
 }
 
 export function createOverworldView(
@@ -69,7 +76,7 @@ export function createOverworldView(
   onPick: (place: Place) => void,
 ): OverworldView {
   return {
-    render(places, cleared, before = cleared) {
+    render(places, cleared, records, before = cleared) {
       picture.innerHTML = PICTURE;
       let first: HTMLButtonElement | undefined;
       for (const place of places) {
@@ -85,9 +92,12 @@ export function createOverworldView(
         b.style.top = `${spot.y}%`;
         // Not `disabled`, so every place can still be reached and read with Tab.
         b.setAttribute("aria-disabled", String(!playable));
+        const total = playable && place.kind === "region" ? regionStars(place.region, records) : null;
+        const starNote = total ? strings.regionStars(total.earned, total.total) : null;
         const note = playable ? "" : `<small>${inline(...NOTE[status])}</small>`;
-        b.innerHTML = `${stacked(name)}${note}${markHtml(status)}`;
-        b.setAttribute("aria-label", plain(name, ...NOTE[status]));
+        const starsLine = total ? `<small class="stars" aria-hidden="true">★ ${total.earned}/${total.total}</small>` : "";
+        b.innerHTML = `${stacked(name)}${note}${starsLine}${markHtml(status)}`;
+        b.setAttribute("aria-label", plain(name, ...NOTE[status], ...(starNote ? [starNote] : [])));
         if (playable) b.onclick = () => onPick(place);
         picture.append(b);
         if (playable) first ??= b;
