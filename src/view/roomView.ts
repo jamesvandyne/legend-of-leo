@@ -1,7 +1,7 @@
 // Draws a room: the grid, the HUD, the rule and messages, and the sword
 // swing animation. It reads game state and events and never changes them.
 
-import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
+import { goodLeft, isDeep, swordReady, type GameEvent, type RoomState } from "../game";
 import { inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
@@ -60,10 +60,13 @@ export function createRoomView(
         i === player && answer
           ? answer + PLAYER_OVER_ANSWER
           : answer + (i === player ? PLAYER : "") + (i === monster ? enemy : "");
+      const deep = isDeep(state, i);
       b.classList.toggle("burn", i === glow?.cell);
+      b.classList.toggle("deep", deep);
       b.setAttribute(
         "aria-label",
         (answer || "empty") +
+          (deep ? ", deep water" : "") +
           (i === glow?.cell ? ", glowing" : "") +
           (i === player ? ", you" : "") +
           (i === monster ? enemyName : ""),

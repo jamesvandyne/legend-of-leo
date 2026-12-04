@@ -23,6 +23,8 @@ export interface GameConfig {
   bossHp: number | null;
   /** The Volcano's burning answers, or null for rooms without them. */
   burn: BurnConfig | null;
+  /** The Sea's deep water, or null for rooms without it. */
+  water: WaterConfig | null;
 }
 
 /** Every so often one uneaten square glows, then swaps its answer with
@@ -33,6 +35,17 @@ export interface BurnConfig {
   /** How long a square glows before it swaps. */
   glowMs: number;
 }
+
+/** Deep water squares are slow to leave: a step out of one waits until
+ *  `wadeMs` after Leo stepped in. The monster is not slowed. */
+export interface WaterConfig {
+  cells: readonly number[];
+  wadeMs: number;
+}
+
+/** How many squares of a room are deep water, and how long Leo wades in one
+ *  (twice a tap-walk step). Starting values, to tune with kids. */
+export const deepWaterTwist = { count: 8, wadeMs: 360 };
 
 /** Starting values, to tune with kids. */
 export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
@@ -49,6 +62,7 @@ export const defaultConfig: GameConfig = {
   monsterStart: SIZE - 1,
   bossHp: null,
   burn: null,
+  water: null,
 };
 
 /** A boss room: won by sword hits, not by clearing the board. */

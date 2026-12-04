@@ -1,5 +1,6 @@
 {
   "id": "sea",
+  "twist": "deepWater",
   "rooms": [
     { "id": "sea-1", "subject": "kanji" },
     { "id": "sea-2", "subject": "math" },

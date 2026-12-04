@@ -202,7 +202,7 @@ function start() {
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], regionId);
   const hearts = heartsFor(regions, progress.cleared);
-  const config = withTwist({ ...(bossRegion ? bossConfig : defaultConfig), hearts }, region);
+  const config = withTwist({ ...(bossRegion ? bossConfig : defaultConfig), hearts }, region, rng);
   state = createRoom(room, clock.now(), config);
   const hint = region && regionText(region.id).twistHint;
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));

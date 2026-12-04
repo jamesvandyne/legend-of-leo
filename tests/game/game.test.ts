@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   bossConfig,
   burningTwist,
+  deepWaterTwist,
   createRoom,
   defaultConfig,
   refillBoard,
+  scatter,
   goodLeft,
   step,
   swordReady,
@@ -393,5 +395,95 @@ describe("burning answers", () => {
   it("drops a glow in progress when a boss wave refills the board", () => {
     const s = run(burnRoom(board()), [tick], 8000, seq(0)).state;
     expect(refillBoard(s, { cells: board(), isCorrect }).glow).toBeNull();
+  });
+});
+
+describe("deep water", () => {
+  const water = { cells: [1, 2, 7], wadeMs: 360 };
+  /** A Sea room with deep water at 1, 2 and 7, where the monster never moves. */
+  function seaRoom(): RoomState {
+    const cells = Array.from({ length: 30 }, () => "x");
+    return createRoom({ cells, isCorrect }, 0, { ...defaultConfig, water, monsterStepMs: 1e9 });
+  }
+  const tick: Action = { type: "tick" };
+  const left: Action = { type: "move", dir: "left" };
+
+  it("starts at twice a tap-walk step", () => {
+    expect(deepWaterTwist).toEqual({ count: 8, wadeMs: 360 });
+    expect(deepWaterTwist.wadeMs).toBe(2 * defaultConfig.walkStepMs);
+  });
+
+  it("lets Leo walk in at normal speed", () => {
+    expect(run(seaRoom(), [right], 1000).state.player).toBe(1);
+  });
+
+  it("holds a step out of deep water until the wading is over, then takes it", () => {
+    const inWater = run(seaRoom(), [right], 1000).state; // wading until 1360
+    const pressed = run(inWater, [left], 1100).state;
+    expect(pressed.player).toBe(1);
+    expect(run(pressed, [tick], 1359).state.player).toBe(1);
+    expect(run(pressed, [tick], 1360).state.player).toBe(0);
+  });
+
+  it("steps out at once when the wading is already over", () => {
+    const inWater = run(seaRoom(), [right], 1000).state;
+    expect(run(inWater, [left], 1400).state.player).toBe(0);
+  });
+
+  it("wades again in each deep square", () => {
+    const inWater = run(seaRoom(), [right], 1000).state;
+    const next = run(inWater, [right], 1400).state; // 1 to 2, both deep
+    expect(next.player).toBe(2);
+    expect(next.wadeUntil).toBe(1760);
+    expect(run(next, [down], 1500).state.player).toBe(2);
+  });
+
+  it("keeps the last key pressed while wading", () => {
+    const inWater = run(seaRoom(), [right], 1000).state;
+    const pressed = run(inWater, [left, down], 1100).state;
+    expect(run(pressed, [tick], 1360).state.player).toBe(7);
+  });
+
+  it("slows a tap-walk out of deep water too", () => {
+    let s = run(seaRoom(), [{ type: "walkTo", cell: 4 }], 1000).state; // 0 to 1 at once
+    expect(s.player).toBe(1);
+    s = run(s, [tick], 1180).state; // a normal step would be due now
+    expect(s.player).toBe(1);
+    s = run(s, [tick], 1360).state;
+    expect(s.player).toBe(2); // and 2 is deep too
+    expect(run(s, [tick], 1720).state.player).toBe(3);
+  });
+
+  it("lets Leo munch while wading", () => {
+    const inWater = run(seaRoom(), [right], 1000).state;
+    expect(run(inWater, [munch], 1100).types).toEqual(["munchBad"]);
+  });
+
+  it("does not slow the monster", () => {
+    const config = { ...defaultConfig, water: { cells: [23, 17], wadeMs: 360 } };
+    let s = createRoom({ cells: Array(30).fill("x"), isCorrect }, 0, config);
+    s = run(s, [tick], 1600, seq(0)).state; // chases from 29 up to 23 (deep)
+    expect(s.monster).toBe(23);
+    expect(run(s, [tick], 3200, seq(0)).state.monster).toBe(17); // on the next beat
+  });
+
+  it("never slows Leo in rooms without it", () => {
+    const s = run(room([1]), [right], 1000).state;
+    expect(run(s, [right], 1001).state.player).toBe(2);
+  });
+});
+
+describe("scatter", () => {
+  it("picks different squares, sorted, never one to avoid", () => {
+    const cells = scatter(Math.random, 8, [0, 29]);
+    expect(cells).toHaveLength(8);
+    expect(new Set(cells).size).toBe(8);
+    expect(cells).toEqual([...cells].sort((a, b) => a - b));
+    expect(cells).not.toContain(0);
+    expect(cells).not.toContain(29);
+  });
+
+  it("uses the randomness it is given", () => {
+    expect(scatter(seq(0, 0, 0), 3, [0])).toEqual([1, 2, 3]);
   });
 });

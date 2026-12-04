@@ -6,12 +6,12 @@
 // real clock or Math.random: time and randomness are passed in.
 
 import { pick, type Rng } from "../rng";
-import { closest, farthestCorner, neighbor, neighbors, stepToward, type Dir } from "./board";
+import { closest, farthestCorner, neighbor, neighbors, SIZE, stepToward, type Dir } from "./board";
 import { defaultConfig, type GameConfig } from "./config";
 
 export type { Dir } from "./board";
-export type { BurnConfig, GameConfig } from "./config";
-export { bossConfig, burningTwist, defaultConfig } from "./config";
+export type { BurnConfig, GameConfig, WaterConfig } from "./config";
+export { bossConfig, burningTwist, deepWaterTwist, defaultConfig } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
@@ -46,6 +46,8 @@ export interface RoomState {
   readonly glow: Glow | null;
   /** Game time when the next square starts to glow. */
   readonly nextBurnAt: number;
+  /** Game time until which Leo is wading in deep water and cannot step out. */
+  readonly wadeUntil: number;
 }
 
 export interface Glow {
@@ -105,7 +107,22 @@ export function createRoom(
     nextMonsterAt: now + config.monsterStepMs,
     glow: null,
     nextBurnAt: config.burn ? now + config.burn.everyMs : Infinity,
+    wadeUntil: 0,
   };
+}
+
+/** `count` different random squares, never one in `avoid`: where a room's
+ *  special squares (such as deep water) go. */
+export function scatter(rng: Rng, count: number, avoid: readonly number[]): number[] {
+  const free = [...Array(SIZE).keys()].filter((i) => !avoid.includes(i));
+  const chosen: number[] = [];
+  while (chosen.length < count && free.length) chosen.push(free.splice(Math.floor(rng() * free.length), 1)[0]);
+  return chosen.sort((a, b) => a - b);
+}
+
+/** Whether a square is deep water in this room. */
+export function isDeep(state: RoomState, cell: number): boolean {
+  return state.config.water?.cells.includes(cell) ?? false;
 }
 
 /** Correct answers still on the board. */
@@ -136,7 +153,14 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
   switch (action.type) {
     case "move": {
       const n = neighbor(s.player, action.dir);
-      if (n !== null) moveTo(s, n, now, events);
+      if (n === null) break;
+      if (now < s.wadeUntil) {
+        // Still wading: take the step once Leo is out, so the key is not lost.
+        s.walkTarget = n;
+        s.nextWalkAt = s.wadeUntil;
+      } else {
+        moveTo(s, n, now, events);
+      }
       break;
     }
     case "walkTo":
@@ -164,6 +188,7 @@ type Draft = { -readonly [K in keyof RoomState]: RoomState[K] } & { cells: strin
 
 function moveTo(s: Draft, cell: number, now: number, events: GameEvent[]) {
   s.player = cell;
+  s.wadeUntil = s.config.water?.cells.includes(cell) ? now + s.config.water.wadeMs : 0;
   // Leo's square never swaps: stepping on the glow puts it out.
   if (s.glow?.cell === cell) s.glow = null;
   checkContact(s, now, events);
@@ -173,6 +198,10 @@ const walkDue = (s: RoomState, now: number) => s.walkTarget !== null && now >= s
 
 function walkStep(s: Draft, now: number, events: GameEvent[]) {
   if (s.walkTarget === null) return;
+  if (now < s.wadeUntil) {
+    s.nextWalkAt = s.wadeUntil;
+    return;
+  }
   const target = s.walkTarget;
   s.nextWalkAt = now + s.config.walkStepMs;
   moveTo(s, stepToward(s.player, target), now, events);

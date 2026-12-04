@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bossConfig, burningTwist, defaultConfig } from "../../src/game";
+import { bossConfig, burningTwist, deepWaterTwist, defaultConfig } from "../../src/game";
+
+const rng = () => 0.5;
 import {
   bossStatus,
   bossWave,
@@ -104,10 +106,22 @@ describe("world map", () => {
   });
 
   it("gives the volcano's rooms and boss burning answers, and nothing else", () => {
-    expect(withTwist(defaultConfig, volcano).burn).toEqual(burningTwist);
-    expect(withTwist(bossConfig, volcano)).toEqual({ ...bossConfig, burn: burningTwist });
-    expect(withTwist(defaultConfig, forest).burn).toBeNull();
-    expect(withTwist(defaultConfig, null).burn).toBeNull(); // free play
+    expect(withTwist(defaultConfig, volcano, rng).burn).toEqual(burningTwist);
+    expect(withTwist(bossConfig, volcano, rng)).toEqual({ ...bossConfig, burn: burningTwist, water: null });
+    expect(withTwist(defaultConfig, forest, rng).burn).toBeNull();
+    expect(withTwist(defaultConfig, null, rng).burn).toBeNull(); // free play
+  });
+
+  it("gives the sea's rooms and boss deep water away from the starting squares, and nothing else", () => {
+    for (const config of [defaultConfig, bossConfig]) {
+      const water = withTwist(config, sea, Math.random).water!;
+      expect(water.wadeMs).toBe(deepWaterTwist.wadeMs);
+      expect(new Set(water.cells).size).toBe(deepWaterTwist.count);
+      expect(water.cells).not.toContain(config.playerStart);
+      expect(water.cells).not.toContain(config.monsterStart);
+    }
+    expect(withTwist(defaultConfig, sea, rng).burn).toBeNull();
+    for (const region of [forest, volcano, null]) expect(withTwist(defaultConfig, region, rng).water).toBeNull();
   });
 
   it("gives every room and boss in the world its own id", () => {

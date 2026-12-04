@@ -144,6 +144,11 @@ describe("strings render as before", () => {
       inline(regionText("volcano").twistHint!),
       "Hot! A glowing answer will jump to another square. / あつい！<ruby>光<rt>ひか</rt></ruby>るこたえは、ほかのますにとぶよ。",
     ],
+    [
+      "sea twistHint",
+      inline(regionText("sea").twistHint!),
+      "Splash! Dark blue squares are deep water: slow to walk out of. / ざぶん！こい<ruby>青<rt>あお</rt></ruby>のますはふかい<ruby>水<rt>みず</rt></ruby>。<ruby>出<rt>で</rt></ruby>るのがゆっくりになるよ。",
+    ],
   ];
   it.each(cases)("%s", (_, actual, expected) => expect(actual).toBe(expected));
 });

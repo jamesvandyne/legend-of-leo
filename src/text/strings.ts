@@ -199,6 +199,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       ja: text`海{うみ}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
     bossDefeated: { en: text`You beat the sea boss!`, ja: text`海{うみ}のボスをたおしたよ！` },
+    twistHint: {
+      en: text`Splash! Dark blue squares are deep water: slow to walk out of.`,
+      ja: text`ざぶん！こい青{あお}のますはふかい水{みず}。出{で}るのがゆっくりになるよ。`,
+    },
   },
 };
 

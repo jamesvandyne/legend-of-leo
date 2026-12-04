@@ -2,7 +2,8 @@
 // boss. Regions are data: each JSON file in regions/ is picked up
 // automatically, and its place goes in overworld.json.
 
-import { burningTwist, defaultConfig, type GameConfig } from "../game";
+import { burningTwist, deepWaterTwist, defaultConfig, scatter, type GameConfig } from "../game";
+import type { Rng } from "../rng";
 import overworldData from "./overworld.json";
 
 export type Subject = "kanji" | "math";
@@ -13,7 +14,7 @@ export interface MapRoom {
 }
 
 /** A region's own rule for its rooms and boss. */
-export type Twist = "burning";
+export type Twist = "burning" | "deepWater";
 
 export interface Region {
   id: string;
@@ -134,9 +135,19 @@ export function mapNews(region: Region, cleared: readonly string[]): MapNews {
   return boss === "comingSoon" ? "bossComingSoon" : "newRoomOpen";
 }
 
-/** A room's config with its region's twist, if any. Free play has no region. */
-export function withTwist(config: GameConfig, region: Region | null): GameConfig {
-  return { ...config, burn: region?.twist === "burning" ? burningTwist : null };
+/** A room's config with its region's twist, if any. Free play has no region.
+ *  Deep water goes on random squares, never where Leo or the monster starts. */
+export function withTwist(config: GameConfig, region: Region | null, rng: Rng): GameConfig {
+  const twist = region?.twist;
+  const starts = [config.playerStart, config.monsterStart];
+  return {
+    ...config,
+    burn: twist === "burning" ? burningTwist : null,
+    water:
+      twist === "deepWater"
+        ? { cells: scatter(rng, deepWaterTwist.count, starts), wadeMs: deepWaterTwist.wadeMs }
+        : null,
+  };
 }
 
 /** The subject of a boss wave, counting from 0. */
