@@ -124,18 +124,20 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 /* Free play picks its subject on the overworld. */
 .free{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 0;font-weight:700}
 .free span{margin-right:4px}
-/* The corner sound and music toggles. */
-main{position:relative}
-.sound{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+/* The top bar: Quit in a room, the title, and the sound and music toggles. */
+.topbar{display:flex;align-items:center;gap:8px;min-height:38px}
+.topbar .left,.sound{flex:1 1 auto;display:flex;gap:6px}
+.sound{justify-content:flex-end}
+.topbar .left{min-width:76px} /* as wide as the icons, so the title stays near the middle */
+#header{font-size:18px}
+@media (min-width:561px){#header{white-space:nowrap}}
 .icon{width:34px;height:34px;padding:5px;border-radius:50%;border:2px solid #c99a3b;background:#0d1f15aa;color:#fdf6dc;cursor:pointer}
 .icon svg{width:100%;height:100%;display:block}
 .icon .cross{stroke:#ff7a6b}
 .icon[aria-pressed=false]{color:#fdf6dc88;border-color:#c99a3b88}
-#header{padding:0 84px}
-/* The room's Quit button, in the top-left corner. */
-.roombar{position:absolute;top:8px;left:8px;z-index:3}
-.b.quit{font-size:14px;padding:4px 12px;margin:0}
-#room{padding-top:46px}
+/* A phone has no room for the title beside Quit in a room. */
+.b.quit{font-size:14px;padding:4px 12px;margin:0;white-space:nowrap}
+@media (max-width:560px){body[data-scene=room] #header{display:none}}
 /* The room's status bar: a chip for each stat. */
 .status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:0 0 8px}
 .hud{display:contents}

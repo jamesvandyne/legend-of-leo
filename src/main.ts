@@ -147,8 +147,9 @@ function showScene(next: Scene) {
   panel.hide();
   if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
-  // A room keeps its top row for Quit and the sound icons.
-  $("header").hidden = next === "title" || next === "room";
+  document.body.dataset.scene = next; // a narrow room hides the title (styles.css)
+  $("header").hidden = next === "title";
+  $("quit").hidden = next !== "room";
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
   $("room").hidden = next !== "room";
