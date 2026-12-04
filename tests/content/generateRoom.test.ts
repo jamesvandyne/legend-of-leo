@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CORRECT_PER_ROOM,
   generateRoom,
+  remember,
   kanjiReading,
   multiples,
   oneOf,
@@ -47,12 +48,46 @@ describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
 
   it("never repeat the previous room's question", () => {
     const rng = seeded(3);
-    let last: string | undefined;
+    let asked: string[] = [];
     for (let i = 0; i < 100; i++) {
-      const room = generateRoom(kind, options, rng, 30, last);
-      expect(room.key).not.toBe(last);
-      last = room.key;
+      const room = generateRoom(kind, options, rng, 30, asked);
+      expect(room.key).not.toBe(asked.at(-1));
+      asked = remember(asked, room.key);
     }
+  });
+});
+
+describe("asking every question before repeating one", () => {
+  it("asks all 18 math questions before any comes round again", () => {
+    const math = oneOf("math", [multiples, sums]);
+    const rng = seeded(11);
+    let asked: string[] = [];
+    const keys: string[] = [];
+    for (let i = 0; i < 18; i++) {
+      const { key } = generateRoom(math, undefined, rng, 30, asked);
+      keys.push(key);
+      asked = remember(asked, key);
+    }
+    expect(new Set(keys).size).toBe(18);
+    const next = generateRoom(math, undefined, rng, 30, asked).key;
+    expect(next).not.toBe(asked.at(-1));
+    expect(remember(asked, next)).toEqual([next]);
+  });
+
+  it("never repeats a kanji reading while new ones are left", () => {
+    const rng = seeded(12);
+    let asked: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      const { key } = generateRoom(kanjiReading, { grades: [1] }, rng, 30, asked);
+      expect(asked).not.toContain(key);
+      asked = remember(asked, key);
+    }
+  });
+
+  it("remembers each new question and starts over when one comes round", () => {
+    expect(remember([], "x3")).toEqual(["x3"]);
+    expect(remember(["x3"], "+7")).toEqual(["x3", "+7"]);
+    expect(remember(["x3", "+7"], "x3")).toEqual(["x3"]);
   });
 });
 

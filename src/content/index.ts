@@ -17,25 +17,36 @@ export const CORRECT_PER_ROOM = 8;
 /** Wrong answers redrawn before deciding a kind is broken. */
 const MAX_REDRAWS = 100;
 
+/** Questions drawn while looking for one not asked yet, before deciding
+ *  every question has been asked. */
+const MAX_QUESTION_DRAWS = 300;
+
 /** A kind that picks one of several kinds at random for each room. */
 export function oneOf<O>(id: string, kinds: RoomKind<O>[]): RoomKind<O> {
   return { id, question: (options, rng) => pick(rng, kinds).question(options, rng) };
 }
 
 /**
- * Build a room of `size` squares. `avoid` is the previous room's key: the
- * question is drawn again until it differs, so rooms don't repeat back to back.
+ * Build a room of `size` squares. `asked` holds the keys of questions already
+ * asked, oldest first: the question is drawn again until it is a new one. If
+ * every question seems to have been asked, it settles for one that differs
+ * from the last, so rooms never repeat back to back.
  */
 export function generateRoom<O>(
   kind: RoomKind<O>,
   options: O,
   rng: Rng,
   size: number,
-  avoid?: string,
+  asked: readonly string[] = [],
 ): RoomContent {
-  let q: Question;
-  do q = kind.question(options, rng);
-  while (q.key === avoid);
+  const last = asked.at(-1);
+  let q = kind.question(options, rng);
+  let fallback = q.key === last ? undefined : q;
+  for (let i = 1; i < MAX_QUESTION_DRAWS && asked.includes(q.key); i++) {
+    q = kind.question(options, rng);
+    if (q.key !== last) fallback ??= q;
+  }
+  if (asked.includes(q.key) && fallback) q = fallback;
 
   const correctSquares = new Set<number>();
   while (correctSquares.size < CORRECT_PER_ROOM) correctSquares.add(Math.floor(rng() * size));
@@ -44,6 +55,12 @@ export function generateRoom<O>(
     correctSquares.has(i) ? q.correctAnswer(rng) : safeWrongAnswer(kind.id, q, rng),
   );
   return { key: q.key, rule: q.rule, cells, isCorrect: q.isCorrect, explainWrong: q.explainWrong };
+}
+
+/** The questions asked after asking `key`. Once a question comes round
+ *  again (every one has been asked), the list starts over from it. */
+export function remember(asked: readonly string[], key: string): string[] {
+  return asked.includes(key) ? [key] : [...asked, key];
 }
 
 function safeWrongAnswer(kindId: string, q: Question, rng: Rng): string {

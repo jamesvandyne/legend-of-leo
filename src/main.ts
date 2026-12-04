@@ -10,6 +10,7 @@ import {
   kanjiReading,
   multiples,
   oneOf,
+  remember,
   sums,
   type RoomContent,
 } from "./content";
@@ -57,9 +58,9 @@ const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
 const clock = createClock();
 const math = oneOf("math", [multiples, sums]);
-const newContent: Record<Subject, (avoid?: string) => RoomContent> = {
-  kanji: (avoid) => generateRoom(kanjiReading, { grades }, rng, SIZE, avoid),
-  math: (avoid) => generateRoom(math, undefined, rng, SIZE, avoid),
+const newContent: Record<Subject, (asked: readonly string[]) => RoomContent> = {
+  kanji: (asked) => generateRoom(kanjiReading, { grades }, rng, SIZE, asked),
+  math: (asked) => generateRoom(math, undefined, rng, SIZE, asked),
 };
 /** CSS class for the grid: math answers use a smaller font. */
 const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
@@ -82,7 +83,10 @@ let mapRegion: Region = forest;
 let subject: Subject = "kanji";
 /** Which question wave of the boss fight is on the board, from 0. */
 let wave = 0;
-let lastKey: string | undefined;
+/** The questions already asked in each world (a region, or free play),
+ *  so a world asks every question before repeating one. Kept until the page
+ *  is closed. */
+const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
 
@@ -171,7 +175,6 @@ function enterMapRoom(region: Region, roomId: string) {
     route = { kind: "map", region, roomId };
     subject = mapRoom.subject;
   }
-  lastKey = undefined;
   showScene("room");
   start();
 }
@@ -179,7 +182,6 @@ function enterMapRoom(region: Region, roomId: string) {
 function freePlay(newSubject = subject) {
   route = { kind: "free" };
   subject = newSubject;
-  lastKey = undefined;
   showScene("room");
   start();
 }
@@ -195,8 +197,7 @@ function start() {
   $("tomap").innerHTML = inline(route.kind === "free" ? strings.world : strings.map);
   $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
   $("mm").setAttribute("aria-pressed", String(subject === "math"));
-  room = newContent[subject](lastKey);
-  lastKey = room.key;
+  room = newQuestion();
   const region = route.kind === "free" ? null : route.region;
   const regionId = region?.id ?? null;
   setArea(regionId);
@@ -235,13 +236,20 @@ function dispatch(action: Action) {
   for (const cue of cues) sound.play(cue);
 }
 
+/** A new question of the current subject that this world has not asked yet. */
+function newQuestion(): RoomContent {
+  const world = route.kind === "free" ? "free" : route.region.id;
+  const content = newContent[subject](asked.get(world) ?? []);
+  asked.set(world, remember(asked.get(world) ?? [], content.key));
+  return content;
+}
+
 /** A boss room ran out of correct answers: put the next wave's question up. */
 function nextWave() {
   if (route.kind !== "boss") return;
   wave++;
   subject = bossWave(route.region, wave);
-  room = newContent[subject](lastKey);
-  lastKey = room.key;
+  room = newQuestion();
   state = refillBoard(state, room);
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }
