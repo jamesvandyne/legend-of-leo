@@ -7,7 +7,7 @@
 
 ## Every area
 - 3 rooms (kanji, math, kanji), then a boss.
-- Bosses have 3 HP, original art and their area's twist.
+- Bosses take 4 sword hits for the first one fought, plus one for each boss already beaten (up to 7). Each hit puts up a new question. They have original art and their area's twist.
 - Twists apply only in their own area, not in free play. Difficulty still comes from the grade picker.
 
 ## Hearts
