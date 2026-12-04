@@ -3,6 +3,10 @@ import {
   bossConfig,
   burningTwist,
   deepWaterTwist,
+  iceTwist,
+  allReachable,
+  landing,
+  scatterIce,
   createRoom,
   defaultConfig,
   refillBoard,
@@ -485,5 +489,99 @@ describe("scatter", () => {
 
   it("uses the randomness it is given", () => {
     expect(scatter(seq(0, 0, 0), 3, [0])).toEqual([1, 2, 3]);
+  });
+});
+
+describe("ice", () => {
+  /** An Ice Mountain room with ice at 1 and 8, where the monster never moves. */
+  function iceRoom(ice: number[] = [1, 8], overrides: Partial<RoomState> = {}): RoomState {
+    const cells = Array.from({ length: 30 }, () => "x");
+    return { ...createRoom({ cells, isCorrect }, 0, { ...defaultConfig, ice, monsterStepMs: 1e9 }), ...overrides };
+  }
+  const tick: Action = { type: "tick" };
+  const left: Action = { type: "move", dir: "left" };
+  const up: Action = { type: "move", dir: "up" };
+
+  it("starts with 6 ice squares", () => {
+    expect(iceTwist).toEqual({ count: 6 });
+  });
+
+  it("lets Leo step onto ice and stand there to munch", () => {
+    const r = run(iceRoom(), [right, munch]);
+    expect(r.state.player).toBe(1);
+    expect(r.types).toEqual(["munchBad"]);
+  });
+
+  it("slides Leo one square further when he steps off ice", () => {
+    expect(run(iceRoom(), [right, right]).state.player).toBe(3);
+    expect(run(iceRoom(), [right, down]).state.player).toBe(13);
+  });
+
+  it("slides only one extra square, even onto more ice", () => {
+    expect(run(iceRoom([1, 2, 3]), [right, right]).state.player).toBe(3);
+  });
+
+  it("stops at the edge", () => {
+    expect(run(iceRoom([1]), [right, left]).state.player).toBe(0);
+    expect(run(iceRoom([1]), [right, up]).state.player).toBe(1);
+  });
+
+  it("does not slide Leo off ordinary squares", () => {
+    expect(run(iceRoom([1]), [down, right]).state.player).toBe(7);
+  });
+
+  it("counts sliding into the monster as contact, so a charged sword swings", () => {
+    const r = run(iceRoom([1], { monster: 3, streak: 3 }), [right, right], 5000);
+    expect(r.types).toContain("swing");
+    expect(r.state.player).toBe(3);
+  });
+
+  it("stops the slide when Leo meets the monster on the way", () => {
+    const r = run(iceRoom([1], { monster: 2 }), [right, right], 5000);
+    expect(r.types).toEqual(["caught"]);
+    expect(r.state.player).toBe(2);
+  });
+
+  it("slides a tap-walk too, and a slip ends the walk", () => {
+    let s = run(iceRoom([1]), [{ type: "walkTo", cell: 5 }], 1000).state; // 0 to 1
+    s = run(s, [tick], 1180).state; // off the ice: 1 to 2, sliding to 3
+    expect(s.player).toBe(3);
+    expect(s.walkTarget).toBeNull();
+  });
+
+  it("does not slide the monster", () => {
+    const config = { ...defaultConfig, ice: [23, 17] };
+    let s = createRoom({ cells: Array(30).fill("x"), isCorrect }, 0, config);
+    s = run(s, [tick], 1600, seq(0)).state; // 29 up to 23 (ice)
+    expect(run(s, [tick], 3200, seq(0)).state.monster).toBe(17);
+  });
+
+  it("never slides Leo in rooms without it", () => {
+    expect(run(room([1]), [right, right]).state.player).toBe(2);
+  });
+});
+
+describe("ice placement", () => {
+  it("finds where a step lands", () => {
+    expect(landing(7, "right", [])).toBe(8);
+    expect(landing(7, "right", [7])).toBe(9);
+    expect(landing(4, "right", [4])).toBe(5); // edge
+    expect(landing(5, "right", [5])).toBeNull();
+  });
+
+  it("spots a square that can only be slid past", () => {
+    expect(allReachable([], 0)).toBe(true);
+    expect(allReachable([2, 7, 9, 14], 0)).toBe(false); // 8 is ringed by ice
+    expect(allReachable([1, 6], 0)).toBe(true); // corners stop slides
+  });
+
+  it("places ice so every square can be reached, away from the starts", () => {
+    for (let i = 0; i < 200; i++) {
+      const ice = scatterIce(Math.random, 6, [0, 29], 0);
+      expect(ice).toHaveLength(6);
+      expect(ice).not.toContain(0);
+      expect(ice).not.toContain(29);
+      expect(allReachable(ice, 0)).toBe(true);
+    }
   });
 });

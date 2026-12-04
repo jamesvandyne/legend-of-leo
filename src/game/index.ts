@@ -6,12 +6,12 @@
 // real clock or Math.random: time and randomness are passed in.
 
 import { pick, type Rng } from "../rng";
-import { closest, farthestCorner, neighbor, neighbors, SIZE, stepToward, type Dir } from "./board";
+import { closest, dirBetween, farthestCorner, neighbor, neighbors, SIZE, stepToward, type Dir } from "./board";
 import { defaultConfig, type GameConfig } from "./config";
 
 export type { Dir } from "./board";
 export type { BurnConfig, GameConfig, WaterConfig } from "./config";
-export { bossConfig, burningTwist, deepWaterTwist, defaultConfig } from "./config";
+export { bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
@@ -120,6 +120,48 @@ export function scatter(rng: Rng, count: number, avoid: readonly number[]): numb
   return chosen.sort((a, b) => a - b);
 }
 
+/** Where a step from `cell` lands: the next square, or one further when
+ *  stepping off ice (stopping at the edge). Null at the edge. */
+export function landing(cell: number, dir: Dir, ice: readonly number[]): number | null {
+  const next = neighbor(cell, dir);
+  if (next === null || !ice.includes(cell)) return next;
+  return neighbor(next, dir) ?? next;
+}
+
+/** Whether Leo can get to every square from `start` with these ice squares.
+ *  Ice around a square can make it one he always slides past. */
+export function allReachable(ice: readonly number[], start: number): boolean {
+  const seen = new Set([start]);
+  const todo = [start];
+  const dirs: Dir[] = ["up", "down", "left", "right"];
+  while (todo.length) {
+    const cell = todo.pop()!;
+    for (const dir of dirs) {
+      const to = landing(cell, dir, ice);
+      if (to !== null && !seen.has(to)) {
+        seen.add(to);
+        todo.push(to);
+      }
+    }
+  }
+  return seen.size === SIZE;
+}
+
+/** `count` random ice squares, never one in `avoid`, placed so every square
+ *  can still be reached from `start`. */
+export function scatterIce(rng: Rng, count: number, avoid: readonly number[], start: number): number[] {
+  for (let tries = 0; tries < 100; tries++) {
+    const ice = scatter(rng, count, avoid);
+    if (allReachable(ice, start)) return ice;
+  }
+  return [];
+}
+
+/** Whether a square is ice in this room. */
+export function isIce(state: RoomState, cell: number): boolean {
+  return state.config.ice?.includes(cell) ?? false;
+}
+
 /** Whether a square is deep water in this room. */
 export function isDeep(state: RoomState, cell: number): boolean {
   return state.config.water?.cells.includes(cell) ?? false;
@@ -186,7 +228,22 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
 
 type Draft = { -readonly [K in keyof RoomState]: RoomState[K] } & { cells: string[] };
 
+/** Move Leo one step to a neighboring square. Stepping off ice slides him
+ *  one square further, unless he met the monster first or hit the edge;
+ *  a slide ends a tap-walk. */
 function moveTo(s: Draft, cell: number, now: number, events: GameEvent[]) {
+  const from = s.player;
+  const before = events.length;
+  enter(s, cell, now, events);
+  if (s.over || !s.config.ice?.includes(from)) return;
+  const met = events.slice(before).some((e) => e.type === "caught" || e.type === "swing");
+  const further = neighbor(cell, dirBetween(from, cell));
+  if (met || further === null) return;
+  s.walkTarget = null;
+  enter(s, further, now, events);
+}
+
+function enter(s: Draft, cell: number, now: number, events: GameEvent[]) {
   s.player = cell;
   s.wadeUntil = s.config.water?.cells.includes(cell) ? now + s.config.water.wadeMs : 0;
   // Leo's square never swaps: stepping on the glow puts it out.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossConfig, burningTwist, deepWaterTwist, defaultConfig } from "../../src/game";
+import { allReachable, bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist } from "../../src/game";
 
 const rng = () => 0.5;
 import {
@@ -116,7 +116,7 @@ describe("world map", () => {
 
   it("gives the volcano's rooms and boss burning answers, and nothing else", () => {
     expect(withTwist(defaultConfig, volcano, rng).burn).toEqual(burningTwist);
-    expect(withTwist(bossConfig, volcano, rng)).toEqual({ ...bossConfig, burn: burningTwist, water: null });
+    expect(withTwist(bossConfig, volcano, rng)).toEqual({ ...bossConfig, burn: burningTwist, water: null, ice: null });
     expect(withTwist(defaultConfig, forest, rng).burn).toBeNull();
     expect(withTwist(defaultConfig, null, rng).burn).toBeNull(); // free play
   });
@@ -131,6 +131,19 @@ describe("world map", () => {
     }
     expect(withTwist(defaultConfig, sea, rng).burn).toBeNull();
     for (const region of [forest, volcano, null]) expect(withTwist(defaultConfig, region, rng).water).toBeNull();
+  });
+
+  it("gives the ice mountain's rooms and boss ice that cuts no square off, and nothing else", () => {
+    for (const config of [defaultConfig, bossConfig]) {
+      const cells = withTwist(config, ice, Math.random).ice!;
+      expect(new Set(cells).size).toBe(iceTwist.count);
+      expect(cells).not.toContain(config.playerStart);
+      expect(cells).not.toContain(config.monsterStart);
+      expect(allReachable(cells, config.playerStart)).toBe(true);
+    }
+    const other = withTwist(defaultConfig, ice, rng);
+    expect([other.burn, other.water]).toEqual([null, null]);
+    for (const region of [forest, volcano, sea, null]) expect(withTwist(defaultConfig, region, rng).ice).toBeNull();
   });
 
   it("gives every room and boss in the world its own id", () => {

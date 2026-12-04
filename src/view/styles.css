@@ -11,6 +11,7 @@ h1{font-size:20px;margin:4px}p{margin:4px}
 .gauge i{width:18px;height:12px;background:#0d1f15;border-radius:2px}.gauge i.on{background:#ffb52e}
 .gauge.full{box-shadow:0 0 8px 2px #ffe45c}.gauge.full i{background:#ffe45c}
 #grid button.swing{z-index:2}
+#grid button.ice{background:#d6f0ff linear-gradient(135deg,transparent 30%,#fff 36%,transparent 42%,transparent 58%,#fff 62%,transparent 66%);border-color:#5aa9d6;color:#123047}
 #grid button.deep{background:#2f6fb8 repeating-linear-gradient(170deg,transparent 0 9px,#4a8ad0 9px 11px);border-color:#1b4a80;color:#fff;text-shadow:0 1px 2px #0b2440}
 #grid button.burn{background:#ffb347;box-shadow:0 0 0 3px #ff6a1f,0 0 12px 4px #ff8c2a;animation:burn .5s ease-in-out infinite alternate}
 @keyframes burn{to{background:#ffd27a;box-shadow:0 0 0 3px #ff3d00,0 0 18px 6px #ffb347}}

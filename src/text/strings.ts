@@ -214,6 +214,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       ja: text`氷{こおり}の山{やま}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
     bossDefeated: { en: text`You beat the ice mountain boss!`, ja: text`氷{こおり}の山{やま}のボスをたおしたよ！` },
+    twistHint: {
+      en: text`Slippery! When you step off ice, you slide one more square.`,
+      ja: text`つるつる！氷{こおり}のますから動{うご}くと、もう1ますすべるよ。`,
+    },
   },
 };
 

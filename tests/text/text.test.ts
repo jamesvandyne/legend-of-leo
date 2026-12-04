@@ -145,6 +145,11 @@ describe("strings render as before", () => {
       "Hot! A glowing answer will jump to another square. / あつい！<ruby>光<rt>ひか</rt></ruby>るこたえは、ほかのますにとぶよ。",
     ],
     [
+      "ice twistHint",
+      inline(regionText("ice").twistHint!),
+      "Slippery! When you step off ice, you slide one more square. / つるつる！<ruby>氷<rt>こおり</rt></ruby>のますから<ruby>動<rt>うご</rt></ruby>くと、もう1ますすべるよ。",
+    ],
+    [
       "sea twistHint",
       inline(regionText("sea").twistHint!),
       "Splash! Dark blue squares are deep water: slow to walk out of. / ざぶん！こい<ruby>青<rt>あお</rt></ruby>のますはふかい<ruby>水<rt>みず</rt></ruby>。<ruby>出<rt>で</rt></ruby>るのがゆっくりになるよ。",

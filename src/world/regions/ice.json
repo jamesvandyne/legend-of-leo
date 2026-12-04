@@ -1,5 +1,6 @@
 {
   "id": "ice",
+  "twist": "ice",
   "rooms": [
     { "id": "ice-1", "subject": "kanji" },
     { "id": "ice-2", "subject": "math" },

@@ -25,6 +25,10 @@ export interface GameConfig {
   burn: BurnConfig | null;
   /** The Sea's deep water, or null for rooms without it. */
   water: WaterConfig | null;
+  /** The Ice Mountain's ice squares, or null for rooms without them. A step
+   *  off ice slides Leo one square further the same way. The monster does
+   *  not slide. */
+  ice: readonly number[] | null;
 }
 
 /** Every so often one uneaten square glows, then swaps its answer with
@@ -47,6 +51,9 @@ export interface WaterConfig {
  *  (twice a tap-walk step). Starting values, to tune with kids. */
 export const deepWaterTwist = { count: 8, wadeMs: 360 };
 
+/** How many squares of a room are ice. A starting value, to tune with kids. */
+export const iceTwist = { count: 6 };
+
 /** Starting values, to tune with kids. */
 export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 
@@ -63,6 +70,7 @@ export const defaultConfig: GameConfig = {
   bossHp: null,
   burn: null,
   water: null,
+  ice: null,
 };
 
 /** A boss room: won by sword hits, not by clearing the board. */

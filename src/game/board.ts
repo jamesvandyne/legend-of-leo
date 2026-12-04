@@ -30,6 +30,13 @@ export function neighbor(i: number, dir: Dir): number | null {
   }
 }
 
+/** The direction from a cell to one of its neighbors. */
+export function dirBetween(from: number, to: number): Dir {
+  if (to === from - COLS) return "up";
+  if (to === from + COLS) return "down";
+  return to < from ? "left" : "right";
+}
+
 /** Cells one step away, in up, down, left, right order. Ties elsewhere are
  *  broken by this order, so keep it stable. */
 export function neighbors(i: number): number[] {
