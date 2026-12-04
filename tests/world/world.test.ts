@@ -17,6 +17,7 @@ import {
   ice,
   mapNews,
   regions,
+  regionStars,
   roomStatuses,
   withTwist,
   sea,
@@ -159,5 +160,11 @@ describe("world map", () => {
   it("says every room is cleared, not that a room opened, when the last room is cleared after the boss", () => {
     expect(mapNews(second, ["x", "second-boss"])).toBe("newRoomOpen");
     expect(mapNews(second, ["x", "second-boss", "y"])).toBe("allRoomsCleared");
+  });
+
+  it("adds up a region's stars out of 3 for each room and the boss", () => {
+    expect(regionStars(region, {})).toEqual({ earned: 0, total: 12 });
+    const records = { a: { stars: 3, best: 20 }, c: { stars: 1, best: 50 }, boss: { stars: 2, best: 90 }, x: { stars: 3, best: 9 } };
+    expect(regionStars(region, records)).toEqual({ earned: 6, total: 12 });
   });
 });

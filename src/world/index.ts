@@ -134,6 +134,15 @@ export function canEnter(region: Region, cleared: readonly string[], id: string)
   return i >= 0 && roomStatuses(region, cleared)[i] !== "locked";
 }
 
+/** A region's stars: those earned in its rooms and boss, out of 3 each. */
+export function regionStars(
+  region: Region,
+  records: Readonly<Record<string, { stars: number }>>,
+): { earned: number; total: number } {
+  const ids = [...region.rooms.map((r) => r.id), region.boss.id];
+  return { earned: ids.reduce((sum, id) => sum + (records[id]?.stars ?? 0), 0), total: ids.length * 3 };
+}
+
 /** What clearing a room opened on the map: the next room, the boss, or a
  *  boss that is not built yet. When the boss was beaten before the region
  *  gained rooms, clearing the last of them opens nothing: every room is
