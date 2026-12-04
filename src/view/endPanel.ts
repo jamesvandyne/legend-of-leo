@@ -1,6 +1,7 @@
 // The panel that opens over the room when it ends: a win or a loss, what it
-// earned, and buttons to go on. It ignores keys and taps for a moment, so
-// the Space press that ended the room can't press a button too.
+// earned, and buttons to go on. It ignores keys and taps for a moment, and
+// after that a key must be pressed afresh, so the Space press that ended
+// the room can't press a button too, even if it is still held down.
 
 import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
 import { strings } from "../text/strings";
@@ -62,7 +63,29 @@ export function createEndPanel(el: HTMLElement): EndPanel {
   let timers: ReturnType<typeof setTimeout>[] = [];
   const later = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
   let ready = false;
+  /** Whether Space or Enter went down since the panel became ready. Until
+   *  then their presses (key repeats, or a key released) do nothing. */
+  let armed = false;
   let buttons: HTMLButtonElement[] = [];
+
+  const pressKey = (e: KeyboardEvent) => e.key === " " || e.key === "Enter";
+  // Captured on the window, so a held key never reaches a focused button.
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (el.hidden || !pressKey(e)) return;
+      if (!ready || e.repeat) e.preventDefault();
+      else armed = true;
+    },
+    true,
+  );
+  window.addEventListener(
+    "keyup",
+    (e) => {
+      if (!el.hidden && pressKey(e) && !armed) e.preventDefault();
+    },
+    true,
+  );
 
   // Arrow keys move between the buttons once one has focus.
   el.addEventListener("keydown", (e) => {
@@ -78,6 +101,7 @@ export function createEndPanel(el: HTMLElement): EndPanel {
     timers.forEach(clearTimeout);
     timers = [];
     ready = false;
+    armed = false;
     buttons = [];
     el.hidden = true;
     el.replaceChildren();
