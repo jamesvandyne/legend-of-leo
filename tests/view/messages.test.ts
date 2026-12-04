@@ -14,8 +14,8 @@ describe("messageFor", () => {
     expect(say()).toBeNull();
   });
 
-  it("cheers a correct munch, and says when the sword is ready", () => {
-    expect(say({ type: "munchGood", cell: "日", streak: 2 })).toEqual([strings.yum]);
+  it("says nothing for a correct munch, only when the sword is ready", () => {
+    expect(say({ type: "munchGood", cell: "日", streak: 2 })).toBeNull();
     expect(say({ type: "munchGood", cell: "日", streak: 3 })).toEqual([strings.swordGlowing]);
   });
 
@@ -84,8 +84,8 @@ describe("toneFor", () => {
     expect(tone({ type: "burnStart", cell: 3 })).toBeNull();
   });
 
-  it("is good for a munch and a win, and sword once the sword is ready", () => {
-    expect(tone({ type: "munchGood", cell: "日", streak: 2 })).toBe("good");
+  it("is good for a win, and sword once the sword is ready", () => {
+    expect(tone({ type: "munchGood", cell: "日", streak: 2 })).toBeNull();
     expect(tone({ type: "munchGood", cell: "日", streak: 3 })).toBe("sword");
     expect(tone({ type: "munchGood", cell: "日", streak: 3 }, { type: "roomClear" })).toBe("good");
   });

@@ -54,7 +54,6 @@ describe("strings render as before", () => {
     ],
     ["left", inline(strings.left), "Left / <ruby>残<rt>のこ</rt></ruby>り"],
     ["ready", inline(strings.ready), "Ready? / じゅんびはいい？"],
-    ["yum", inline(strings.yum), "Yum! / おいしい！"],
     [
       "swordGlowing",
       inline(strings.swordGlowing),

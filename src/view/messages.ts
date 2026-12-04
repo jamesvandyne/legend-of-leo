@@ -17,7 +17,8 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
   for (const e of events) {
     switch (e.type) {
       case "munchGood":
-        message = [e.streak < ctx.swordStreak ? strings.yum : strings.swordGlowing];
+        // A plain correct munch is cheered by its sound alone.
+        if (e.streak >= ctx.swordStreak) message = [strings.swordGlowing];
         break;
       case "roomClear":
         message = [strings.roomClear];
@@ -59,7 +60,7 @@ export function toneFor(events: readonly GameEvent[], swordStreak: number): Tone
   for (const e of events) {
     switch (e.type) {
       case "munchGood":
-        tone = e.streak < swordStreak ? "good" : "sword";
+        if (e.streak >= swordStreak) tone = "sword";
         break;
       case "roomClear":
       case "bossDefeated":

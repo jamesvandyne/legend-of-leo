@@ -85,7 +85,6 @@ export const strings = {
 
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
-  yum: { en: text`Yum!`, ja: text`おいしい！` },
   swordGlowing: { en: text`Your sword is glowing!`, ja: text`剣{けん}が光{ひか}っているよ！` },
   roomClear: { en: text`Room clear!`, ja: text`クリア！` },
   caught: { en: text`A monster got you!`, ja: text`モンスターにつかまった！` },
