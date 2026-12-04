@@ -147,8 +147,6 @@ function showScene(next: Scene) {
   panel.hide();
   if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
-  document.body.dataset.scene = next; // a narrow room hides the title (styles.css)
-  $("header").hidden = next === "title";
   $("quit").hidden = next !== "room";
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
