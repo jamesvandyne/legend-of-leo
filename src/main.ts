@@ -2,6 +2,7 @@
 // the view draws it, and input and the clock drive it. The world map picks
 // which room to play and remembers which rooms are cleared.
 
+import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
@@ -102,6 +103,8 @@ let wave = 0;
 const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
+/** The answers munched this room, by question, for the end panel. */
+let answers: AnswerGroup[] = [];
 /** What was cleared before a boss win that earned something, so the world
  *  map can celebrate what opened. Used by going straight on to the world,
  *  and dropped by going anywhere else. */
@@ -222,6 +225,7 @@ function start() {
     : defaultConfig;
   const config = withTwist({ ...base, hearts }, region, rng);
   room = newQuestion(config);
+  answers = askQuestion([], room);
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
   state = createRoom(room, clock.now(), config);
@@ -241,6 +245,8 @@ function dispatch(action: Action) {
   if (result.state === state) return;
   const previous = state;
   state = result.state;
+  // Before a new wave replaces the question these munches answered.
+  answers = recordMunches(answers, result.events, room);
   if (needsNewQuestion(result.events)) nextWave();
   const message = messageFor(result.events, {
     explainWrong: room.explainWrong,
@@ -278,6 +284,7 @@ function nextWave() {
   wave++;
   subject = bossWave(route.region, wave);
   room = newQuestion(state.config);
+  answers = askQuestion(answers, room);
   state = refillBoard(state, room);
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }
@@ -343,6 +350,8 @@ function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
     lines,
     buttons: endChoices(route, won).map((c) => buttons[c]),
     score,
+    // After a loss, also show the right answers still on the board.
+    answers: won ? answers : withLeft(answers, state.cells, room),
     onStar: (n) => sound.play({ name: "star", level: n }),
     onNewBest: () => sound.play({ name: "newBest" }),
   });

@@ -3,6 +3,7 @@
 // after that a key must be pressed afresh, so the Space press that ended
 // the room can't press a button too, even if it is still held down.
 
+import type { Answer, AnswerGroup } from "../app/answers";
 import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { plain } from "./marks";
@@ -35,6 +36,9 @@ export interface PanelContent {
   /** The first button is the one to press: it gets focus once the panel is ready. */
   buttons: PanelButton[];
   score?: Score;
+  /** What was munched under each question, and after a loss what was left:
+   *  shown as a table to go over the answers. Groups with nothing are left out. */
+  answers?: AnswerGroup[];
   /** Called as each star fills in (1, 2, 3), so it can be heard. */
   onStar?(star: number): void;
   /** Called when "New best!" shows, after the last star. */
@@ -57,6 +61,35 @@ function scoreHtml({ stars, seconds, newBest }: Score): string {
     (newBest ? ` <strong class="record">${inline(strings.newBest)}</strong>` : "") +
     `</p>`
   );
+}
+
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** One row: a mark (○ right, × wrong, ・ not munched), the answer and what it really is. */
+function answerRow(a: Answer, munched: boolean): string {
+  const [kind, mark, label] = !munched
+    ? ["left", "・", strings.notMunched]
+    : a.right
+      ? ["right", "○", strings.right]
+      : ["wrong", "×", strings.wrong];
+  const note = escapeHtml(a.note) + (munched ? "" : ` <small>${inline(strings.notMunched)}</small>`);
+  return `<tr class="${kind}"><td class="mark" aria-label="${plain(label)}">${mark}</td><td class="cell">${escapeHtml(a.cell)}</td><td>${note}</td></tr>`;
+}
+
+/** The answers table: a heading, then each question with its answers. */
+function answersHtml(groups: readonly AnswerGroup[]): string {
+  const shown = groups.filter((g) => g.munched.length > 0 || g.left.length > 0);
+  if (shown.length === 0) return "";
+  const tables = shown
+    .map(
+      (g) =>
+        `<table><caption>${inline(g.rule)}</caption>` +
+        g.munched.map((a) => answerRow(a, true)).join("") +
+        g.left.map((a) => answerRow(a, false)).join("") +
+        `</table>`,
+    )
+    .join("");
+  return `<section class="answers"><h3>${inline(strings.yourAnswers)}</h3>${tables}</section>`;
 }
 
 export function createEndPanel(el: HTMLElement): EndPanel {
@@ -118,7 +151,8 @@ export function createEndPanel(el: HTMLElement): EndPanel {
         `<div class="hero" aria-hidden="true">${content.won ? PLAYER : MONSTER}</div>` +
         `<h2>${stacked(content.title)}</h2>` +
         (content.score ? scoreHtml(content.score) : "") +
-        (content.lines.length ? `<p class="news">${lines(...content.lines)}</p>` : "");
+        (content.lines.length ? `<p class="news">${lines(...content.lines)}</p>` : "") +
+        answersHtml(content.answers ?? []);
       const row = document.createElement("div");
       row.className = "choices";
       buttons = content.buttons.map(({ label, onPress }) => {

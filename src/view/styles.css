@@ -162,3 +162,20 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 .bubble.sword{border-color:#d99a00;background:#fff6cc;color:#5a3d00}
 @keyframes bubble-in{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bubble.show{animation:none}}
+/* The answers table on the end panel: right answers, wrong ones in pink with
+   what they really are, and after a loss the right answers left. It scrolls
+   so the buttons stay in view. */
+.panel .card{max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.panel .answers{flex:0 1 auto;margin:8px 0 0;max-height:34vh;overflow:auto;text-align:left;border-top:2px solid #e6dcc0;padding-top:4px;min-height:0}
+.panel .answers h3{margin:2px 0;font-size:15px;text-align:center}
+.panel .answers table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:15px}
+.panel .answers caption{text-align:left;font-weight:700;font-size:13px;line-height:1.9;padding:0 4px}
+.panel .answers td{padding:3px 6px;border-top:1px solid #e6dcc0;line-height:1.6}
+.panel .answers td.mark{width:1.2em;font-weight:700;text-align:center}
+.panel .answers td.cell{width:4.5em;font-size:20px;font-weight:700;white-space:nowrap}
+.panel .answers tr.right td.mark{color:#2f7a3a}
+.panel .answers tr.wrong{background:#fff0f1}
+.panel .answers tr.wrong td.mark{color:#c2273a}
+.panel .answers tr.left td{color:#6b6450}
+.panel .answers tr.left td.mark{color:#a08a3a}
+.panel .answers small{font-size:12px}

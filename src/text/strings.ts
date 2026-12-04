@@ -97,6 +97,11 @@ export const strings = {
   tryAgain: { en: text`Try again`, ja: text`もう一回{いっかい}` },
   newBest: { en: text`New best!`, ja: text`新記録{しんきろく}！` },
   time: { en: text`Time`, ja: text`タイム` },
+  // The answers table on the end panel
+  yourAnswers: { en: text`Your answers`, ja: text`こたえ` },
+  right: { en: text`right`, ja: text`せいかい` },
+  wrong: { en: text`wrong`, ja: text`まちがい` },
+  notMunched: { en: text`not munched`, ja: text`食{た}べていない` },
   bestTime: { en: text`Best`, ja: text`ベスト` },
   starsLabel: (stars: number) => ({ en: text`${stars} of 3 stars`, ja: text`ほし3こ中{ちゅう}${stars}こ` }),
   regionStars: (earned: number, total: number) => ({
