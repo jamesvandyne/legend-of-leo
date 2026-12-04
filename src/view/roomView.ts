@@ -2,8 +2,9 @@
 // swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
-import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import { plain } from "./marks";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
 
 /** The player drawn see-through, so the answer under them stays readable. */
@@ -140,7 +141,7 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       el.best.hidden = seconds === null;
       if (seconds === null) return;
       el.best.textContent = `🏆 ${clockText(seconds)}`;
-      el.best.setAttribute("aria-label", `${toPlain(strings.bestTime.en)} / ${toPlain(strings.bestTime.ja)} ${clockText(seconds)}`);
+      el.best.setAttribute("aria-label", `${plain(strings.bestTime)} ${clockText(seconds)}`);
     },
   };
 }

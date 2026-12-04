@@ -3,8 +3,9 @@
 // after that a key must be pressed afresh, so the Space press that ended
 // the room can't press a button too, even if it is still held down.
 
-import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import { plain } from "./marks";
 import { MONSTER, PLAYER } from "./sprites";
 
 /** How long the panel ignores input after it opens. */
@@ -49,10 +50,9 @@ export interface EndPanel {
 /** The stars (all three outlines, filled in later), the time, and a new
  *  best, hidden until the stars are in. */
 function scoreHtml({ stars, seconds, newBest }: Score): string {
-  const label = strings.starsLabel(stars);
   const outlines = [0, 1, 2].map(() => `<span class="star">★</span>`).join("");
   return (
-    `<p class="stars" role="img" aria-label="${toPlain(label.en)} / ${toPlain(label.ja)}">${outlines}</p>` +
+    `<p class="stars" role="img" aria-label="${plain(strings.starsLabel(stars))}">${outlines}</p>` +
     `<p class="time">⏱️ ${inline(strings.time)}: ${clockText(seconds)}` +
     (newBest ? ` <strong class="record">${inline(strings.newBest)}</strong>` : "") +
     `</p>`
