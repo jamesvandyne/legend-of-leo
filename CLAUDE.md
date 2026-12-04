@@ -23,7 +23,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/content`: room kinds (kanji readings, multiples, sums) behind `generateRoom`, which enforces the distractor rule. Kanji data is `src/content/kanji/gradeN.json`, picked up automatically, with verification notes in `notes/gradeN.md`.
 - `src/text`: every bilingual string in `strings.ts`, with furigana markup like `読{よ}む`.
 - `src/sound`: `cuesFor` turns game events into effect names (pure, like `messageFor`); `music.ts` holds the tunes as note strings; `synth.ts` plays both, starting audio on the first key or tap.
-- `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites) and keyboard input.
+- `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites with a boss per region, a look per region via `data-area`) and keyboard input.
 - `src/world`: regions (`regions/*.json`, picked up automatically), the overworld's places (`overworld.json`), unlock rules, and saved progress in localStorage (versioned). Place names and region messages are in `src/text/strings.ts`.
 - `src/app`: the single game clock and grade selection; `src/main.ts` wires it all together.
 - Grades 1 and 2 are verified against the official tables. Grades 3–6 are being added in separate sessions, one branch per grade.
@@ -35,7 +35,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Pixel art
 - Playtest the sound with kids (volume, music on by default?)
 - More math kinds: differences, times tables
-- Volcano art and music
+- Playtest the Volcano (look, music, twist) with kids
 - Playtest the burning answers (8s / 4s)
 - Sea and Ice after a playtest
 
