@@ -1,7 +1,7 @@
 // Draws a room: the grid, the HUD, the rule and messages, and the sword
 // swing animation. It reads game state and events and never changes them.
 
-import { goodLeft, isDeep, isIce, swordReady, type GameEvent, type RoomState } from "../game";
+import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
 import { inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
@@ -11,9 +11,10 @@ const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
 
 export interface RoomView {
-  /** Start showing a new room. `gridStyle` is a CSS class for the squares;
-   *  `regionId` picks the boss, and is null in free play. */
-  showRoom(rule: Bilingual, gridStyle: string, regionId: string | null): void;
+  /** Start showing a new room on a board of this shape. `gridStyle` is a CSS
+   *  class for the squares; `regionId` picks the boss, and is null in free
+   *  play. */
+  showRoom(rule: Bilingual, gridStyle: string, regionId: string | null, board: Board): void;
   /** Show a new question in the same room, without interrupting animations. */
   showQuestion(rule: Bilingual, gridStyle: string): void;
   /** Draw the room after a game step, playing animations for its events. */
@@ -29,17 +30,8 @@ export interface RoomViewElements {
   message: HTMLElement;
 }
 
-export function createRoomView(
-  el: RoomViewElements,
-  size: number,
-  onTap: (cell: number) => void,
-): RoomView {
-  const squares = Array.from({ length: size }, (_, i) => {
-    const b = document.createElement("button");
-    b.onclick = () => onTap(i);
-    el.grid.append(b);
-    return b;
-  });
+export function createRoomView(el: RoomViewElements, onTap: (cell: number) => void): RoomView {
+  let squares: HTMLButtonElement[] = [];
   let current: RoomState | undefined;
   /** The boss of the room's region. */
   let boss = MONSTER;
@@ -88,6 +80,17 @@ export function createRoomView(
         : `　${inline(strings.left)}: ${goodLeft(state)}`);
   }
 
+  /** Put down a fresh square for each cell of the board. */
+  function layOut(board: Board) {
+    squares = Array.from({ length: sizeOf(board) }, (_, i) => {
+      const b = document.createElement("button");
+      b.onclick = () => onTap(i);
+      return b;
+    });
+    el.grid.replaceChildren(...squares);
+    el.grid.style.gridTemplateColumns = `repeat(${board.cols}, 1fr)`;
+  }
+
   function swing(cell: number) {
     const b = squares[cell];
     b.classList.add("swing");
@@ -99,10 +102,10 @@ export function createRoomView(
   }
 
   return {
-    showRoom(rule, gridStyle, regionId) {
+    showRoom(rule, gridStyle, regionId, board) {
       boss = regionId ? bossSprite(regionId) : MONSTER;
       clearTimeout(swingTimer);
-      squares.forEach((b) => b.classList.remove("swing"));
+      layOut(board);
       this.showQuestion(rule, gridStyle);
     },
     showQuestion(rule, gridStyle) {

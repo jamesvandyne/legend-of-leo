@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_BOARD,
   bossConfig,
   burningTwist,
   deepWaterTwist,
@@ -20,6 +21,8 @@ import {
   type RoomState,
 } from "../../src/game";
 import type { Rng } from "../../src/rng";
+
+const B = DEFAULT_BOARD;
 
 // "o" squares are correct answers, "x" squares are wrong ones.
 const isCorrect = (c: string) => c === "o";
@@ -49,6 +52,13 @@ const right: Action = { type: "move", dir: "right" };
 const down: Action = { type: "move", dir: "down" };
 
 describe("createRoom", () => {
+  it("starts the player and monster in the corners of the room's own board", () => {
+    const config = { ...defaultConfig, board: { cols: 5, rows: 4 } };
+    const s = createRoom({ cells: Array(20).fill("x"), isCorrect }, 0, config);
+    expect([s.player, s.monster]).toEqual([0, 19]);
+    expect(run(s, [right, right, right, right, right]).state.player).toBe(4); // stops at the 5th column
+  });
+
   it("starts with 3 hearts, an empty gauge, player top-left and monster bottom-right", () => {
     const s = room([1]);
     expect(s.hearts).toBe(3);
@@ -490,7 +500,7 @@ describe("deep water", () => {
 
 describe("scatter", () => {
   it("picks different squares, sorted, never one to avoid", () => {
-    const cells = scatter(Math.random, 8, [0, 29]);
+    const cells = scatter(Math.random, B, 8, [0, 29]);
     expect(cells).toHaveLength(8);
     expect(new Set(cells).size).toBe(8);
     expect(cells).toEqual([...cells].sort((a, b) => a - b));
@@ -499,7 +509,12 @@ describe("scatter", () => {
   });
 
   it("uses the randomness it is given", () => {
-    expect(scatter(seq(0, 0, 0), 3, [0])).toEqual([1, 2, 3]);
+    expect(scatter(seq(0, 0, 0), B, 3, [0])).toEqual([1, 2, 3]);
+  });
+
+  it("stays on the room's own board", () => {
+    const small = { cols: 5, rows: 4 };
+    expect(scatter(Math.random, small, 18, [0, 19])).toEqual([...Array(18).keys()].map((i) => i + 1));
   });
 });
 
@@ -574,25 +589,33 @@ describe("ice", () => {
 
 describe("ice placement", () => {
   it("finds where a step lands", () => {
-    expect(landing(7, "right", [])).toBe(8);
-    expect(landing(7, "right", [7])).toBe(9);
-    expect(landing(4, "right", [4])).toBe(5); // edge
-    expect(landing(5, "right", [5])).toBeNull();
+    expect(landing(B, 7, "right", [])).toBe(8);
+    expect(landing(B, 7, "right", [7])).toBe(9);
+    expect(landing(B, 4, "right", [4])).toBe(5); // edge
+    expect(landing(B, 5, "right", [5])).toBeNull();
   });
 
   it("spots a square that can only be slid past", () => {
-    expect(allReachable([], 0)).toBe(true);
-    expect(allReachable([2, 7, 9, 14], 0)).toBe(false); // 8 is ringed by ice
-    expect(allReachable([1, 6], 0)).toBe(true); // corners stop slides
+    expect(allReachable(B, [], 0)).toBe(true);
+    expect(allReachable(B, [2, 7, 9, 14], 0)).toBe(false); // 8 is ringed by ice
+    expect(allReachable(B, [1, 6], 0)).toBe(true); // corners stop slides
+  });
+
+  it("follows the room's own edges", () => {
+    const small = { cols: 5, rows: 4 };
+    expect(landing(small, 3, "right", [3])).toBe(4); // edge of a 5-wide row
+    expect(landing(small, 4, "down", [4])).toBe(14);
+    expect(allReachable(small, [2, 6, 8, 12], 0)).toBe(false); // 7 is ringed by ice
+    for (let i = 0; i < 200; i++) expect(allReachable(small, scatterIce(Math.random, small, 4, [0, 19], 0), 0)).toBe(true);
   });
 
   it("places ice so every square can be reached, away from the starts", () => {
     for (let i = 0; i < 200; i++) {
-      const ice = scatterIce(Math.random, 6, [0, 29], 0);
+      const ice = scatterIce(Math.random, B, 6, [0, 29], 0);
       expect(ice).toHaveLength(6);
       expect(ice).not.toContain(0);
       expect(ice).not.toContain(29);
-      expect(allReachable(ice, 0)).toBe(true);
+      expect(allReachable(B, ice, 0)).toBe(true);
     }
   });
 });

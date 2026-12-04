@@ -6,10 +6,22 @@
 // real clock or Math.random: time and randomness are passed in.
 
 import { pick, type Rng } from "../rng";
-import { closest, dirBetween, farthestCorner, neighbor, neighbors, SIZE, stepToward, type Dir } from "./board";
+import {
+  closest,
+  dirBetween,
+  farthestCorner,
+  neighbor,
+  neighbors,
+  sizeOf,
+  startSquares,
+  stepToward,
+  type Board,
+  type Dir,
+} from "./board";
 import { defaultConfig, type GameConfig } from "./config";
 
-export type { Dir } from "./board";
+export type { Board, Dir } from "./board";
+export { DEFAULT_BOARD, sizeOf, startSquares } from "./board";
 export type { BurnConfig, GameConfig, WaterConfig } from "./config";
 export { bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist } from "./config";
 
@@ -91,12 +103,13 @@ export function createRoom(
   now = 0,
   config: GameConfig = defaultConfig,
 ): RoomState {
+  const start = startSquares(config.board);
   return {
     config,
     isCorrect: rules.isCorrect,
     cells: [...rules.cells],
-    player: config.playerStart,
-    monster: config.monsterStart,
+    player: start.player,
+    monster: start.monster,
     hearts: config.hearts,
     streak: 0,
     over: false,
@@ -114,8 +127,8 @@ export function createRoom(
 
 /** `count` different random squares, never one in `avoid`: where a room's
  *  special squares (such as deep water) go. */
-export function scatter(rng: Rng, count: number, avoid: readonly number[]): number[] {
-  const free = [...Array(SIZE).keys()].filter((i) => !avoid.includes(i));
+export function scatter(rng: Rng, board: Board, count: number, avoid: readonly number[]): number[] {
+  const free = [...Array(sizeOf(board)).keys()].filter((i) => !avoid.includes(i));
   const chosen: number[] = [];
   while (chosen.length < count && free.length) chosen.push(free.splice(Math.floor(rng() * free.length), 1)[0]);
   return chosen.sort((a, b) => a - b);
@@ -123,37 +136,43 @@ export function scatter(rng: Rng, count: number, avoid: readonly number[]): numb
 
 /** Where a step from `cell` lands: the next square, or one further when
  *  stepping off ice (stopping at the edge). Null at the edge. */
-export function landing(cell: number, dir: Dir, ice: readonly number[]): number | null {
-  const next = neighbor(cell, dir);
+export function landing(board: Board, cell: number, dir: Dir, ice: readonly number[]): number | null {
+  const next = neighbor(board, cell, dir);
   if (next === null || !ice.includes(cell)) return next;
-  return neighbor(next, dir) ?? next;
+  return neighbor(board, next, dir) ?? next;
 }
 
 /** Whether Leo can get to every square from `start` with these ice squares.
  *  Ice around a square can make it one he always slides past. */
-export function allReachable(ice: readonly number[], start: number): boolean {
+export function allReachable(board: Board, ice: readonly number[], start: number): boolean {
   const seen = new Set([start]);
   const todo = [start];
   const dirs: Dir[] = ["up", "down", "left", "right"];
   while (todo.length) {
     const cell = todo.pop()!;
     for (const dir of dirs) {
-      const to = landing(cell, dir, ice);
+      const to = landing(board, cell, dir, ice);
       if (to !== null && !seen.has(to)) {
         seen.add(to);
         todo.push(to);
       }
     }
   }
-  return seen.size === SIZE;
+  return seen.size === sizeOf(board);
 }
 
 /** `count` random ice squares, never one in `avoid`, placed so every square
  *  can still be reached from `start`. */
-export function scatterIce(rng: Rng, count: number, avoid: readonly number[], start: number): number[] {
+export function scatterIce(
+  rng: Rng,
+  board: Board,
+  count: number,
+  avoid: readonly number[],
+  start: number,
+): number[] {
   for (let tries = 0; tries < 100; tries++) {
-    const ice = scatter(rng, count, avoid);
-    if (allReachable(ice, start)) return ice;
+    const ice = scatter(rng, board, count, avoid);
+    if (allReachable(board, ice, start)) return ice;
   }
   return [];
 }
@@ -201,7 +220,7 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
   const events: GameEvent[] = [];
   switch (action.type) {
     case "move": {
-      const n = neighbor(s.player, action.dir);
+      const n = neighbor(s.config.board, s.player, action.dir);
       if (n === null) break;
       if (now < s.wadeUntil) {
         // Still wading: take the step once Leo is out, so the key is not lost.
@@ -244,7 +263,7 @@ function moveTo(s: Draft, cell: number, now: number, events: GameEvent[]) {
   enter(s, cell, now, events);
   if (s.over || !s.config.ice?.includes(from)) return;
   const met = events.slice(before).some((e) => e.type === "caught" || e.type === "swing");
-  const further = neighbor(cell, dirBetween(from, cell));
+  const further = neighbor(s.config.board, cell, dirBetween(s.config.board, from, cell));
   if (met || further === null) return;
   s.walkTarget = null;
   enter(s, further, now, events);
@@ -268,7 +287,7 @@ function walkStep(s: Draft, now: number, events: GameEvent[]) {
   }
   const target = s.walkTarget;
   s.nextWalkAt = now + s.config.walkStepMs;
-  moveTo(s, stepToward(s.player, target), now, events);
+  moveTo(s, stepToward(s.config.board, s.player, target), now, events);
   if (s.player === target || s.over) s.walkTarget = null;
 }
 
@@ -296,8 +315,9 @@ function munch(s: Draft, events: GameEvent[]) {
 
 function monsterStep(s: Draft, now: number, rng: Rng, events: GameEvent[]) {
   if (now < s.stunnedUntil) return;
-  const options = neighbors(s.monster);
-  s.monster = rng() < s.config.chaseChance ? closest(options, s.player) : pick(rng, options);
+  const { board } = s.config;
+  const options = neighbors(board, s.monster);
+  s.monster = rng() < s.config.chaseChance ? closest(board, options, s.player) : pick(rng, options);
   checkContact(s, now, events);
 }
 
@@ -308,7 +328,7 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
   if (swordReady(s)) {
     s.streak = 0;
     s.stunnedUntil = now + s.config.stunMs;
-    s.monster = farthestCorner(s.player);
+    s.monster = farthestCorner(s.config.board, s.player);
     s.walkTarget = null;
     events.push({ type: "swing" });
     if (s.bossHp !== null) hitBoss(s, events);
@@ -317,7 +337,7 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
   if (now > s.invulnerableUntil) {
     s.walkTarget = null;
     s.invulnerableUntil = now + s.config.invulnerableMs;
-    s.monster = farthestCorner(s.player);
+    s.monster = farthestCorner(s.config.board, s.player);
     events.push({ type: "caught" });
     loseHeart(s, events);
   }

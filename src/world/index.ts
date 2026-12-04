@@ -2,7 +2,16 @@
 // boss. Regions are data: each JSON file in regions/ is picked up
 // automatically, and its place goes in overworld.json.
 
-import { burningTwist, deepWaterTwist, defaultConfig, iceTwist, scatter, scatterIce, type GameConfig } from "../game";
+import {
+  burningTwist,
+  deepWaterTwist,
+  defaultConfig,
+  iceTwist,
+  scatter,
+  scatterIce,
+  startSquares,
+  type GameConfig,
+} from "../game";
 import type { Rng } from "../rng";
 import overworldData from "./overworld.json";
 
@@ -141,15 +150,17 @@ export function mapNews(region: Region, cleared: readonly string[]): MapNews {
  *  starts, and ice never cuts a square off. */
 export function withTwist(config: GameConfig, region: Region | null, rng: Rng): GameConfig {
   const twist = region?.twist;
-  const starts = [config.playerStart, config.monsterStart];
+  const { board } = config;
+  const { player, monster } = startSquares(board);
+  const starts = [player, monster];
   return {
     ...config,
     burn: twist === "burning" ? burningTwist : null,
     water:
       twist === "deepWater"
-        ? { cells: scatter(rng, deepWaterTwist.count, starts), wadeMs: deepWaterTwist.wadeMs }
+        ? { cells: scatter(rng, board, deepWaterTwist.count, starts), wadeMs: deepWaterTwist.wadeMs }
         : null,
-    ice: twist === "ice" ? scatterIce(rng, iceTwist.count, starts, config.playerStart) : null,
+    ice: twist === "ice" ? scatterIce(rng, board, iceTwist.count, starts, player) : null,
   };
 }
 

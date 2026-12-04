@@ -1,46 +1,82 @@
 import { describe, expect, it } from "vitest";
 import {
-  CORNERS,
-  SIZE,
+  DEFAULT_BOARD,
+  corners,
   distance,
   farthestCorner,
   neighbor,
   neighbors,
+  sizeOf,
+  startSquares,
   stepToward,
+  type Board,
 } from "../../src/game/board";
+
+const b = DEFAULT_BOARD;
+const small: Board = { cols: 5, rows: 4 };
 
 describe("board", () => {
   it("is a 6 by 5 grid with four corners", () => {
-    expect(SIZE).toBe(30);
-    expect(CORNERS).toEqual([0, 5, 24, 29]);
+    expect(sizeOf(b)).toBe(30);
+    expect(corners(b)).toEqual([0, 5, 24, 29]);
+    expect(startSquares(b)).toEqual({ player: 0, monster: 29 });
   });
 
   it("measures distance in grid steps", () => {
-    expect(distance(0, 29)).toBe(9);
-    expect(distance(7, 7)).toBe(0);
-    expect(distance(5, 6)).toBe(6); // end of row 0 to start of row 1
+    expect(distance(b, 0, 29)).toBe(9);
+    expect(distance(b, 7, 7)).toBe(0);
+    expect(distance(b, 5, 6)).toBe(6); // end of row 0 to start of row 1
   });
 
   it("finds neighbors without wrapping around edges", () => {
-    expect(neighbors(0)).toEqual([6, 1]);
-    expect(neighbors(5)).toEqual([11, 4]);
-    expect(neighbors(6)).toEqual([0, 12, 7]);
-    expect(neighbors(14)).toEqual([8, 20, 13, 15]);
-    expect(neighbor(29, "down")).toBeNull();
-    expect(neighbor(29, "right")).toBeNull();
-    expect(neighbor(29, "up")).toBe(23);
+    expect(neighbors(b, 0)).toEqual([6, 1]);
+    expect(neighbors(b, 5)).toEqual([11, 4]);
+    expect(neighbors(b, 6)).toEqual([0, 12, 7]);
+    expect(neighbors(b, 14)).toEqual([8, 20, 13, 15]);
+    expect(neighbor(b, 29, "down")).toBeNull();
+    expect(neighbor(b, 29, "right")).toBeNull();
+    expect(neighbor(b, 29, "up")).toBe(23);
   });
 
   it("steps toward a target, preferring vertical moves on ties", () => {
-    expect(stepToward(0, 29)).toBe(6);
-    expect(stepToward(0, 3)).toBe(1);
-    expect(stepToward(14, 14 - 6)).toBe(8);
+    expect(stepToward(b, 0, 29)).toBe(6);
+    expect(stepToward(b, 0, 3)).toBe(1);
+    expect(stepToward(b, 14, 14 - 6)).toBe(8);
   });
 
   it("finds the corner farthest away", () => {
-    expect(farthestCorner(0)).toBe(29);
-    expect(farthestCorner(29)).toBe(0);
-    expect(farthestCorner(5)).toBe(24);
-    expect(farthestCorner(15)).toBe(0); // 0 and 24 tie; the first corner wins
+    expect(farthestCorner(b, 0)).toBe(29);
+    expect(farthestCorner(b, 29)).toBe(0);
+    expect(farthestCorner(b, 5)).toBe(24);
+    expect(farthestCorner(b, 15)).toBe(0); // 0 and 24 tie; the first corner wins
+  });
+});
+
+describe("a 5 by 4 board", () => {
+  it("has 20 squares, its own corners and start squares", () => {
+    expect(sizeOf(small)).toBe(20);
+    expect(corners(small)).toEqual([0, 4, 15, 19]);
+    expect(startSquares(small)).toEqual({ player: 0, monster: 19 });
+  });
+
+  it("measures distance across its own rows", () => {
+    expect(distance(small, 0, 19)).toBe(7);
+    expect(distance(small, 4, 5)).toBe(5); // end of row 0 to start of row 1
+  });
+
+  it("stops at its own edges", () => {
+    expect(neighbors(small, 0)).toEqual([5, 1]);
+    expect(neighbors(small, 4)).toEqual([9, 3]);
+    expect(neighbors(small, 7)).toEqual([2, 12, 6, 8]);
+    expect(neighbor(small, 4, "right")).toBeNull();
+    expect(neighbor(small, 17, "down")).toBeNull();
+    expect(neighbor(small, 19, "up")).toBe(14);
+  });
+
+  it("steps toward a target and finds the farthest corner", () => {
+    expect(stepToward(small, 0, 19)).toBe(5);
+    expect(farthestCorner(small, 0)).toBe(19);
+    expect(farthestCorner(small, 4)).toBe(15);
+    expect(farthestCorner(small, 19)).toBe(0);
   });
 });

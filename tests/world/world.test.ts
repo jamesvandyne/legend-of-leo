@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { allReachable, bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist } from "../../src/game";
+import {
+  allReachable,
+  bossConfig,
+  burningTwist,
+  deepWaterTwist,
+  defaultConfig,
+  iceTwist,
+  startSquares,
+} from "../../src/game";
 
 const rng = () => 0.5;
 import {
@@ -124,10 +132,11 @@ describe("world map", () => {
   it("gives the sea's rooms and boss deep water away from the starting squares, and nothing else", () => {
     for (const config of [defaultConfig, bossConfig]) {
       const water = withTwist(config, sea, Math.random).water!;
+      const { player, monster } = startSquares(config.board);
       expect(water.wadeMs).toBe(deepWaterTwist.wadeMs);
       expect(new Set(water.cells).size).toBe(deepWaterTwist.count);
-      expect(water.cells).not.toContain(config.playerStart);
-      expect(water.cells).not.toContain(config.monsterStart);
+      expect(water.cells).not.toContain(player);
+      expect(water.cells).not.toContain(monster);
     }
     expect(withTwist(defaultConfig, sea, rng).burn).toBeNull();
     for (const region of [forest, volcano, null]) expect(withTwist(defaultConfig, region, rng).water).toBeNull();
@@ -136,10 +145,11 @@ describe("world map", () => {
   it("gives the ice mountain's rooms and boss ice that cuts no square off, and nothing else", () => {
     for (const config of [defaultConfig, bossConfig]) {
       const cells = withTwist(config, ice, Math.random).ice!;
+      const { player, monster } = startSquares(config.board);
       expect(new Set(cells).size).toBe(iceTwist.count);
-      expect(cells).not.toContain(config.playerStart);
-      expect(cells).not.toContain(config.monsterStart);
-      expect(allReachable(cells, config.playerStart)).toBe(true);
+      expect(cells).not.toContain(player);
+      expect(cells).not.toContain(monster);
+      expect(allReachable(config.board, cells, player)).toBe(true);
     }
     const other = withTwist(defaultConfig, ice, rng);
     expect([other.burn, other.water]).toEqual([null, null]);

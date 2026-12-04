@@ -14,8 +14,18 @@ import {
   sums,
   type RoomContent,
 } from "./content";
-import { bossConfig, createRoom, defaultConfig, needsNewQuestion, refillBoard, step, type Action, type RoomState } from "./game";
-import { SIZE } from "./game/board";
+import {
+  bossConfig,
+  createRoom,
+  defaultConfig,
+  needsNewQuestion,
+  refillBoard,
+  sizeOf,
+  step,
+  type Action,
+  type Board,
+  type RoomState,
+} from "./game";
 import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
 import { trackFor } from "./sound/music";
@@ -59,9 +69,9 @@ const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
 const clock = createClock();
 const math = oneOf("math", [multiples, sums]);
-const newContent: Record<Subject, (asked: readonly string[]) => RoomContent> = {
-  kanji: (asked) => generateRoom(kanjiReading, { grades }, rng, SIZE, asked),
-  math: (asked) => generateRoom(math, undefined, rng, SIZE, asked),
+const newContent: Record<Subject, (board: Board, asked: readonly string[]) => RoomContent> = {
+  kanji: (board, asked) => generateRoom(kanjiReading, { grades }, rng, sizeOf(board), asked),
+  math: (board, asked) => generateRoom(math, undefined, rng, sizeOf(board), asked),
 };
 /** CSS class for the grid: math answers use a smaller font. */
 const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
@@ -103,11 +113,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
 gradePicker.show(grades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
-const view = createRoomView(
-  { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
-  SIZE,
-  tap,
-);
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") }, tap);
 
 /** Show the sound buttons as pressed when that sound is on. */
 function showSoundSettings() {
@@ -198,16 +204,16 @@ function start() {
   $("tomap").innerHTML = inline(route.kind === "free" ? strings.world : strings.map);
   $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
   $("mm").setAttribute("aria-pressed", String(subject === "math"));
-  room = newQuestion();
   const region = route.kind === "free" ? null : route.region;
   const regionId = region?.id ?? null;
-  setArea(regionId);
-  view.showRoom(room.rule, GRID_STYLE[subject], regionId);
   const hearts = heartsFor(regions, progress.cleared);
   const base = bossRegion
     ? { ...bossConfig, bossHp: bossHpFor(regions, progress.cleared, bossRegion) }
     : defaultConfig;
   const config = withTwist({ ...base, hearts }, region, rng);
+  room = newQuestion(config.board);
+  setArea(regionId);
+  view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
   state = createRoom(room, clock.now(), config);
   const hint = region && regionText(region.id).twistHint;
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
@@ -240,10 +246,11 @@ function dispatch(action: Action) {
   for (const cue of cues) sound.play(cue);
 }
 
-/** A new question of the current subject that this world has not asked yet. */
-function newQuestion(): RoomContent {
+/** A new question of the current subject, for a board of this shape, that
+ *  this world has not asked yet. */
+function newQuestion(board: Board): RoomContent {
   const world = route.kind === "free" ? "free" : route.region.id;
-  const content = newContent[subject](asked.get(world) ?? []);
+  const content = newContent[subject](board, asked.get(world) ?? []);
   asked.set(world, remember(asked.get(world) ?? [], content.key));
   return content;
 }
@@ -254,7 +261,7 @@ function nextWave() {
   if (route.kind !== "boss") return;
   wave++;
   subject = bossWave(route.region, wave);
-  room = newQuestion();
+  room = newQuestion(state.config.board);
   state = refillBoard(state, room);
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }
