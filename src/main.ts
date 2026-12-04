@@ -105,7 +105,8 @@ const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
 /** What was cleared before a boss win that earned something, so the world
- *  map can celebrate what opened. Used up by the next visit to the world. */
+ *  map can celebrate what opened. Used by going straight on to the world,
+ *  and dropped by going anywhere else. */
 let celebrateFrom: readonly string[] | undefined;
 
 fillText(document);
@@ -175,6 +176,7 @@ function enterPlace(place: Place) {
 }
 
 function openMap() {
+  celebrateFrom = undefined;
   showScene("map");
   setArea(mapRegion.id);
   sound.music("map");
@@ -207,6 +209,7 @@ function freePlay(newSubject = subject) {
 }
 
 function start() {
+  celebrateFrom = undefined;
   panel.hide();
   const bossRegion = route.kind === "boss" ? route.region : null;
   if (bossRegion) {
