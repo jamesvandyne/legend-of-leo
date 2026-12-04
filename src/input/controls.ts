@@ -13,11 +13,17 @@ export function actionForKey(key: string): Action | null {
   return KEYS[key] ?? null;
 }
 
-/** Send game actions for key presses. Returns a function that stops listening. */
-export function bindKeyboard(target: Window, onAction: (action: Action) => void): () => void {
+/** Send game actions for key presses while `active()` is true. Other times the
+ *  keys keep their usual job, so Space can press a focused button.
+ *  Returns a function that stops listening. */
+export function bindKeyboard(
+  target: Window,
+  onAction: (action: Action) => void,
+  active: () => boolean,
+): () => void {
   const listener = (e: KeyboardEvent) => {
     const action = actionForKey(e.key);
-    if (!action) return;
+    if (!action || !active()) return;
     e.preventDefault();
     onAction(action);
   };

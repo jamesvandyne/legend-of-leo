@@ -224,7 +224,7 @@ const onButton = (id: string, action: () => void) => {
   };
 };
 
-bindKeyboard(window, dispatch);
+bindKeyboard(window, dispatch, () => scene === "room");
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
   e.preventDefault();
