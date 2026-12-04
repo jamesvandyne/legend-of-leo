@@ -60,6 +60,7 @@ export function mapNewsMessage(news: MapNews, region: RegionText): Bilingual {
     newRoomOpen: strings.newRoomOpen,
     bossWaiting: region.bossWaiting,
     bossComingSoon: region.bossComingSoon,
+    allRoomsCleared: region.roomsCleared,
   };
   return messages[news];
 }

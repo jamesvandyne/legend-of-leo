@@ -4,7 +4,9 @@
   "rooms": [
     { "id": "ice-1", "subject": "kanji" },
     { "id": "ice-2", "subject": "math" },
-    { "id": "ice-3", "subject": "kanji" }
+    { "id": "ice-3", "subject": "kanji" },
+    { "id": "ice-4", "subject": "math" },
+    { "id": "ice-5", "subject": "kanji" }
   ],
   "boss": { "id": "ice-boss", "ready": true, "waves": ["kanji", "math"] }
 }

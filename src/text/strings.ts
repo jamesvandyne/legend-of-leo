@@ -156,6 +156,8 @@ export interface RegionText {
   /** Every room is cleared but the boss is not built yet. */
   bossComingSoon: Bilingual;
   bossDefeated: Bilingual;
+  /** Every room is cleared and the boss was already beaten. */
+  roomsCleared: Bilingual;
   /** Explains the region's twist when one of its rooms starts. Regions with a
    *  twist need one. */
   twistHint?: Bilingual;
@@ -172,6 +174,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       en: text`You cleared every room in the forest! The boss is coming soon.`,
       ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
+    roomsCleared: {
+      en: text`You cleared every room in the forest!`,
+      ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！`,
+    },
     bossDefeated: { en: text`You beat the forest boss!`, ja: text`森{もり}のボスをたおしたよ！` },
   },
   volcano: {
@@ -182,6 +188,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
     bossComingSoon: {
       en: text`You cleared every room in the volcano! The boss is coming soon.`,
       ja: text`火山{かざん}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    roomsCleared: {
+      en: text`You cleared every room in the volcano!`,
+      ja: text`火山{かざん}の部屋{へや}を全部{ぜんぶ}クリアしたよ！`,
     },
     bossDefeated: { en: text`You beat the volcano boss!`, ja: text`火山{かざん}のボスをたおしたよ！` },
     twistHint: {
@@ -198,6 +208,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       en: text`You cleared every room in the sea! The boss is coming soon.`,
       ja: text`海{うみ}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
+    roomsCleared: {
+      en: text`You cleared every room in the sea!`,
+      ja: text`海{うみ}の部屋{へや}を全部{ぜんぶ}クリアしたよ！`,
+    },
     bossDefeated: { en: text`You beat the sea boss!`, ja: text`海{うみ}のボスをたおしたよ！` },
     twistHint: {
       en: text`Splash! Dark blue squares are deep water: slow to walk out of.`,
@@ -212,6 +226,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
     bossComingSoon: {
       en: text`You cleared every room on the ice mountain! The boss is coming soon.`,
       ja: text`氷{こおり}の山{やま}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    roomsCleared: {
+      en: text`You cleared every room on the ice mountain!`,
+      ja: text`氷{こおり}の山{やま}の部屋{へや}を全部{ぜんぶ}クリアしたよ！`,
     },
     bossDefeated: { en: text`You beat the ice mountain boss!`, ja: text`氷{こおり}の山{やま}のボスをたおしたよ！` },
     twistHint: {

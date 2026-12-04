@@ -70,11 +70,12 @@ describe("world map", () => {
     expect(canEnter(region, [], "nowhere")).toBe(false);
   });
 
-  it("keeps the forest boss shut until all 3 rooms are cleared", () => {
+  it("keeps the forest boss shut until all 5 rooms are cleared", () => {
+    const rooms = forest.rooms.map((r) => r.id);
     expect(canEnter(forest, [], forest.boss.id)).toBe(false);
-    expect(canEnter(forest, ["forest-1", "forest-2"], forest.boss.id)).toBe(false);
-    expect(canEnter(forest, ["forest-1", "forest-2", "forest-3"], forest.boss.id)).toBe(true);
-    expect(canEnter(forest, ["forest-1", "forest-2", "forest-3", "forest-boss"], forest.boss.id)).toBe(true);
+    expect(canEnter(forest, rooms.slice(0, 4), forest.boss.id)).toBe(false);
+    expect(canEnter(forest, rooms, forest.boss.id)).toBe(true);
+    expect(canEnter(forest, [...rooms, "forest-boss"], forest.boss.id)).toBe(true);
   });
 
   it("cycles through the boss's waves", () => {
@@ -85,40 +86,24 @@ describe("world map", () => {
     expect(forest.boss.ready).toBe(true);
   });
 
-  it("has a forest of kanji, math and kanji rooms", () => {
-    expect(forest.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
-    expect(new Set(forest.rooms.map((r) => r.id)).size).toBe(3);
-  });
+  for (const r of [forest, volcano, sea, ice]) {
+    it(`has 5 rooms in ${r.id} (kanji, math, kanji, math, kanji) that open in order, then a boss`, () => {
+      const ids = r.rooms.map((room) => room.id);
+      expect(r.rooms.map((room) => room.subject)).toEqual(["kanji", "math", "kanji", "math", "kanji"]);
+      expect(ids).toEqual([1, 2, 3, 4, 5].map((n) => `${r.id}-${n}`));
+      expect(roomStatuses(r, ids.slice(0, 1))).toEqual(["cleared", "open", "locked", "locked", "locked"]);
+      expect(bossStatus(r, ids.slice(0, 4))).toBe("locked");
+      expect(bossStatus(r, ids)).toBe("open");
+      expect(bossStatus(r, [...ids, r.boss.id])).toBe("cleared");
+      expect([0, 1, 2, 3].map((w) => bossWave(r, w))).toEqual(["kanji", "math", "kanji", "math"]);
+    });
+  }
 
-  it("has a volcano of kanji, math and kanji rooms that open in order", () => {
-    expect(volcano.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
-    expect(roomStatuses(volcano, [])).toEqual(["open", "locked", "locked"]);
-    expect(roomStatuses(volcano, ["volcano-1"])).toEqual(["cleared", "open", "locked"]);
-    expect(canEnter(volcano, ["volcano-1", "volcano-2"], "volcano-1")).toBe(true);
-  });
-
-  it("opens the volcano boss after its 3 rooms, with kanji and math waves in turn", () => {
-    const rooms = ["volcano-1", "volcano-2", "volcano-3"];
-    expect(bossStatus(volcano, rooms.slice(0, 2))).toBe("locked");
-    expect(bossStatus(volcano, rooms)).toBe("open");
-    expect(bossStatus(volcano, [...rooms, "volcano-boss"])).toBe("cleared");
-    expect([0, 1, 2, 3].map((w) => bossWave(volcano, w))).toEqual(["kanji", "math", "kanji", "math"]);
-  });
-
-  it("has a sea of kanji, math and kanji rooms, then a boss with kanji and math waves", () => {
-    expect(sea.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
-    expect(roomStatuses(sea, ["sea-1"])).toEqual(["cleared", "open", "locked"]);
-    expect(bossStatus(sea, ["sea-1", "sea-2"])).toBe("locked");
-    expect(bossStatus(sea, ["sea-1", "sea-2", "sea-3"])).toBe("open");
-    expect([0, 1, 2].map((w) => bossWave(sea, w))).toEqual(["kanji", "math", "kanji"]);
-  });
-
-  it("has an ice mountain of kanji, math and kanji rooms, then a boss with kanji and math waves", () => {
-    expect(ice.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
-    expect(roomStatuses(ice, ["ice-1"])).toEqual(["cleared", "open", "locked"]);
-    expect(bossStatus(ice, ["ice-1", "ice-2"])).toBe("locked");
-    expect(bossStatus(ice, ["ice-1", "ice-2", "ice-3"])).toBe("open");
-    expect([0, 1, 2].map((w) => bossWave(ice, w))).toEqual(["kanji", "math", "kanji"]);
+  it("keeps a boss beaten before the region had 5 rooms, and opens the new rooms in order", () => {
+    const oldSave = ["forest-1", "forest-2", "forest-3", "forest-boss"];
+    expect(bossStatus(forest, oldSave)).toBe("cleared");
+    expect(canEnter(forest, oldSave, forest.boss.id)).toBe(true);
+    expect(roomStatuses(forest, oldSave)).toEqual(["cleared", "cleared", "cleared", "open", "locked"]);
   });
 
   it("gives the volcano's rooms and boss burning answers, and nothing else", () => {
@@ -169,5 +154,10 @@ describe("world map", () => {
     expect(mapNews(region, ["a", "b", "c"])).toBe("bossComingSoon");
     expect(mapNews(second, ["a", "b", "c", "x"])).toBe("newRoomOpen");
     expect(mapNews(second, ["x", "y"])).toBe("bossWaiting");
+  });
+
+  it("says every room is cleared, not that a room opened, when the last room is cleared after the boss", () => {
+    expect(mapNews(second, ["x", "second-boss"])).toBe("newRoomOpen");
+    expect(mapNews(second, ["x", "second-boss", "y"])).toBe("allRoomsCleared");
   });
 });

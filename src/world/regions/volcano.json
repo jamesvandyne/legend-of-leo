@@ -4,7 +4,9 @@
   "rooms": [
     { "id": "volcano-1", "subject": "kanji" },
     { "id": "volcano-2", "subject": "math" },
-    { "id": "volcano-3", "subject": "kanji" }
+    { "id": "volcano-3", "subject": "kanji" },
+    { "id": "volcano-4", "subject": "math" },
+    { "id": "volcano-5", "subject": "kanji" }
   ],
   "boss": { "id": "volcano-boss", "ready": true, "waves": ["kanji", "math"] }
 }

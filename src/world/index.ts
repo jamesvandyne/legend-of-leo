@@ -135,13 +135,16 @@ export function canEnter(region: Region, cleared: readonly string[], id: string)
 }
 
 /** What clearing a room opened on the map: the next room, the boss, or a
- *  boss that is not built yet. `cleared` already includes the new room. */
-export type MapNews = "newRoomOpen" | "bossWaiting" | "bossComingSoon";
+ *  boss that is not built yet. When the boss was beaten before the region
+ *  gained rooms, clearing the last of them opens nothing: every room is
+ *  cleared. `cleared` already includes the new room. */
+export type MapNews = "newRoomOpen" | "bossWaiting" | "bossComingSoon" | "allRoomsCleared";
 
 export function mapNews(region: Region, cleared: readonly string[]): MapNews {
   const boss = bossStatus(region, cleared);
   if (boss === "open") return "bossWaiting";
-  return boss === "comingSoon" ? "bossComingSoon" : "newRoomOpen";
+  if (boss === "comingSoon") return "bossComingSoon";
+  return boss === "cleared" && region.rooms.every((r) => cleared.includes(r.id)) ? "allRoomsCleared" : "newRoomOpen";
 }
 
 /** A room's config with its region's twist, if any. Free play has no region.

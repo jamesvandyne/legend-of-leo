@@ -62,6 +62,7 @@ describe("mapNewsMessage", () => {
     expect(mapNewsMessage("bossWaiting", second)).toBe(waiting);
     expect(mapNewsMessage("bossComingSoon", regionText("forest"))).toBe(regionText("forest").bossComingSoon);
     expect(mapNewsMessage("newRoomOpen", second)).toBe(strings.newRoomOpen);
+    expect(mapNewsMessage("allRoomsCleared", second)).toBe(second.roomsCleared);
   });
 });
 
