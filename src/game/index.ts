@@ -66,6 +66,10 @@ export interface RoomState {
   /** Game time the room ended (won or lost), when its clock stops, or null
    *  while it is still being played. */
   readonly endedAt: number | null;
+  /** Wrong munches so far, across every wave. */
+  readonly wrongMunches: number;
+  /** Times the monster caught Leo so far. */
+  readonly timesCaught: number;
 }
 
 export interface Glow {
@@ -130,7 +134,16 @@ export function createRoom(
     wadeUntil: 0,
     startedAt: null,
     endedAt: null,
+    wrongMunches: 0,
+    timesCaught: 0,
   };
+}
+
+/** Stars for how a room was played: 1 for clearing it, 2 with no wrong
+ *  munch, 3 with no wrong munch and never caught by the monster. */
+export function stars(state: RoomState): 1 | 2 | 3 {
+  if (state.wrongMunches > 0) return 1;
+  return state.timesCaught > 0 ? 2 : 3;
 }
 
 /** How long the room has been played at game time `now`, in ms: from Leo's
@@ -333,6 +346,7 @@ function munch(s: Draft, events: GameEvent[]) {
     }
   } else {
     s.streak = 0;
+    s.wrongMunches++;
     events.push({ type: "munchBad", cell });
     loseHeart(s, events);
   }
@@ -363,6 +377,7 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
     s.walkTarget = null;
     s.invulnerableUntil = now + s.config.invulnerableMs;
     s.monster = farthestCorner(s.config.board, s.player);
+    s.timesCaught++;
     events.push({ type: "caught" });
     loseHeart(s, events);
   }

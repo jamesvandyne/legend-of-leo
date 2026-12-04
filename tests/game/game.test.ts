@@ -11,6 +11,7 @@ import {
   needsNewQuestion,
   refillBoard,
   roomTime,
+  stars,
   wholeSeconds,
   scatter,
   goodLeft,
@@ -683,5 +684,31 @@ describe("room time", () => {
 describe("wholeSeconds", () => {
   it("rounds a time down to whole seconds", () => {
     expect([0, 999, 1000, 83_999].map(wholeSeconds)).toEqual([0, 0, 1, 83]);
+  });
+});
+
+describe("stars", () => {
+  it("gives 3 stars for a room won with no wrong munch and never caught", () => {
+    const s = run(room([1]), [right, munch]).state;
+    expect(s.over).toBe(true);
+    expect(stars(s)).toBe(3);
+  });
+
+  it("gives 2 stars when the monster caught Leo but every munch was right", () => {
+    const s = run(room([1], { monster: 1 }), [right, munch]).state;
+    expect(s.hearts).toBe(2);
+    expect(stars(s)).toBe(2);
+  });
+
+  it("gives 1 star after any wrong munch, even if Leo was never caught", () => {
+    const s = run(room([1]), [munch, right, munch]).state;
+    expect(s.over).toBe(true);
+    expect(stars(s)).toBe(1);
+  });
+
+  it("counts mistakes across every wave of a boss fight", () => {
+    let s = run(room([1], { bossHp: 2 }), [munch]).state;
+    s = refillBoard(s, { cells: s.cells.map(() => "o"), isCorrect });
+    expect(stars(s)).toBe(1);
   });
 });
