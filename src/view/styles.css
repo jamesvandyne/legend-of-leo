@@ -67,3 +67,10 @@ body[data-area=volcano] #grid button.burn{border-color:#d0300f;background:#ff8c2
 @media (prefers-reduced-motion:reduce){body[data-area=volcano] #grid button.burn{animation:none}}
 body[data-area=volcano] .path li+li::before{background:#e0662a}
 body[data-area=volcano] .node.cleared{background:#efe1cf;border-color:#7a4a3a}
+/* The Sea: sandy answer squares on rolling water, with deep water in dark blue. */
+body[data-area=sea]{background:#0f2f45}
+body[data-area=sea] #grid{padding:6px;border-radius:10px;background:repeating-linear-gradient(170deg,#14476b 0 12px,#18527a 12px 24px);box-shadow:0 0 0 3px #0b2a40,0 0 18px 3px #3f9fd8}
+body[data-area=sea] #grid button{border-color:#c8a86a;background:#f3e6c4;color:#1b2a33}
+body[data-area=sea] #grid button.deep{border-color:#123f6e;background:#235f9e repeating-linear-gradient(170deg,transparent 0 9px,#3f7fc4 9px 11px);color:#fff}
+body[data-area=sea] .path li+li::before{background:#5fc4c0}
+body[data-area=sea] .node.cleared{background:#f3e6c4;border-color:#c8a86a}

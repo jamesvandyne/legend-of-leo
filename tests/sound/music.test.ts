@@ -33,6 +33,11 @@ describe("music", () => {
     expect(trackFor("boss", "volcano")).toBe("volcanoBoss");
   });
 
+  it("gives the sea its own room and boss music", () => {
+    expect(trackFor("room", "sea")).toBe("seaRoom");
+    expect(trackFor("boss", "sea")).toBe("seaBoss");
+  });
+
   it("keeps the forest and free play music", () => {
     expect(trackFor("room", "forest")).toBe("room");
     expect(trackFor("boss", "forest")).toBe("boss");

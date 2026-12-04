@@ -3,7 +3,7 @@
 // the one before it and "." is a rest. "|" only marks bars for reading.
 // All tunes here are original.
 
-export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss";
+export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss" | "seaRoom" | "seaBoss";
 export type Wave = "square" | "triangle" | "sawtooth" | "sine";
 
 export interface Voice {
@@ -118,13 +118,50 @@ export const tracks: Record<TrackName, Track> = {
       },
     ],
   },
+  // Rolling like waves, in G major, for a Sea room.
+  seaRoom: {
+    bpm: 120,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.18,
+        notes:
+          "G4 - B4 D5 - B4 E5 D5 | C5 - E5 G5 - E5 D5 - | B4 - D5 G5 - D5 C5 B4 | A4 - - . D5 - - . | " +
+          "G4 - B4 D5 - G5 F#5 E5 | D5 - C5 B4 - A4 G4 - | E5 - D5 C5 - B4 A4 - | G4 - - . G4 - - .",
+      },
+      {
+        wave: "triangle",
+        gain: 0.5,
+        notes:
+          "G2 . D3 G3 B3 G3 D3 . | C3 . G3 C4 E4 C4 G3 . | G2 . D3 G3 B3 G3 D3 . | D3 . A3 D4 F#4 D4 A3 . | " +
+          "G2 . D3 G3 B3 G3 D3 . | D3 . A3 D4 F#4 D4 A3 . | C3 . G3 C4 E4 C4 G3 . | G2 . D3 G3 B3 G3 G2 .",
+      },
+    ],
+  },
+  // The Sea boss: a stormy swell in B minor.
+  seaBoss: {
+    bpm: 160,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.2,
+        notes: "B4 D5 F#5 B5 A5 F#5 D5 F#5 | G4 B4 D5 G5 F#5 D5 B4 D5 | E5 F#5 G5 E5 F#5 - C#5 - | B4 - F#5 - B5 - B4 .",
+      },
+      {
+        wave: "sawtooth",
+        gain: 0.16,
+        notes:
+          "B1 B1 F#2 B1 B2 B1 F#2 B1 | G1 G1 D2 G1 G2 G1 D2 G1 | E2 E2 B2 E2 F#2 F#2 C#3 F#2 | B1 B1 F#2 B1 B2 B1 F#2 B1",
+      },
+    ],
+  },
 };
 
 /** Each region's room and boss music, by region id. */
 const REGION_MUSIC: Readonly<Record<string, Record<"room" | "boss", TrackName>>> = {
   forest: { room: "room", boss: "boss" },
   volcano: { room: "volcanoRoom", boss: "volcanoBoss" },
-  sea: { room: "room", boss: "boss" },
+  sea: { room: "seaRoom", boss: "seaBoss" },
 };
 
 /** The music for a room or boss of a region. Free play (no region) uses the

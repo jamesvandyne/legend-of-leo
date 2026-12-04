@@ -11,4 +11,8 @@ describe("boss sprites", () => {
   it("gives the volcano its own boss", () => {
     expect(bossSprite("volcano")).not.toBe(bossSprite("forest"));
   });
+
+  it("gives the sea its own boss", () => {
+    expect(new Set(["forest", "volcano", "sea"].map(bossSprite)).size).toBe(3);
+  });
 });
