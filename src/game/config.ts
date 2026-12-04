@@ -7,6 +7,9 @@ export interface GameConfig {
   board: Board;
   /** How many squares hold a correct answer when a question goes up. */
   correctSquares: number;
+  /** How many squares are deep water in a Sea room, and ice in an Ice
+   *  Mountain room. Starting values, to tune with kids. */
+  twistSquares: { deepWater: number; ice: number };
   hearts: number;
   /** Correct munches in a row needed to fill the sword gauge. */
   swordStreak: number;
@@ -49,12 +52,10 @@ export interface WaterConfig {
   wadeMs: number;
 }
 
-/** How many squares of a room are deep water, and how long Leo wades in one
- *  (twice a tap-walk step). Starting values, to tune with kids. */
-export const deepWaterTwist = { count: 8, wadeMs: 360 };
-
-/** How many squares of a room are ice. A starting value, to tune with kids. */
-export const iceTwist = { count: 6 };
+/** How long Leo wades in deep water (twice a tap-walk step). A starting
+ *  value, to tune with kids. How many squares are deep water is up to the
+ *  room (twistSquares). */
+export const deepWaterTwist = { wadeMs: 360 };
 
 /** The board of a regular room: every map room and free play. */
 export const roomBoard: Board = { cols: 5, rows: 4 };
@@ -68,6 +69,7 @@ export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 export const defaultConfig: GameConfig = {
   board: roomBoard,
   correctSquares: 6,
+  twistSquares: { deepWater: 8, ice: 6 },
   hearts: 3,
   swordStreak: 3,
   stunMs: 3000,

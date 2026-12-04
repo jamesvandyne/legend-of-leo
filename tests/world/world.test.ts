@@ -5,7 +5,6 @@ import {
   burningTwist,
   deepWaterTwist,
   defaultConfig,
-  iceTwist,
   startSquares,
 } from "../../src/game";
 
@@ -134,7 +133,7 @@ describe("world map", () => {
       const water = withTwist(config, sea, Math.random).water!;
       const { player, monster } = startSquares(config.board);
       expect(water.wadeMs).toBe(deepWaterTwist.wadeMs);
-      expect(new Set(water.cells).size).toBe(deepWaterTwist.count);
+      expect(new Set(water.cells).size).toBe(config.twistSquares.deepWater);
       expect(water.cells).not.toContain(player);
       expect(water.cells).not.toContain(monster);
     }
@@ -146,7 +145,7 @@ describe("world map", () => {
     for (const config of [defaultConfig, bossConfig]) {
       const cells = withTwist(config, ice, Math.random).ice!;
       const { player, monster } = startSquares(config.board);
-      expect(new Set(cells).size).toBe(iceTwist.count);
+      expect(new Set(cells).size).toBe(config.twistSquares.ice);
       expect(cells).not.toContain(player);
       expect(cells).not.toContain(monster);
       expect(allReachable(config.board, cells, player)).toBe(true);

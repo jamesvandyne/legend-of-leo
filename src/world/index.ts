@@ -6,7 +6,6 @@ import {
   burningTwist,
   deepWaterTwist,
   defaultConfig,
-  iceTwist,
   scatter,
   scatterIce,
   startSquares,
@@ -158,9 +157,9 @@ export function withTwist(config: GameConfig, region: Region | null, rng: Rng): 
     burn: twist === "burning" ? burningTwist : null,
     water:
       twist === "deepWater"
-        ? { cells: scatter(rng, board, deepWaterTwist.count, starts), wadeMs: deepWaterTwist.wadeMs }
+        ? { cells: scatter(rng, board, config.twistSquares.deepWater, starts), wadeMs: deepWaterTwist.wadeMs }
         : null,
-    ice: twist === "ice" ? scatterIce(rng, board, iceTwist.count, starts, player) : null,
+    ice: twist === "ice" ? scatterIce(rng, board, config.twistSquares.ice, starts, player) : null,
   };
 }
 

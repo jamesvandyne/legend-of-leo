@@ -3,7 +3,6 @@ import {
   bossConfig,
   burningTwist,
   deepWaterTwist,
-  iceTwist,
   allReachable,
   landing,
   scatterIce,
@@ -447,7 +446,7 @@ describe("deep water", () => {
   const left: Action = { type: "move", dir: "left" };
 
   it("starts at twice a tap-walk step", () => {
-    expect(deepWaterTwist).toEqual({ count: 8, wadeMs: 360 });
+    expect(deepWaterTwist).toEqual({ wadeMs: 360 });
     expect(deepWaterTwist.wadeMs).toBe(2 * defaultConfig.walkStepMs);
   });
 
@@ -540,10 +539,6 @@ describe("ice", () => {
   const tick: Action = { type: "tick" };
   const left: Action = { type: "move", dir: "left" };
   const up: Action = { type: "move", dir: "up" };
-
-  it("starts with 6 ice squares", () => {
-    expect(iceTwist).toEqual({ count: 6 });
-  });
 
   it("lets Leo step onto ice and stand there to munch", () => {
     const r = run(iceRoom(), [right, munch]);
