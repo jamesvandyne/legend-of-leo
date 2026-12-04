@@ -38,6 +38,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/app`: the single game clock, grade selection, and where play goes when a room ends (`flow.ts`); `src/main.ts` wires it all together.
 - All six grades have kanji data, each checked against the official tables (see `notes/gradeN.md`).
 - `npm test` runs the Vitest suite in `tests/`.
+- Icons: `public/favicon.svg` (Leo's head) and `public/apple-touch-icon.png` (180px, for an iPad home screen), rendered from `icons/app-icon.svg` with `sips -s format png icons/app-icon.svg --out public/apple-touch-icon.png`. Both embed `player.svg`, so redo them if Leo changes. `base: "./"` keeps their paths working under GitHub Pages.
 - Hosting: GitHub Pages at https://jamesvandyne.github.io/legend-of-leo/, published by `.github/workflows/deploy.yml` on every push to main (tests must pass).
 
 ## Next
