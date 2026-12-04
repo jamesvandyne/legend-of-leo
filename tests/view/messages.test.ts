@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../src/game";
 import { text } from "../../src/text";
-import { regionText, strings, type RegionText } from "../../src/text/strings";
+import { placeName, regionText, strings, type RegionText } from "../../src/text/strings";
 import { mapNewsMessage, messageFor, placesOpenedMessages } from "../../src/view/messages";
 import { overworld } from "../../src/world";
 
@@ -66,10 +66,11 @@ describe("mapNewsMessage", () => {
 });
 
 describe("placesOpenedMessages", () => {
-  it("tells about each opened region in its own words", () => {
-    const [forest, volcano, , , final] = overworld;
-    expect(placesOpenedMessages([volcano])).toEqual([regionText("volcano").opened]);
-    expect(placesOpenedMessages([forest, final])).toEqual([]);
+  it("names every opened place in one message", () => {
+    const [, volcano, sea] = overworld;
+    expect(placesOpenedMessages([volcano, sea])).toEqual([
+      strings.placesOpened([placeName("volcano"), placeName("sea")]),
+    ]);
     expect(placesOpenedMessages([])).toEqual([]);
   });
 });

@@ -21,6 +21,18 @@ export function text(strings: TemplateStringsArray, ...values: (string | number)
   return { strings: [...strings], values };
 }
 
+/** Pieces of text as one, each keeping its own furigana. */
+export function concat(...parts: Text[]): Text {
+  const strings = [""];
+  const values: (string | number)[] = [];
+  for (const p of parts) {
+    strings[strings.length - 1] += p.strings[0];
+    strings.push(...p.strings.slice(1));
+    values.push(...p.values);
+  }
+  return { strings, values };
+}
+
 const RUBY = /(\p{Script=Han}+)\{([^{}]+)\}/gu;
 
 const escapeHtml = (s: string) =>

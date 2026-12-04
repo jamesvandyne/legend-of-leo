@@ -144,11 +144,6 @@ describe("strings render as before", () => {
       inline(regionText("volcano").twistHint!),
       "Hot! A glowing answer will jump to another square. / あつい！<ruby>光<rt>ひか</rt></ruby>るこたえは、ほかのますにとぶよ。",
     ],
-    [
-      "volcano opened",
-      inline(regionText("volcano").opened!),
-      "You can go to the Volcano now! / <ruby>火山<rt>かざん</rt></ruby>に<ruby>行<rt>い</rt></ruby>けるようになったよ！",
-    ],
   ];
   it.each(cases)("%s", (_, actual, expected) => expect(actual).toBe(expected));
 });
@@ -157,7 +152,11 @@ describe("string catalog", () => {
   const all: [string, Bilingual][] = [
     ...Object.entries(strings).map(([key, s]): [string, Bilingual] => [
       key,
-      typeof s === "function" ? (s as (...a: unknown[]) => Bilingual)("日", 2, 3) : s,
+      key === "placesOpened"
+        ? strings.placesOpened([placeNames.volcano, placeNames.ice])
+        : typeof s === "function"
+          ? (s as (...a: unknown[]) => Bilingual)("日", 2, 3)
+          : s,
     ]),
     ...Object.entries(placeNames).map(([id, s]): [string, Bilingual] => [`place ${id}`, s]),
     ...Object.entries(regionStrings).flatMap(([id, r]) =>
@@ -171,7 +170,6 @@ describe("string catalog", () => {
       expect(() => regionText(r.id)).not.toThrow();
     }
     expect(() => placeName("nowhere")).toThrow();
-    for (const p of overworld) if (p.kind === "region" && p.opensAfter) expect(regionText(p.id).opened).toBeDefined();
     for (const r of regions) if (r.twist) expect(regionText(r.id).twistHint).toBeDefined();
     expect(() => regionText("nowhere")).toThrow();
   });
@@ -179,6 +177,15 @@ describe("string catalog", () => {
   it("names every place on the overworld", () => {
     for (const p of overworld) expect(() => placeName(p.id)).not.toThrow();
     expect(inline(placeName("volcano"))).toBe("The Volcano / <ruby>火山<rt>かざん</rt></ruby>");
+  });
+
+  it("names the places a boss win opened, keeping their furigana", () => {
+    expect(inline(strings.placesOpened([placeName("volcano")]))).toBe(
+      "A new place is open: The Volcano! / <ruby>新<rt>あたら</rt></ruby>しい<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>行<rt>い</rt></ruby>けるようになったよ：<ruby>火山<rt>かざん</rt></ruby>！",
+    );
+    expect(inline(strings.placesOpened([placeName("volcano"), placeName("sea")]))).toBe(
+      "New places are open: The Volcano, The Sea! / <ruby>新<rt>あたら</rt></ruby>しい<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>行<rt>い</rt></ruby>けるようになったよ：<ruby>火山<rt>かざん</rt></ruby>、<ruby>海<rt>うみ</rt></ruby>！",
+    );
   });
 
   it("announces a new heart container with the new total", () => {

@@ -2,7 +2,7 @@
   "places": [
     { "id": "forest", "kind": "region", "region": "forest" },
     { "id": "volcano", "kind": "region", "region": "volcano", "opensAfter": "forest" },
-    { "id": "sea", "kind": "comingSoon" },
+    { "id": "sea", "kind": "region", "region": "sea", "opensAfter": "forest" },
     { "id": "ice", "kind": "comingSoon" },
     { "id": "final", "kind": "final" }
   ]

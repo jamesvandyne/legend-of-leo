@@ -124,6 +124,7 @@ export const tracks: Record<TrackName, Track> = {
 const REGION_MUSIC: Readonly<Record<string, Record<"room" | "boss", TrackName>>> = {
   forest: { room: "room", boss: "boss" },
   volcano: { room: "volcanoRoom", boss: "volcanoBoss" },
+  sea: { room: "room", boss: "boss" },
 };
 
 /** The music for a room or boss of a region. Free play (no region) uses the

@@ -1,7 +1,7 @@
 import type { GameEvent } from "../game";
 import type { MapNews, Place } from "../world";
 import type { Bilingual } from "../text";
-import { regionText, strings, type RegionText } from "../text/strings";
+import { placeName, strings, type RegionText } from "../text/strings";
 
 export interface MessageContext {
   swordStreak: number;
@@ -48,13 +48,10 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
   return message;
 }
 
-/** What to tell the player about places a boss win opened: each opened
- *  region's own news. */
+/** What to tell the player about places a boss win opened: one message
+ *  naming them all, or none. */
 export function placesOpenedMessages(places: readonly Place[]): Bilingual[] {
-  return places.flatMap((p) => {
-    const news = p.kind === "region" ? regionText(p.region.id).opened : undefined;
-    return news ? [news] : [];
-  });
+  return places.length ? [strings.placesOpened(places.map((p) => placeName(p.id)))] : [];
 }
 
 /** What to tell the player about the map after clearing a room in a region. */

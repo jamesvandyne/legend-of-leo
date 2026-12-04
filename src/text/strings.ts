@@ -1,7 +1,7 @@
 // Every player-facing string, in English and Japanese. Japanese uses
 // simple kanji with furigana (漢字{かんじ}); harder words stay in kana.
 
-import { text, type Bilingual } from "./index";
+import { concat, text, type Bilingual, type Text } from "./index";
 
 export const strings = {
   // Page
@@ -63,6 +63,22 @@ export const strings = {
     en: text`Lantern pieces: ${pieces} of ${total}`,
     ja: text`ランタンのかけら：${total}こ中{ちゅう}${pieces}こ`,
   }),
+  /** Beating a boss opened these places, by name. */
+  placesOpened: (names: readonly Bilingual[]) => {
+    const list = (parts: readonly Text[], comma: Text) => concat(...parts.flatMap((p, i) => (i ? [comma, p] : [p])));
+    return {
+      en: concat(
+        names.length === 1 ? text`A new place is open: ` : text`New places are open: `,
+        list(names.map((n) => n.en), text`, `),
+        text`!`,
+      ),
+      ja: concat(
+        text`新{あたら}しい場所{ばしょ}に行{い}けるようになったよ：`,
+        list(names.map((n) => n.ja), text`、`),
+        text`！`,
+      ),
+    };
+  },
   newWave: {
     en: text`New answers! Fill your sword again.`,
     ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,
@@ -140,9 +156,6 @@ export interface RegionText {
   /** Every room is cleared but the boss is not built yet. */
   bossComingSoon: Bilingual;
   bossDefeated: Bilingual;
-  /** Beating another region's boss opened this one. Regions open from the
-   *  start need none. */
-  opened?: Bilingual;
   /** Explains the region's twist when one of its rooms starts. Regions with a
    *  twist need one. */
   twistHint?: Bilingual;
@@ -175,7 +188,17 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       en: text`Hot! A glowing answer will jump to another square.`,
       ja: text`あつい！光{ひか}るこたえは、ほかのますにとぶよ。`,
     },
-    opened: { en: text`You can go to the Volcano now!`, ja: text`火山{かざん}に行{い}けるようになったよ！` },
+  },
+  sea: {
+    bossWaiting: {
+      en: text`You cleared every room in the sea! The boss is waiting on the map.`,
+      ja: text`海{うみ}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
+    },
+    bossComingSoon: {
+      en: text`You cleared every room in the sea! The boss is coming soon.`,
+      ja: text`海{うみ}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    bossDefeated: { en: text`You beat the sea boss!`, ja: text`海{うみ}のボスをたおしたよ！` },
   },
 };
 
