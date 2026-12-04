@@ -37,7 +37,6 @@ h2{font-size:22px;margin:12px 0 4px}
 .node.cleared{background:#8fcf6a;border-color:#3e7d46}
 .node:disabled{opacity:.45}
 .node .mark{position:absolute;right:-6px;top:-6px;font-size:20px}
-.sound .b{font-size:14px;padding:3px 10px;margin:2px}
 .title{padding:24px 0}
 .title h1{font-size:40px;line-height:1.5;color:#ffe45c;text-shadow:3px 3px 0 #0d1f15;margin:8px 0 16px}
 .title h1 rt{color:#fdf6dc;text-shadow:none}
@@ -125,3 +124,11 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 /* Free play picks its subject on the overworld. */
 .free{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 0;font-weight:700}
 .free span{margin-right:4px}
+/* The corner sound and music toggles. */
+main{position:relative}
+.sound{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+.icon{width:34px;height:34px;padding:5px;border-radius:50%;border:2px solid #c99a3b;background:#0d1f15aa;color:#fdf6dc;cursor:pointer}
+.icon svg{width:100%;height:100%;display:block}
+.icon .cross{stroke:#ff7a6b}
+.icon[aria-pressed=false]{color:#fdf6dc88;border-color:#c99a3b88}
+#header{padding:0 84px}

@@ -42,6 +42,7 @@ import { createOverworldView } from "./view/overworldView";
 import { mapNewsMessage, messageFor, placesOpenedMessages } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
+import { NOTE_ICON, showSoundIcon, SPEAKER_ICON } from "./view/soundIcons";
 import { drawTitleArt } from "./view/titleView";
 import {
   bossHpFor,
@@ -121,10 +122,10 @@ const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMa
 const panel = createEndPanel($("panel"));
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg") }, tap);
 
-/** Show the sound buttons as pressed when that sound is on. */
+/** Draw the sound and music icons, crossed out when that sound is off. */
 function showSoundSettings() {
-  $("sfx").setAttribute("aria-pressed", String(soundSettings.effects));
-  $("bgm").setAttribute("aria-pressed", String(soundSettings.music));
+  showSoundIcon($("sfx"), SPEAKER_ICON, strings.soundEffects, soundSettings.effects);
+  showSoundIcon($("bgm"), NOTE_ICON, strings.music, soundSettings.music);
 }
 
 function toggleSound(key: keyof SoundSettings) {
