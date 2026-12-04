@@ -8,6 +8,9 @@ export default defineConfig({
   // such as GitHub Pages' /legend-of-leo/.
   base: "./",
   plugins: [viteSingleFile()],
+  // Old iPads stop at iOS 12 (Safari 12), which can't parse newer syntax
+  // such as `??` and `?.`, so lower the scripts and styles that far.
+  build: { target: "safari12", cssTarget: "safari12" },
   test: {
     // Only this checkout's tests, not those of git worktrees under .claude/.
     include: ["tests/**/*.test.ts"],
