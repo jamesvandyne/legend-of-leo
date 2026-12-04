@@ -156,6 +156,9 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     syncMusic();
   }
   target.addEventListener("pointerdown", unlock, true);
+  // iOS 12 has no pointer events, and only lets audio start on touchend.
+  target.addEventListener("touchend", unlock, true);
+  target.addEventListener("mousedown", unlock, true);
   target.addEventListener("keydown", unlock, true);
   target.document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
@@ -183,7 +186,9 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     env.gain.linearRampToValueAtTime(peak, start + 0.005);
     env.gain.setValueAtTime(peak, Math.max(start + 0.005, end - 0.03));
     env.gain.linearRampToValueAtTime(0, end);
-    osc.connect(env).connect(dest);
+    // Not chained: older Safari's connect() returns nothing.
+    osc.connect(env);
+    env.connect(dest);
     osc.start(start);
     osc.stop(end + 0.01);
   }
@@ -201,7 +206,9 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     const env = c.createGain();
     env.gain.setValueAtTime(n.gain ?? 1, start);
     env.gain.linearRampToValueAtTime(0, end);
-    src.connect(filter).connect(env).connect(dest);
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(dest);
     src.start(start);
     src.stop(end);
   }
