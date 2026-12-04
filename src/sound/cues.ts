@@ -16,11 +16,15 @@ export type CueName =
   | "victory"
   | "gameOver"
   | "start"
-  | "select";
+  | "select"
+  /** A star filling in on the win panel; `level` is which star, from 1. */
+  | "star"
+  | "newBest";
 
 export interface Cue {
   readonly name: CueName;
-  /** For "yum": the streak so far, so each munch in a row sounds a little higher. */
+  /** For "yum": the streak so far, so each munch in a row sounds a little
+   *  higher. For "star": which star, so each one chimes higher. */
   readonly level?: number;
 }
 

@@ -111,6 +111,18 @@ function effect(cue: Cue): Sfx {
       return { tones: run("square", [[G5, 0.07], [C6, 0.14]], 0.45) };
     case "select":
       return { tones: run("square", [[B5, 0.04]], 0.35) };
+    case "star": {
+      // A bright chime, a step higher for each star.
+      const up = [1, 2 ** (4 / 12), 2 ** (7 / 12)][(cue.level ?? 1) - 1] ?? 1;
+      return {
+        tones: [
+          ...run("square", [[E6 * up, 0.05], [G6 * up, 0.16]], 0.35),
+          ...run("triangle", [[C6 * up, 0.22]], 0.6),
+        ],
+      };
+    }
+    case "newBest":
+      return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
   }
 }
 
