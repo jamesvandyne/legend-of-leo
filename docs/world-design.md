@@ -1,0 +1,36 @@
+# The Legend of Leo: world design
+
+## World
+- A picture overworld: pick a region, then follow its room path.
+- The Forest comes first. After it, Volcano, Water and Ice can be played in any order.
+- Each of the four bosses gives one piece of a lantern. A locked spot marks the final area, which is deliberately not designed yet.
+
+## Every area
+- 3 rooms (kanji, math, kanji), then a boss.
+- Bosses have 3 HP, original art and their area's twist.
+- Twists apply only in their own area, not in free play. Difficulty still comes from the grade picker.
+
+## Hearts
+- Each boss beaten adds a heart container (3 up to 7). They count everywhere, including replayed rooms and free play.
+- Players who have already beaten the forest boss get that heart and lantern piece.
+
+## Twists
+### Volcano
+- One uneaten square at a time, right or wrong, glows for about 4s, then swaps its answer with another uneaten square.
+- This happens about every 8s and does no damage.
+- Leo's square is never picked, either to burn or to swap with.
+- The timings are starting values to tune with kids.
+
+### Water
+- Deep water squares are clearly drawn.
+- Leaving one takes Leo about twice as long. The monster is not affected.
+
+### Ice
+- Marked ice patches slide Leo one extra square.
+- He stops at the edge of the board. Sliding into the monster counts as contact (so a charged sword swings).
+- The monster does not slide.
+
+## First build
+- The overworld, the Volcano (rooms, twist, boss, art, music), heart containers and lantern pieces.
+- Water and Ice show as "coming soon".
+- Playtest before building Water and Ice.
