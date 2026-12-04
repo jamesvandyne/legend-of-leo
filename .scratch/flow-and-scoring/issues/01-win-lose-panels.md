@@ -17,14 +17,16 @@ The panel needs a spot that can show stars and a time later (ticket 04), but for
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Winning a map room, boss or free-play room opens the win panel with Next focused. Losing opens the lose panel with Try again focused.
-- [ ] The panels ignore input for about 1 second. A held or mashed Space from the winning munch does not press Next.
-- [ ] Next goes to the next room, then the boss, then the world map, as described above. Play again and Try again restart the same room. Map goes to the region's room path, or to the world map from free play.
-- [ ] After a boss win, the world map plays the lantern-pane and opened-places celebration once.
-- [ ] All new text is in `strings.ts`, in English and Japanese with furigana, and buttons have no furigana where the existing rule says not to.
-- [ ] Choosing where Next goes is a pure function with tests. Panel drawing stays in `src/view`.
-- [ ] The old "press New room" path (`strings.pressNewRoom`) is removed or still makes sense.
+- [x] Winning a map room, boss or free-play room opens the win panel with Next focused. Losing opens the lose panel with Try again focused.
+- [x] The panels ignore input for about 1 second. A held or mashed Space from the winning munch does not press Next.
+- [x] Next goes to the next room, then the boss, then the world map, as described above. Play again and Try again restart the same room. Map goes to the region's room path, or to the world map from free play.
+- [x] After a boss win, the world map plays the lantern-pane and opened-places celebration once.
+- [x] All new text is in `strings.ts`, in English and Japanese with furigana, and buttons have no furigana where the existing rule says not to.
+- [x] Choosing where Next goes is a pure function with tests. Panel drawing stays in `src/view`.
+- [x] The old "press New room" path (`strings.pressNewRoom`) is removed or still makes sense.
 
 ## Comments
+
+Done. `src/app/flow.ts` holds `Route`, `endChoices(route, won)` and `nextRoute(route)`, with tests. `src/view/endPanel.ts` draws the panel (a fixed overlay with a card), waits `PANEL_WAIT_MS` (1s) before taking clicks and focusing the first button, and moves focus with the arrow keys. Room keys are off while it is open. The world map takes the cleared list from before a boss win and marks newly enterable places and newly lit panes with `.new`, which pulse three times. `pressNewRoom` is gone: taps on a finished room do nothing, and the panel covers the board anyway. The New room button in the room stays. Checked in the browser: room win, Space on Next, arrow keys, free-play loss, boss win, and the world map celebration.
