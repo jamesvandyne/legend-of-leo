@@ -26,11 +26,10 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites with a boss per region, a look per region via `data-area`) and keyboard input.
 - `src/world`: regions (`regions/*.json`, picked up automatically), the overworld's places (`overworld.json`), unlock rules, and saved progress in localStorage (versioned). Place names and region messages are in `src/text/strings.ts`.
 - `src/app`: the single game clock and grade selection; `src/main.ts` wires it all together.
-- Grades 1 and 2 are verified against the official tables. Grades 3–6 are being added in separate sessions, one branch per grade.
+- All six grades have kanji data, each checked against the official tables (see `notes/gradeN.md`).
 - `npm test` runs the Vitest suite in `tests/`.
 
 ## Next
-- Merge grades 3–6 data as each is ready
 - Playtest the boss and the map with kids (boss HP, wave length, speed)
 - Pixel art
 - Playtest the sound with kids (volume, music on by default?)
