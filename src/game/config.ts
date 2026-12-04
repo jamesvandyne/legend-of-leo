@@ -5,6 +5,8 @@ import { DEFAULT_BOARD, type Board } from "./board";
 export interface GameConfig {
   /** The room's grid. Leo starts top-left and the monster bottom-right. */
   board: Board;
+  /** How many squares hold a correct answer when a question goes up. */
+  correctSquares: number;
   hearts: number;
   /** Correct munches in a row needed to fill the sword gauge. */
   swordStreak: number;
@@ -59,6 +61,7 @@ export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 
 export const defaultConfig: GameConfig = {
   board: DEFAULT_BOARD,
+  correctSquares: 8,
   hearts: 3,
   swordStreak: 3,
   stunMs: 3000,

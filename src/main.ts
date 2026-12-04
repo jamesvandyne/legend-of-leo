@@ -23,7 +23,7 @@ import {
   sizeOf,
   step,
   type Action,
-  type Board,
+  type GameConfig,
   type RoomState,
 } from "./game";
 import { bindKeyboard } from "./input/controls";
@@ -69,9 +69,10 @@ const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
 const clock = createClock();
 const math = oneOf("math", [multiples, sums]);
-const newContent: Record<Subject, (board: Board, asked: readonly string[]) => RoomContent> = {
-  kanji: (board, asked) => generateRoom(kanjiReading, { grades }, rng, sizeOf(board), asked),
-  math: (board, asked) => generateRoom(math, undefined, rng, sizeOf(board), asked),
+const newContent: Record<Subject, (config: GameConfig, asked: readonly string[]) => RoomContent> = {
+  kanji: (config, asked) =>
+    generateRoom(kanjiReading, { grades }, rng, sizeOf(config.board), config.correctSquares, asked),
+  math: (config, asked) => generateRoom(math, undefined, rng, sizeOf(config.board), config.correctSquares, asked),
 };
 /** CSS class for the grid: math answers use a smaller font. */
 const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
@@ -211,7 +212,7 @@ function start() {
     ? { ...bossConfig, bossHp: bossHpFor(regions, progress.cleared, bossRegion) }
     : defaultConfig;
   const config = withTwist({ ...base, hearts }, region, rng);
-  room = newQuestion(config.board);
+  room = newQuestion(config);
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
   state = createRoom(room, clock.now(), config);
@@ -246,11 +247,11 @@ function dispatch(action: Action) {
   for (const cue of cues) sound.play(cue);
 }
 
-/** A new question of the current subject, for a board of this shape, that
- *  this world has not asked yet. */
-function newQuestion(board: Board): RoomContent {
+/** A new question of the current subject, laid out for a room with this
+ *  config, that this world has not asked yet. */
+function newQuestion(config: GameConfig): RoomContent {
   const world = route.kind === "free" ? "free" : route.region.id;
-  const content = newContent[subject](board, asked.get(world) ?? []);
+  const content = newContent[subject](config, asked.get(world) ?? []);
   asked.set(world, remember(asked.get(world) ?? [], content.key));
   return content;
 }
@@ -261,7 +262,7 @@ function nextWave() {
   if (route.kind !== "boss") return;
   wave++;
   subject = bossWave(route.region, wave);
-  room = newQuestion(state.config.board);
+  room = newQuestion(state.config);
   state = refillBoard(state, room);
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }

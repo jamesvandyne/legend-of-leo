@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  CORRECT_PER_ROOM,
   generateRoom,
   remember,
   kanjiReading,
@@ -11,6 +10,9 @@ import {
 } from "../../src/content";
 import type { Rng } from "../../src/rng";
 import { text, toPlain } from "../../src/text";
+
+/** Correct squares in each generated room. */
+const CORRECT = 8;
 
 /** A repeatable Rng (mulberry32), so failures can be reproduced. */
 function seeded(seed: number): Rng {
@@ -33,14 +35,14 @@ describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
   it("have 30 squares with exactly 8 correct answers, many times over", () => {
     const rng = seeded(1);
     for (let i = 0; i < 200; i++) {
-      const room = generateRoom(kind, options, rng, 30);
+      const room = generateRoom(kind, options, rng, 30, CORRECT);
       expect(room.cells).toHaveLength(30);
-      expect(room.cells.filter(room.isCorrect)).toHaveLength(CORRECT_PER_ROOM);
+      expect(room.cells.filter(room.isCorrect)).toHaveLength(CORRECT);
     }
   });
 
   it("explain every wrong answer", () => {
-    const room = generateRoom(kind, options, seeded(2), 30);
+    const room = generateRoom(kind, options, seeded(2), 30, CORRECT);
     const wrong = room.cells.find((c) => !room.isCorrect(c))!;
     expect(toPlain(room.explainWrong(wrong).en)).toContain(wrong);
     expect(toPlain(room.explainWrong(wrong).ja)).toContain(wrong);
@@ -50,7 +52,7 @@ describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
     const rng = seeded(3);
     let asked: string[] = [];
     for (let i = 0; i < 100; i++) {
-      const room = generateRoom(kind, options, rng, 30, asked);
+      const room = generateRoom(kind, options, rng, 30, CORRECT, asked);
       expect(room.key).not.toBe(asked.at(-1));
       asked = remember(asked, room.key);
     }
@@ -64,12 +66,12 @@ describe("asking every question before repeating one", () => {
     let asked: string[] = [];
     const keys: string[] = [];
     for (let i = 0; i < 18; i++) {
-      const { key } = generateRoom(math, undefined, rng, 30, asked);
+      const { key } = generateRoom(math, undefined, rng, 30, CORRECT, asked);
       keys.push(key);
       asked = remember(asked, key);
     }
     expect(new Set(keys).size).toBe(18);
-    const next = generateRoom(math, undefined, rng, 30, asked).key;
+    const next = generateRoom(math, undefined, rng, 30, CORRECT, asked).key;
     expect(next).not.toBe(asked.at(-1));
     expect(remember(asked, next)).toEqual([next]);
   });
@@ -78,7 +80,7 @@ describe("asking every question before repeating one", () => {
     const rng = seeded(12);
     let asked: string[] = [];
     for (let i = 0; i < 20; i++) {
-      const { key } = generateRoom(kanjiReading, { grades: [1] }, rng, 30, asked);
+      const { key } = generateRoom(kanjiReading, { grades: [1] }, rng, 30, CORRECT, asked);
       expect(asked).not.toContain(key);
       asked = remember(asked, key);
     }
@@ -105,9 +107,9 @@ describe("generateRoom", () => {
   };
 
   it("redraws wrong answers that are also correct", () => {
-    const room = generateRoom(leaky, undefined, seeded(4), 30);
+    const room = generateRoom(leaky, undefined, seeded(4), 30, CORRECT);
     expect(room.cells.filter((c) => c === "4")).toHaveLength(0);
-    expect(room.cells.filter((c) => c === "3")).toHaveLength(30 - CORRECT_PER_ROOM);
+    expect(room.cells.filter((c) => c === "3")).toHaveLength(30 - CORRECT);
   });
 
   it("refuses a kind that cannot make a wrong answer", () => {
@@ -115,20 +117,20 @@ describe("generateRoom", () => {
       ...leaky,
       question: (o, r) => ({ ...leaky.question(o, r), wrongAnswer: () => "4" }),
     };
-    expect(() => generateRoom(broken, undefined, seeded(5), 30)).toThrow(/leaky "even"/);
+    expect(() => generateRoom(broken, undefined, seeded(5), 30, CORRECT)).toThrow(/leaky "even"/);
   });
 
   it("can mix kinds", () => {
     const math = oneOf("math", [multiples, sums]);
     const rng = seeded(6);
-    const keys = new Set(Array.from({ length: 50 }, () => generateRoom(math, undefined, rng, 30).key[0]));
+    const keys = new Set(Array.from({ length: 50 }, () => generateRoom(math, undefined, rng, 30, CORRECT).key[0]));
     expect(keys).toEqual(new Set(["x", "+"]));
   });
 });
 
 describe("multiples", () => {
   it("accepts multiples and rejects the rest", () => {
-    const room = generateRoom(multiples, undefined, seeded(7), 30);
+    const room = generateRoom(multiples, undefined, seeded(7), 30, CORRECT);
     const n = +room.key.slice(1);
     expect(room.isCorrect(String(n * 7))).toBe(true);
     expect(room.isCorrect(String(n * 7 + 1))).toBe(false);
@@ -137,7 +139,7 @@ describe("multiples", () => {
 
 describe("sums", () => {
   it("accepts sums that make the target and rejects the rest", () => {
-    const room = generateRoom(sums, undefined, seeded(8), 30);
+    const room = generateRoom(sums, undefined, seeded(8), 30, CORRECT);
     const t = +room.key.slice(1);
     expect(room.isCorrect(`1+${t - 1}`)).toBe(true);
     expect(room.isCorrect(`1+${t}`)).toBe(false);

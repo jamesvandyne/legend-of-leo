@@ -11,9 +11,6 @@ export { kanjiReading, type KanjiReadingOptions } from "./kinds/kanjiReading";
 export { multiples } from "./kinds/multiples";
 export { sums } from "./kinds/sums";
 
-/** How many squares hold a correct answer. */
-export const CORRECT_PER_ROOM = 8;
-
 /** Wrong answers redrawn before deciding a kind is broken. */
 const MAX_REDRAWS = 100;
 
@@ -27,7 +24,8 @@ export function oneOf<O>(id: string, kinds: RoomKind<O>[]): RoomKind<O> {
 }
 
 /**
- * Build a room of `size` squares. `asked` holds the keys of questions already
+ * Build a room of `size` squares, `correct` of them holding a correct
+ * answer. `asked` holds the keys of questions already
  * asked, oldest first: the question is drawn again until it is a new one. If
  * every question seems to have been asked, it settles for one that differs
  * from the last, so rooms never repeat back to back.
@@ -37,6 +35,7 @@ export function generateRoom<O>(
   options: O,
   rng: Rng,
   size: number,
+  correct: number,
   asked: readonly string[] = [],
 ): RoomContent {
   const last = asked.at(-1);
@@ -49,7 +48,7 @@ export function generateRoom<O>(
   if (asked.includes(q.key) && fallback) q = fallback;
 
   const correctSquares = new Set<number>();
-  while (correctSquares.size < CORRECT_PER_ROOM) correctSquares.add(Math.floor(rng() * size));
+  while (correctSquares.size < correct) correctSquares.add(Math.floor(rng() * size));
 
   const cells = Array.from({ length: size }, (_, i) =>
     correctSquares.has(i) ? q.correctAnswer(rng) : safeWrongAnswer(kind.id, q, rng),
