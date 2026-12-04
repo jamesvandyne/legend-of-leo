@@ -9,8 +9,9 @@
 - Instructions are shown in English and Japanese together. Japanese uses simple kanji with furigana; harder words stay in kana. Answer squares have no furigana.
 - Classic chasing monster; 3 hearts. Current monster speed (1.6s per step) was playtested as good.
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
-- The game opens on a title page (Start, Space or Enter) that leads to the world map.
-- Progress: world map. The forest region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) stays alongside the map and does not affect progress.
+- The game opens on a title page (Start, Space or Enter) that leads to the overworld.
+- Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back.
+- Progress: world map. The forest region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
 - Boss: 3 HP, and each sword hit takes 1 (still knocked away and stunned). Clearing the board does not win a boss room; a new question wave appears, alternating kanji and math. Same speed and hearts as normal rooms. Not playtested yet.
 - Sound: chiptune effects and original looping music (map, room, boss) synthesized with Web Audio, no sound files. Sound and Music each have an on/off button, saved apart from progress. Not playtested yet (volume, whether the music gets tiring).
 - Kanji data lists every jōyō reading of each kanji. Readings not taught in elementary school (per MEXT's 割り振り表) are marked `later`: they are never correct, and a kanji with one never appears as a distractor for it. When unsure, mark a reading `later`.
@@ -21,8 +22,8 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/content`: room kinds (kanji readings, multiples, sums) behind `generateRoom`, which enforces the distractor rule. Kanji data is `src/content/kanji/gradeN.json`, picked up automatically, with verification notes in `notes/gradeN.md`.
 - `src/text`: every bilingual string in `strings.ts`, with furigana markup like `読{よ}む`.
 - `src/sound`: `cuesFor` turns game events into effect names (pure, like `messageFor`); `music.ts` holds the tunes as note strings; `synth.ts` plays both, starting audio on the first key or tap.
-- `src/view`, `src/input`: drawing (room, map, grade picker, SVG sprites) and keyboard input.
-- `src/world`: the forest region (`forest.json`), unlock rules, and saved progress in localStorage (versioned).
+- `src/view`, `src/input`: drawing (room, region map, overworld picture, grade picker, SVG sprites) and keyboard input.
+- `src/world`: regions (`forest.json`), the overworld's places (`overworld.json`), unlock rules, and saved progress in localStorage (versioned). Place names and region messages are in `src/text/strings.ts`.
 - `src/app`: the single game clock and grade selection; `src/main.ts` wires it all together.
 - Grades 1 and 2 are verified against the official tables. Grades 3–6 are being added in separate sessions, one branch per grade.
 - `npm test` runs the Vitest suite in `tests/`.
