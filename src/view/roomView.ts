@@ -4,15 +4,10 @@
 import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
 import { inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
-import bossSvg from "./sprites/boss.svg?raw";
-import monsterSvg from "./sprites/monster.svg?raw";
-import playerSvg from "./sprites/player.svg?raw";
+import { BOSS, MONSTER, PLAYER } from "./sprites";
 
-const PLAYER = playerSvg.trim();
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
-const MONSTER = monsterSvg.trim();
-const BOSS = bossSvg.trim();
 const SWING_MS = 600;
 
 export interface RoomView {
