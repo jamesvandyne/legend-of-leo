@@ -11,8 +11,9 @@ import { bossSprite, MONSTER, PLAYER } from "./sprites";
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
-/** How long a message bubble stays. */
-const BUBBLE_MS = 2000;
+/** How long a message bubble stays, by tone: a mistake's explanation and
+ *  news such as a hint get time to be read, a quick cheer less. */
+const BUBBLE_MS: Record<Tone, number> = { bad: 3000, news: 3000, good: 2000, sword: 2000 };
 /** The gap between Leo's square and the bubble's tail, in px. */
 const BUBBLE_GAP = 10;
 /** One heart of the HUD's hearts and boss meter; CSS colours it. */
@@ -178,7 +179,7 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       bubble.classList.add("show");
       placeBubble();
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => bubble.classList.remove("show"), BUBBLE_MS);
+      bubbleTimer = setTimeout(() => bubble.classList.remove("show"), BUBBLE_MS[tone]);
     },
     showTime(seconds) {
       if (seconds === shownSeconds) return;
