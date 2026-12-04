@@ -13,6 +13,7 @@ import {
 } from "../game";
 import type { Rng } from "../rng";
 import overworldData from "./overworld.json";
+import type { RoomRecord } from "./progress";
 
 export type Subject = "kanji" | "math";
 
@@ -137,7 +138,7 @@ export function canEnter(region: Region, cleared: readonly string[], id: string)
 /** A region's stars: those earned in its rooms and boss, out of 3 each. */
 export function regionStars(
   region: Region,
-  records: Readonly<Record<string, { stars: number }>>,
+  records: Readonly<Record<string, RoomRecord>>,
 ): { earned: number; total: number } {
   const ids = [...region.rooms.map((r) => r.id), region.boss.id];
   return { earned: ids.reduce((sum, id) => sum + (records[id]?.stars ?? 0), 0), total: ids.length * 3 };
