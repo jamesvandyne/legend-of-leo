@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../src/game";
 import { text } from "../../src/text";
 import { placeName, regionText, strings, type RegionText } from "../../src/text/strings";
-import { mapNewsMessage, messageFor, placesOpenedMessages } from "../../src/view/messages";
+import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "../../src/view/messages";
 import { overworld } from "../../src/world";
 
 const wrong = { en: text`wrong`, ja: text`ちがう` };
@@ -73,5 +73,32 @@ describe("placesOpenedMessages", () => {
       strings.placesOpened([placeName("volcano"), placeName("sea")]),
     ]);
     expect(placesOpenedMessages([])).toEqual([]);
+  });
+});
+
+describe("toneFor", () => {
+  const tone = (...events: GameEvent[]) => toneFor(events, 3);
+
+  it("has no tone when nothing is said", () => {
+    expect(tone()).toBeNull();
+    expect(tone({ type: "burnStart", cell: 3 })).toBeNull();
+  });
+
+  it("is good for a munch and a win, and sword once the sword is ready", () => {
+    expect(tone({ type: "munchGood", cell: "日", streak: 2 })).toBe("good");
+    expect(tone({ type: "munchGood", cell: "日", streak: 3 })).toBe("sword");
+    expect(tone({ type: "munchGood", cell: "日", streak: 3 }, { type: "roomClear" })).toBe("good");
+  });
+
+  it("is bad for a wrong munch, being caught and game over", () => {
+    expect(tone({ type: "munchBad", cell: "川" })).toBe("bad");
+    expect(tone({ type: "caught" })).toBe("bad");
+    expect(tone({ type: "munchGood", cell: "日", streak: 1 }, { type: "gameOver" })).toBe("bad");
+  });
+
+  it("is sword for a swing and a boss hit, and news for a new wave", () => {
+    expect(tone({ type: "swing" })).toBe("sword");
+    expect(tone({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toBe("sword");
+    expect(tone({ type: "boardCleared" })).toBe("news");
   });
 });

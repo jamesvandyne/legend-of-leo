@@ -39,7 +39,7 @@ import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
-import { mapNewsMessage, messageFor, placesOpenedMessages } from "./view/messages";
+import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { NOTE_ICON, showSoundIcon, SPEAKER_ICON } from "./view/soundIcons";
@@ -226,7 +226,7 @@ function start() {
   view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
   state = createRoom(room, clock.now(), config);
   const hint = region && regionText(region.id).twistHint;
-  view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
+  view.say("news", bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
   showTime();
   const id = roomId();
@@ -250,7 +250,7 @@ function dispatch(action: Action) {
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };
   // A win's news goes on the panel, so the message line keeps to the event.
-  if (message) view.say(...message);
+  if (message) view.say(toneFor(result.events, state.config.swordStreak) ?? "news", ...message);
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);

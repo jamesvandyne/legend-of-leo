@@ -1,15 +1,21 @@
-// Draws a room: the grid, the HUD, the rule and messages, and the sword
-// swing animation. It reads game state and events and never changes them.
+// Draws a room: the grid, the HUD, the rule, messages in a speech bubble by
+// Leo, and the sword swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
-import { clockText, inline, lines, stacked, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { plain } from "./marks";
+import type { Tone } from "./messages";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
 
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
+/** How long a message bubble stays: a base time plus time to read each
+ *  character of its English, up to a limit. */
+const BUBBLE_MS = { base: 2500, perChar: 45, max: 7000 };
+/** The gap between Leo's square and the bubble's tail, in px. */
+const BUBBLE_GAP = 10;
 /** One heart of the HUD's hearts and boss meter; CSS colours it. */
 const HEART = `<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M8 14.5C3 10.6 0 7.9 0 4.6 0 2 2 0 4.4 0 5.9 0 7.2.8 8 2 8.8.8 10.1 0 11.6 0 14 0 16 2 16 4.6c0 3.3-3 6-8 9.9z"/></svg>`;
 
@@ -23,7 +29,8 @@ export interface RoomView {
   /** Draw the room after a game step, playing animations for its events. */
   update(previous: RoomState, state: RoomState, events: readonly GameEvent[]): void;
   render(state: RoomState): void;
-  say(...messages: Bilingual[]): void;
+  /** Show messages in a speech bubble by Leo, coloured by their tone. */
+  say(tone: Tone, ...messages: Bilingual[]): void;
   /** Show how long the room has been played, in whole seconds. */
   showTime(seconds: number): void;
   /** Show the room's best time in whole seconds next to the clock, or
@@ -37,6 +44,7 @@ export interface RoomViewElements {
   clock: HTMLElement;
   best: HTMLElement;
   rule: HTMLElement;
+  /** The speech bubble, inside a positioned box that also holds the grid. */
   message: HTMLElement;
 }
 
@@ -50,6 +58,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
   let shownSeconds: number | undefined;
   /** The stats last drawn, to bump the ones that went down. */
   let shown: { hearts: number; left: number; bossHp: number | null } | undefined;
+  let cols = 1;
+  let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
 
   function render(state: RoomState) {
     current = state;
@@ -97,6 +107,27 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
         ? `<span class="stat boss${bump(bossHp, shown?.bossHp ?? undefined)}"><span class="label">${inline(strings.boss)}</span><span role="img" aria-label="${bossHp} of ${config.bossHp}">${pips(bossHp, config.bossHp!, "boss-hp")}</span></span>`
         : `<span class="stat left${bump(left, shown?.left)}"><span class="label">${inline(strings.left)}</span><span class="count">${left}</span></span>`);
     shown = { hearts, left, bossHp };
+    placeBubble();
+  }
+
+  /** Put the bubble by Leo's square: below it in the top half of the board,
+   *  above it in the bottom half, kept inside the board. */
+  function placeBubble() {
+    const bubble = el.message;
+    const square = current && squares[current.player];
+    if (!square || !bubble.classList.contains("show")) return;
+    const box = bubble.offsetParent?.getBoundingClientRect();
+    if (!box) return;
+    const sq = square.getBoundingClientRect();
+    const rows = squares.length / cols;
+    const below = Math.floor(current!.player / cols) < rows / 2;
+    const centre = sq.left - box.left + sq.width / 2;
+    const left = Math.max(0, Math.min(centre - bubble.offsetWidth / 2, box.width - bubble.offsetWidth));
+    const top = below ? sq.bottom - box.top + BUBBLE_GAP : sq.top - box.top - bubble.offsetHeight - BUBBLE_GAP;
+    bubble.classList.toggle("below", below);
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+    bubble.style.setProperty("--tail", `${centre - left}px`);
   }
 
   /** Put down a fresh square for each cell of the board. */
@@ -108,6 +139,7 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
     });
     el.grid.replaceChildren(...squares);
     el.grid.style.gridTemplateColumns = `repeat(${board.cols}, 1fr)`;
+    cols = board.cols;
   }
 
   function swing(cell: number) {
@@ -139,8 +171,19 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       render(state);
     },
     render,
-    say(...messages) {
-      el.message.innerHTML = lines(...messages);
+    say(tone, ...messages) {
+      const bubble = el.message;
+      bubble.innerHTML = lines(...messages);
+      bubble.className = `bubble ${tone}`;
+      void bubble.offsetWidth; // restart the pop-in animation
+      bubble.classList.add("show");
+      placeBubble();
+      const chars = messages.reduce((n, m) => n + toPlain(m.en).length, 0);
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(
+        () => bubble.classList.remove("show"),
+        Math.min(BUBBLE_MS.base + chars * BUBBLE_MS.perChar, BUBBLE_MS.max),
+      );
     },
     showTime(seconds) {
       if (seconds === shownSeconds) return;

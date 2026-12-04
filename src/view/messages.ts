@@ -48,6 +48,42 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
   return message;
 }
 
+/** How a message feels, so it can be coloured: a good munch or a win, a
+ *  mistake, the sword, or news such as a new wave. */
+export type Tone = "good" | "bad" | "sword" | "news";
+
+/** The tone of what messageFor() says for these events, or null when it
+ *  says nothing. Game over is always bad. */
+export function toneFor(events: readonly GameEvent[], swordStreak: number): Tone | null {
+  let tone: Tone | null = null;
+  for (const e of events) {
+    switch (e.type) {
+      case "munchGood":
+        tone = e.streak < swordStreak ? "good" : "sword";
+        break;
+      case "roomClear":
+      case "bossDefeated":
+        tone = "good";
+        break;
+      case "munchBad":
+      case "caught":
+      case "gameOver":
+        tone = "bad";
+        break;
+      case "swing":
+        tone = "sword";
+        break;
+      case "bossHit":
+        if (e.hpLeft > 0) tone = "sword";
+        break;
+      case "boardCleared":
+        tone = "news";
+        break;
+    }
+  }
+  return tone;
+}
+
 /** What to tell the player about places a boss win opened: one message
  *  naming them all, or none. */
 export function placesOpenedMessages(places: readonly Place[]): Bilingual[] {
