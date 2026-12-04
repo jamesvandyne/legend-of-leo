@@ -198,7 +198,7 @@ function enterMapRoom(region: Region, roomId: string): boolean {
   return true;
 }
 
-function freePlay(newSubject = subject) {
+function freePlay(newSubject: Subject) {
   route = { kind: "free" };
   subject = newSubject;
   showScene("room");
@@ -213,11 +213,8 @@ function start() {
     wave = 0;
     subject = bossWave(bossRegion, wave);
   }
-  $("modes").hidden = route.kind !== "free";
   // Free play has no region map, so its way back leads to the overworld.
   $("tomap").innerHTML = inline(route.kind === "free" ? strings.world : strings.map);
-  $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
-  $("mm").setAttribute("aria-pressed", String(subject === "math"));
   const region = route.kind === "free" ? null : route.region;
   const regionId = region?.id ?? null;
   const hearts = heartsFor(regions, progress.cleared);
@@ -395,7 +392,6 @@ window.addEventListener("keydown", (e) => {
 onButton("start", openWorld);
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
-onButton("free", () => freePlay());
 onButton("tomap", () => (route.kind === "free" ? openWorld() : openMap()));
 onButton("toworld", openWorld);
 onButton("new", start);
