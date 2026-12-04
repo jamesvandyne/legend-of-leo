@@ -32,7 +32,7 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
         message = [strings.swing];
         break;
       case "bossHit":
-        if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft)];
+        if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft), strings.newWave];
         break;
       case "bossDefeated":
         if (ctx.region) message = [ctx.region.bossDefeated];

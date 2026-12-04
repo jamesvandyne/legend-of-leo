@@ -71,7 +71,8 @@ export type GameEvent =
   /** A sword swing hit the boss. */
   | { type: "bossHit"; hpLeft: number }
   | { type: "bossDefeated" }
-  /** A boss room ran out of correct answers: call refillBoard() with a new question. */
+  /** A boss room ran out of correct answers: call refillBoard() with a new
+   *  question (needsNewQuestion() says so). */
   | { type: "boardCleared" }
   | { type: "gameOver" }
   /** A square started to glow. */
@@ -174,6 +175,12 @@ export function goodLeft(state: RoomState): number {
 
 export function swordReady(state: RoomState): boolean {
   return state.streak >= state.config.swordStreak;
+}
+
+/** Whether a step calls for a new question on the board: the boss room ran
+ *  out of correct answers, or the boss took a hit and is still standing. */
+export function needsNewQuestion(events: readonly GameEvent[]): boolean {
+  return events.some((e) => e.type === "boardCleared" || (e.type === "bossHit" && e.hpLeft > 0));
 }
 
 /** Put a new question on the board, keeping everything else (hearts, sword,

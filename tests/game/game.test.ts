@@ -9,6 +9,7 @@ import {
   scatterIce,
   createRoom,
   defaultConfig,
+  needsNewQuestion,
   refillBoard,
   scatter,
   goodLeft,
@@ -294,6 +295,16 @@ describe("boss rooms", () => {
     const r = run(boss([20], { monster: 1 }), [right], 1000);
     expect(r.types).toEqual(["caught"]);
     expect(r.state.bossHp).toBe(3);
+  });
+});
+
+describe("needsNewQuestion", () => {
+  it("asks for a new board when the boss room runs out, or the boss takes a hit and stands", () => {
+    expect(needsNewQuestion([{ type: "munchGood", cell: "o", streak: 1 }, { type: "boardCleared" }])).toBe(true);
+    expect(needsNewQuestion([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }])).toBe(true);
+    expect(needsNewQuestion([{ type: "swing" }, { type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" }])).toBe(false);
+    expect(needsNewQuestion([{ type: "swing" }])).toBe(false);
+    expect(needsNewQuestion([])).toBe(false);
   });
 });
 

@@ -14,7 +14,7 @@ import {
   sums,
   type RoomContent,
 } from "./content";
-import { bossConfig, createRoom, defaultConfig, refillBoard, step, type Action, type RoomState } from "./game";
+import { bossConfig, createRoom, defaultConfig, needsNewQuestion, refillBoard, step, type Action, type RoomState } from "./game";
 import { SIZE } from "./game/board";
 import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
@@ -218,7 +218,7 @@ function dispatch(action: Action) {
   if (result.state === state) return;
   const previous = state;
   state = result.state;
-  if (result.events.some((e) => e.type === "boardCleared")) nextWave();
+  if (needsNewQuestion(result.events)) nextWave();
   const message = messageFor(result.events, {
     swordStreak: state.config.swordStreak,
     explainWrong: room.explainWrong,
@@ -244,7 +244,8 @@ function newQuestion(): RoomContent {
   return content;
 }
 
-/** A boss room ran out of correct answers: put the next wave's question up. */
+/** A boss room ran out of correct answers or took a hit: put the next
+ *  wave's question up. */
 function nextWave() {
   if (route.kind !== "boss") return;
   wave++;

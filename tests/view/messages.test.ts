@@ -34,7 +34,7 @@ describe("messageFor", () => {
   });
 
   it("reports boss hits, the win and new waves", () => {
-    expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toEqual([strings.bossHit(2)]);
+    expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toEqual([strings.bossHit(2), strings.newWave]);
     expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" })).toEqual([
       regionText("forest").bossDefeated,
     ]);
