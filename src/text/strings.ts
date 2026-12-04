@@ -43,12 +43,12 @@ export const strings = {
     ja: text`地図{ちず}に新{あたら}しい部屋{へや}が出{で}たよ！`,
   },
   bossIntro: {
-    en: text`The boss! Munch 3 in a row, then touch it with your glowing sword.`,
-    ja: text`ボスだ！3つつづけて食{た}べて、光{ひか}る剣{けん}でボスにさわろう！`,
+    en: text`Boss! Munch 3 in a row, then hit it!`,
+    ja: text`ボスだ！3つつづけて食{た}べて、たたこう！`,
   },
   bossHit: (hpLeft: number) => ({
-    en: text`Hit! The boss can take ${hpLeft} more.`,
-    ja: text`えいっ！あと${hpLeft}回{かい}でボスをたおせるよ。`,
+    en: text`Hit! ${hpLeft} more!`,
+    ja: text`えいっ！あと${hpLeft}回{かい}！`,
   }),
   heartGained: (hearts: number) => ({
     en: text`You got a heart container! Now you have ${hearts} hearts.`,
@@ -79,8 +79,8 @@ export const strings = {
     };
   },
   newWave: {
-    en: text`New answers! Fill your sword again.`,
-    ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,
+    en: text`New answers!`,
+    ja: text`新{あたら}しいこたえ！`,
   },
 
   // Messages

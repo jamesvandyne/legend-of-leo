@@ -229,7 +229,8 @@ function start() {
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
   state = createRoom(room, clock.now(), config);
-  const hint = region && regionText(region.id).twistHint;
+  // A boss room skips the region's hint: its rooms have already given it.
+  const hint = !bossRegion && region && regionText(region.id).twistHint;
   view.say("news", bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
   showTime();

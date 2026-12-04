@@ -25,7 +25,8 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
         message = [strings.caught];
         break;
       case "bossHit":
-        if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft), strings.newWave];
+        // The new wave's question shows in the rule box, so the hit says only what's left.
+        if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft)];
         break;
       case "bossDefeated":
         if (ctx.region) message = [ctx.region.bossDefeated];
