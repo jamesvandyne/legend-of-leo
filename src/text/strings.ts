@@ -95,7 +95,13 @@ export const strings = {
     ja: text`えいっ！モンスターは目{め}を回{まわ}しているよ。`,
   },
   gameOver: { en: text`Game over.`, ja: text`ゲームオーバー` },
-  pressNewRoom: { en: text`Press New room.`, ja: text`「新{あたら}しい部屋{へや}」をおしてね。` },
+
+  // The panel when a room ends
+  ohNo: { en: text`Oh no!`, ja: text`ざんねん！` },
+  nextRoom: { en: text`Next room`, ja: text`次{つぎ}の部屋{へや}` },
+  toBoss: { en: text`On to the boss`, ja: text`ボスへ` },
+  playAgain: { en: text`Play again`, ja: text`もう一回{いっかい}` },
+  tryAgain: { en: text`Try again`, ja: text`もう一回{いっかい}` },
 
   // Kanji reading rooms
   kanjiRule: (reading: string) => ({

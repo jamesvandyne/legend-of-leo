@@ -3,6 +3,7 @@
 // which room to play and remembers which rooms are cleared.
 
 import { createClock } from "./app/clock";
+import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
 import {
   availableGrades,
@@ -33,8 +34,9 @@ import { cuesFor } from "./sound/cues";
 import { trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
-import { inline } from "./text";
+import { inline, type Bilingual } from "./text";
 import { regionText, strings } from "./text/strings";
+import { createEndPanel } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
@@ -63,8 +65,6 @@ import {
 } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
-/** Where the current room came from: a room on the map, a region's boss, or free play. */
-type Route = { kind: "map"; region: Region; roomId: string } | { kind: "boss"; region: Region } | { kind: "free" };
 type Scene = "title" | "world" | "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -103,6 +103,9 @@ let wave = 0;
 const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
+/** What was cleared before a boss win that earned something, so the world
+ *  map can celebrate what opened. Used up by the next visit to the world. */
+let celebrateFrom: readonly string[] | undefined;
 
 fillText(document);
 const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, (grade) => {
@@ -116,6 +119,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
 gradePicker.show(grades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
+const panel = createEndPanel($("panel"));
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), rule: $("rule"), message: $("msg") }, tap);
 
 /** Show the sound buttons as pressed when that sound is on. */
@@ -140,6 +144,7 @@ function setArea(regionId: string | null) {
 
 function showScene(next: Scene) {
   scene = next;
+  panel.hide();
   if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
   $("header").hidden = next === "title";
@@ -158,7 +163,8 @@ function openWorld() {
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
-  overworldView.render(overworld, progress.cleared);
+  overworldView.render(overworld, progress.cleared, celebrateFrom);
+  celebrateFrom = undefined;
 }
 
 function enterPlace(place: Place) {
@@ -175,18 +181,21 @@ function openMap() {
   mapView.render(mapRegion, progress.cleared);
 }
 
-function enterMapRoom(region: Region, roomId: string) {
-  if (!canEnter(region, progress.cleared, roomId)) return;
+/** Play a room or the boss on a region's map. Returns false, doing nothing,
+ *  if it is not open. */
+function enterMapRoom(region: Region, roomId: string): boolean {
+  if (!canEnter(region, progress.cleared, roomId)) return false;
   if (roomId === region.boss.id) {
     route = { kind: "boss", region };
   } else {
     const mapRoom = findRoom(region, roomId);
-    if (!mapRoom) return;
+    if (!mapRoom) return false;
     route = { kind: "map", region, roomId };
     subject = mapRoom.subject;
   }
   showScene("room");
   start();
+  return true;
 }
 
 function freePlay(newSubject = subject) {
@@ -197,6 +206,7 @@ function freePlay(newSubject = subject) {
 }
 
 function start() {
+  panel.hide();
   const bossRegion = route.kind === "boss" ? route.region : null;
   if (bossRegion) {
     wave = 0;
@@ -242,7 +252,10 @@ function dispatch(action: Action) {
   const news = won ? recordClear() : [];
   if (message) view.say(...message, ...news);
   view.update(previous, state, result.events);
-  if (state.over) sound.music(null);
+  if (state.over) {
+    sound.music(null);
+    showEnd(won, won ? news : (message ?? []));
+  }
   const cues = cuesFor(result.events, {
     swordStreak: state.config.swordStreak,
     moved: state.player !== previous.player,
@@ -280,6 +293,7 @@ function recordClear() {
   if (progress === before) return [];
   saveProgress(storage, progress);
   if (route.kind === "boss") {
+    celebrateFrom = before.cleared;
     const hearts = heartGained(regions, before.cleared, progress.cleared);
     const pieces = pieceGained(overworld, before.cleared, progress.cleared);
     return [
@@ -291,6 +305,31 @@ function recordClear() {
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
 }
 
+/** Open the panel over a room that has just ended. `lines` say what the win
+ *  earned, or what went wrong. */
+function showEnd(won: boolean, lines: Bilingual[]) {
+  const title = !won ? strings.ohNo : route.kind === "boss" ? regionText(route.region.id).bossDefeated : strings.roomClear;
+  const next = nextRoute(route);
+  const nextLabel = next === "world" ? strings.world : next.kind === "boss" ? strings.toBoss : strings.nextRoom;
+  const buttons: Record<EndChoice, { label: Bilingual; onPress(): void }> = {
+    next: { label: nextLabel, onPress: goNext },
+    again: { label: won ? strings.playAgain : strings.tryAgain, onPress: start },
+    map: { label: strings.map, onPress: openMap },
+    world: { label: strings.world, onPress: openWorld },
+  };
+  panel.show({ won, title, lines, buttons: endChoices(route, won).map((c) => buttons[c]) });
+}
+
+/** Go on from a won room: the next room, the boss, the world map, or another
+ *  free-play room. A boss that can't be fought yet leads back to the map. */
+function goNext() {
+  const next = nextRoute(route);
+  if (next === "world") return openWorld();
+  if (next.kind === "free") return start();
+  const id = next.kind === "boss" ? next.region.boss.id : next.roomId;
+  if (!enterMapRoom(next.region, id)) openMap();
+}
+
 /** Show the room's clock, which runs from Leo's first move or munch. */
 function showTime() {
   view.showTime(wholeSeconds(roomTime(state, clock.now())));
@@ -300,7 +339,7 @@ const munch = () => dispatch({ type: "munch" });
 
 /** Tapping a square walks there; tapping your own square stops walking and munches. */
 function tap(cell: number) {
-  if (state.over) return view.say(strings.pressNewRoom);
+  if (state.over) return;
   const own = cell === state.player;
   dispatch({ type: "walkTo", cell });
   if (own) munch();
@@ -314,7 +353,7 @@ const onButton = (id: string, action: () => void) => {
   };
 };
 
-bindKeyboard(window, dispatch, () => scene === "room");
+bindKeyboard(window, dispatch, () => scene === "room" && !panel.isOpen());
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
   e.preventDefault();

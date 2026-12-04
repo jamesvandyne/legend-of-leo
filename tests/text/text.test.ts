@@ -74,11 +74,6 @@ describe("strings render as before", () => {
       "Swing! The monster is dizzy. / えいっ！モンスターは<ruby>目<rt>め</rt></ruby>を<ruby>回<rt>まわ</rt></ruby>しているよ。",
     ],
     [
-      "pressNewRoom",
-      inline(strings.pressNewRoom),
-      "Press New room. / 「<ruby>新<rt>あたら</rt></ruby>しい<ruby>部屋<rt>へや</rt></ruby>」をおしてね。",
-    ],
-    [
       "kanjiRule",
       stacked(strings.kanjiRule("か")),
       "Munch every kanji read 「か」<br>「か」と<ruby>読<rt>よ</rt></ruby>む<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！",

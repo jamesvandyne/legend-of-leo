@@ -41,11 +41,11 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 
 /** The lantern: a handle, a cap, a glass pane for each piece (lit once
  *  found) and a base. `found` names the places whose piece is found, for
- *  screen readers. */
-function lanternSvg(pieces: readonly boolean[], found: string): string {
+ *  screen readers; `fresh` marks the panes lit just now. */
+function lanternSvg(pieces: readonly boolean[], fresh: readonly boolean[], found: string): string {
   const step = 26 / pieces.length;
   const panes = pieces
-    .map((lit, i) => `<rect class="pane${lit ? " lit" : ""}" x="${7 + i * step}" y="17" width="${step - 1}" height="22" rx="1"/>`)
+    .map((lit, i) => `<rect class="pane${lit ? " lit" : ""}${fresh[i] ? " new" : ""}" x="${7 + i * step}" y="17" width="${step - 1}" height="22" rx="1"/>`)
     .join("");
   const label = found ? `role="img" aria-label="${found}"` : `aria-hidden="true"`;
   return `<svg viewBox="0 0 40 52" ${label}>
@@ -58,8 +58,10 @@ ${panes}
 }
 
 export interface OverworldView {
-  /** Draw the places, and put keyboard focus on the first one that can be entered. */
-  render(places: readonly Place[], cleared: readonly string[]): void;
+  /** Draw the places, and put keyboard focus on the first one that can be
+   *  entered. With `before`, what was cleared until just now, places that
+   *  have opened and lantern panes that have lit since then are celebrated. */
+  render(places: readonly Place[], cleared: readonly string[], before?: readonly string[]): void;
 }
 
 export function createOverworldView(
@@ -67,7 +69,7 @@ export function createOverworldView(
   onPick: (place: Place) => void,
 ): OverworldView {
   return {
-    render(places, cleared) {
+    render(places, cleared, before = cleared) {
       picture.innerHTML = PICTURE;
       let first: HTMLButtonElement | undefined;
       for (const place of places) {
@@ -77,7 +79,8 @@ export function createOverworldView(
         if (!spot) throw new Error(`No spot on the overworld picture for place "${place.id}"`);
         const playable = canEnterPlace(place, cleared);
         const b = document.createElement("button");
-        b.className = `place ${status}`;
+        const opened = playable && !canEnterPlace(place, before);
+        b.className = `place ${status}${opened ? " new" : ""}`;
         b.style.left = `${spot.x}%`;
         b.style.top = `${spot.y}%`;
         // Not `disabled`, so every place can still be reached and read with Tab.
@@ -92,7 +95,9 @@ export function createOverworldView(
       first?.focus();
       const { found, total } = lanternCount(places, cleared);
       const foundNames = plain(...foundPieces(places, cleared).map((p) => placeName(p.id)));
-      const svg = lanternSvg(lanternPieces(places, cleared), foundNames);
+      const lit = lanternPieces(places, cleared);
+      const litBefore = lanternPieces(places, before);
+      const svg = lanternSvg(lit, lit.map((on, i) => on && !litBefore[i]), foundNames);
       lantern.innerHTML = `${svg}<span>${inline(strings.lanternLabel(found, total))}</span>`;
     },
   };
