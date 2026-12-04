@@ -7,7 +7,7 @@
 - Kanji are grouped and selectable by school grade (kyoiku kanji: 80/160/200/202/193/191). Several grades can be selected.
 - A reading room accepts readings taught up to the highest selected grade. Distractors must never also be correct.
 - Instructions are shown in English and Japanese together. Japanese uses simple kanji with furigana; harder words stay in kana. Answer squares have no furigana.
-- Classic chasing monster; 3 hearts. Current monster speed (1.6s per step) was playtested as good.
+- Classic chasing monster; 3 hearts, plus a heart container for each boss beaten (up to 7). Hearts are worked out from the cleared bosses, not saved, and apply in every room including free play. Current monster speed (1.6s per step) was playtested as good.
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
 - The game opens on a title page (Start, Space or Enter) that leads to the overworld.
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back.
