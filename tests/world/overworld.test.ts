@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEnterPlace, forest, overworld, placesOpened, placeStatus, sea, volcano, type Place, type Region } from "../../src/world";
+import { canEnterPlace, forest, overworld, placesOpened, placeStatus, ice, sea, volcano, type Place, type Region } from "../../src/world";
 
 const second: Region = {
   id: "second",
@@ -10,10 +10,11 @@ const second: Region = {
 describe("overworld", () => {
   it("lists the forest, volcano, sea, ice mountain and final area", () => {
     expect(overworld.map((p) => p.id)).toEqual(["forest", "volcano", "sea", "ice", "final"]);
-    expect(overworld.map((p) => p.kind)).toEqual(["region", "region", "region", "comingSoon", "final"]);
+    expect(overworld.map((p) => p.kind)).toEqual(["region", "region", "region", "region", "final"]);
     expect(overworld[0]).toEqual({ id: "forest", kind: "region", region: forest });
     expect(overworld[1]).toEqual({ id: "volcano", kind: "region", region: volcano, opensAfter: forest });
     expect(overworld[2]).toEqual({ id: "sea", kind: "region", region: sea, opensAfter: forest });
+    expect(overworld[3]).toEqual({ id: "ice", kind: "region", region: ice, opensAfter: forest });
   });
 
   it("opens the forest and shows it cleared once its boss is beaten", () => {
@@ -44,8 +45,17 @@ describe("overworld", () => {
     expect(placeStatus(place, ["forest-boss", "sea-boss"])).toBe("cleared");
   });
 
+  it("locks the ice mountain until the forest boss is beaten, also for older saves", () => {
+    const place = overworld[3];
+    expect(placeStatus(place, ["forest-1", "forest-2", "forest-3"])).toBe("locked");
+    expect(placeStatus(place, ["forest-boss"])).toBe("open");
+    expect(placeStatus(place, ["forest-boss", "ice-boss"])).toBe("cleared");
+  });
+
   it("shows places without a region yet as coming soon", () => {
-    expect(placeStatus(overworld[3], ["forest-boss", "volcano-boss", "sea-boss"])).toBe("comingSoon");
+    const place: Place = { id: "somewhere", kind: "comingSoon" };
+    expect(placeStatus(place, ["forest-boss"])).toBe("comingSoon");
+    expect(canEnterPlace(place, ["forest-boss"])).toBe(false);
   });
 
   it("keeps the final area locked", () => {
@@ -62,7 +72,7 @@ describe("overworld", () => {
 
   it("tells which places a newly beaten boss opened", () => {
     const rooms = ["forest-1", "forest-2", "forest-3"];
-    expect(placesOpened(overworld, rooms, [...rooms, "forest-boss"])).toEqual([overworld[1], overworld[2]]);
+    expect(placesOpened(overworld, rooms, [...rooms, "forest-boss"])).toEqual([overworld[1], overworld[2], overworld[3]]);
     expect(placesOpened(overworld, [...rooms, "forest-boss"], [...rooms, "forest-boss"])).toEqual([]);
     expect(placesOpened(overworld, [], ["forest-1"])).toEqual([]);
   });

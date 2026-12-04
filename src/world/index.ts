@@ -47,6 +47,7 @@ function regionNamed(id: string | undefined, usedBy = "the world"): Region {
 export const forest = regionNamed("forest");
 export const volcano = regionNamed("volcano");
 export const sea = regionNamed("sea");
+export const ice = regionNamed("ice");
 
 /** A place on the overworld picture: a region to play, a region not built
  *  yet, or the final area. A region's place may open only once the region it

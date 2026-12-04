@@ -13,6 +13,7 @@ const BOSSES: Readonly<Record<string, string>> = {
   forest: forestBossSvg.trim(),
   volcano: volcanoBossSvg.trim(),
   sea: seaBossSvg.trim(),
+  ice: forestBossSvg.trim(),
 };
 
 /** A region's boss. Every region in the world must have one. */

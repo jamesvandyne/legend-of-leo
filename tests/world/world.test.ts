@@ -7,6 +7,7 @@ import {
   bossWave,
   canEnter,
   forest,
+  ice,
   mapNews,
   regions,
   roomStatuses,
@@ -105,6 +106,14 @@ describe("world map", () => {
     expect([0, 1, 2].map((w) => bossWave(sea, w))).toEqual(["kanji", "math", "kanji"]);
   });
 
+  it("has an ice mountain of kanji, math and kanji rooms, then a boss with kanji and math waves", () => {
+    expect(ice.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
+    expect(roomStatuses(ice, ["ice-1"])).toEqual(["cleared", "open", "locked"]);
+    expect(bossStatus(ice, ["ice-1", "ice-2"])).toBe("locked");
+    expect(bossStatus(ice, ["ice-1", "ice-2", "ice-3"])).toBe("open");
+    expect([0, 1, 2].map((w) => bossWave(ice, w))).toEqual(["kanji", "math", "kanji"]);
+  });
+
   it("gives the volcano's rooms and boss burning answers, and nothing else", () => {
     expect(withTwist(defaultConfig, volcano, rng).burn).toEqual(burningTwist);
     expect(withTwist(bossConfig, volcano, rng)).toEqual({ ...bossConfig, burn: burningTwist, water: null });
@@ -130,6 +139,7 @@ describe("world map", () => {
     expect(regions).toContain(forest);
     expect(regions).toContain(volcano);
     expect(regions).toContain(sea);
+    expect(regions).toContain(ice);
   });
 
   it("announces what a newly cleared room opened on the map", () => {

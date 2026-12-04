@@ -204,6 +204,17 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       ja: text`ざぶん！こい青{あお}のますはふかい水{みず}。出{で}るのがゆっくりになるよ。`,
     },
   },
+  ice: {
+    bossWaiting: {
+      en: text`You cleared every room on the ice mountain! The boss is waiting on the map.`,
+      ja: text`氷{こおり}の山{やま}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
+    },
+    bossComingSoon: {
+      en: text`You cleared every room on the ice mountain! The boss is coming soon.`,
+      ja: text`氷{こおり}の山{やま}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    bossDefeated: { en: text`You beat the ice mountain boss!`, ja: text`氷{こおり}の山{やま}のボスをたおしたよ！` },
+  },
 };
 
 /** A region's text. Every region in the world must have some. */
