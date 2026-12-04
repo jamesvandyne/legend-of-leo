@@ -2,7 +2,7 @@
 // swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
-import { inline, stacked, type Bilingual } from "../text";
+import { inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import bossSvg from "./sprites/boss.svg?raw";
 import monsterSvg from "./sprites/monster.svg?raw";
@@ -108,7 +108,7 @@ export function createRoomView(
     },
     render,
     say(...messages) {
-      el.message.innerHTML = inline(...messages);
+      el.message.innerHTML = lines(...messages);
     },
   };
 }

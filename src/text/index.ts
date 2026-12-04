@@ -48,6 +48,11 @@ export function inline(...messages: Bilingual[]): string {
   return messages.map((m) => `${toHtml(m.en)} / ${toHtml(m.ja)}`).join(" ");
 }
 
+/** Several messages, one per line, each "English / 日本語". */
+export function lines(...messages: Bilingual[]): string {
+  return messages.map((m) => inline(m)).join("<br>");
+}
+
 /** English above Japanese. */
 export function stacked(m: Bilingual): string {
   return `${toHtml(m.en)}<br>${toHtml(m.ja)}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inline, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
+import { inline, lines, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
 import { placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
 import { overworld, regions } from "../../src/world";
 
@@ -30,6 +30,13 @@ describe("text", () => {
     expect(inline(m)).toBe("Yum! / <ruby>食<rt>た</rt></ruby>べた");
     expect(inline(m, m)).toBe(`${inline(m)} ${inline(m)}`);
     expect(stacked(m)).toBe("Yum!<br><ruby>食<rt>た</rt></ruby>べた");
+  });
+
+  it("puts several messages one per line, each inline", () => {
+    const yum = { en: text`Yum!`, ja: text`おいしい` };
+    const clear = { en: text`Clear!`, ja: text`クリア` };
+    expect(lines(yum)).toBe("Yum! / おいしい");
+    expect(lines(yum, clear)).toBe("Yum! / おいしい<br>Clear! / クリア");
   });
 });
 
