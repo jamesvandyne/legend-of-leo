@@ -8,6 +8,7 @@
 - A reading room accepts readings taught up to the highest selected grade. Distractors must never also be correct.
 - Instructions are shown in English and Japanese together. Japanese uses simple kanji with furigana; harder words stay in kana. Answer squares have no furigana.
 - Classic chasing monster; 3 hearts, plus a heart container for each boss beaten (up to 7). Hearts are worked out from the cleared bosses, not saved, and apply in every room including free play. Current monster speed (1.6s per step) was playtested as good.
+- Board: regular rooms (map rooms and free play) are 5×4 with 6 correct squares. Boss rooms are 6×5 with 8, wave refills included. The board keeps the same width either way, so regular squares are bigger. Leo starts top-left and the monster bottom-right on both. Not playtested yet.
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
 - The game opens on a title page (Start, Space or Enter) that leads to the overworld.
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back. Under the picture, a lantern lights one pane for each boss beaten (Forest, Volcano, Sea, Ice). Pieces are worked out from the cleared bosses, not saved.
@@ -40,6 +41,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Playtest the Volcano (look, music, twist) with kids
 - Playtest the burning answers (8s / 4s)
 - Playtest the Sea and Ice (look, music, deep water 360ms, sliding off ice)
+- Playtest the small board with kids (chase feel at 1.6s, how full the board feels with 6 correct)
 - Design the final area (The Last Place)
 
 ## Git / PRs
