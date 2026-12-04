@@ -19,18 +19,18 @@ import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
-import { strings } from "./text/strings";
+import { regionText, strings } from "./text/strings";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
-import { messageFor } from "./view/messages";
+import { mapNewsMessage, messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { drawTitleArt } from "./view/titleView";
-import { bossStatus, bossWave, canEnter, findRoom, forest, type Subject } from "./world";
+import { bossWave, canEnter, findRoom, forest, mapNews, type Region, type Subject } from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
-/** Where the current room came from: a room on the map, the region's boss, or free play. */
-type Route = { kind: "map"; roomId: string } | { kind: "boss" } | { kind: "free" };
+/** Where the current room came from: a room on the map, a region's boss, or free play. */
+type Route = { kind: "map"; region: Region; roomId: string } | { kind: "boss"; region: Region } | { kind: "free" };
 type Scene = "title" | "map" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -57,6 +57,8 @@ let soundSettings = loadSoundSettings(storage);
 const sound = createSound(window, soundSettings);
 let scene: Scene = "title";
 let route: Route = { kind: "free" };
+/** The region shown on the map. */
+let mapRegion: Region = forest;
 let subject: Subject = "kanji";
 /** Which question wave of the boss fight is on the board, from 0. */
 let wave = 0;
@@ -74,7 +76,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   gradePicker.show(grades);
 });
 gradePicker.show(grades);
-const mapView = createMapView($("path"), enterMapRoom);
+const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const view = createRoomView(
   { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
   SIZE,
@@ -113,17 +115,17 @@ function openMap() {
   showScene("map");
   sound.music("map");
   sound.play({ name: "select" });
-  mapView.render(forest, progress.cleared);
+  mapView.render(mapRegion, progress.cleared);
 }
 
-function enterMapRoom(roomId: string) {
-  if (!canEnter(forest, progress.cleared, roomId)) return;
-  if (roomId === forest.boss.id) {
-    route = { kind: "boss" };
+function enterMapRoom(region: Region, roomId: string) {
+  if (!canEnter(region, progress.cleared, roomId)) return;
+  if (roomId === region.boss.id) {
+    route = { kind: "boss", region };
   } else {
-    const mapRoom = findRoom(forest, roomId);
+    const mapRoom = findRoom(region, roomId);
     if (!mapRoom) return;
-    route = { kind: "map", roomId };
+    route = { kind: "map", region, roomId };
     subject = mapRoom.subject;
   }
   lastKey = undefined;
@@ -140,10 +142,10 @@ function freePlay(newSubject = subject) {
 }
 
 function start() {
-  const isBoss = route.kind === "boss";
-  if (isBoss) {
+  const bossRegion = route.kind === "boss" ? route.region : null;
+  if (bossRegion) {
     wave = 0;
-    subject = bossWave(forest, wave);
+    subject = bossWave(bossRegion, wave);
   }
   $("modes").hidden = route.kind !== "free";
   $("mk").setAttribute("aria-pressed", String(subject === "kanji"));
@@ -151,10 +153,10 @@ function start() {
   room = newContent[subject](lastKey);
   lastKey = room.key;
   view.showRoom(room.rule, GRID_STYLE[subject]);
-  state = createRoom(room, clock.now(), isBoss ? bossConfig : defaultConfig);
-  view.say(isBoss ? strings.bossIntro : strings.ready);
+  state = createRoom(room, clock.now(), bossRegion ? bossConfig : defaultConfig);
+  view.say(bossRegion ? strings.bossIntro : strings.ready);
   view.render(state);
-  sound.music(isBoss ? "boss" : "room");
+  sound.music(bossRegion ? "boss" : "room");
   sound.play({ name: "start" });
 }
 
@@ -168,6 +170,7 @@ function dispatch(action: Action) {
   const message = messageFor(result.events, {
     swordStreak: state.config.swordStreak,
     explainWrong: room.explainWrong,
+    region: route.kind === "free" ? undefined : regionText(route.region.id),
   });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const news = won ? recordClear() : [];
@@ -183,8 +186,9 @@ function dispatch(action: Action) {
 
 /** A boss room ran out of correct answers: put the next wave's question up. */
 function nextWave() {
+  if (route.kind !== "boss") return;
   wave++;
-  subject = bossWave(forest, wave);
+  subject = bossWave(route.region, wave);
   room = newContent[subject](lastKey);
   lastKey = room.key;
   state = refillBoard(state, room);
@@ -195,13 +199,11 @@ function nextWave() {
 function recordClear() {
   if (route.kind === "free") return [];
   const before = progress;
-  progress = markCleared(progress, route.kind === "boss" ? forest.boss.id : route.roomId);
+  progress = markCleared(progress, route.kind === "boss" ? route.region.boss.id : route.roomId);
   if (progress === before) return [];
   saveProgress(storage, progress);
   if (route.kind === "boss") return [];
-  const boss = bossStatus(forest, progress.cleared);
-  if (boss === "open") return [strings.bossWaiting];
-  return [boss === "comingSoon" ? strings.forestCleared : strings.newRoomOpen];
+  return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
 }
 
 const munch = () => dispatch({ type: "munch" });

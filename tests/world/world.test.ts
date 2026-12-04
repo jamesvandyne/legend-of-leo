@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossStatus, bossWave, canEnter, forest, roomStatuses, type Region } from "../../src/world";
+import { bossStatus, bossWave, canEnter, forest, mapNews, regions, roomStatuses, type Region } from "../../src/world";
 
 const region: Region = {
   id: "test",
@@ -9,6 +9,16 @@ const region: Region = {
     { id: "c", subject: "kanji" },
   ],
   boss: { id: "boss", ready: false, waves: ["kanji", "math"] },
+};
+
+/** A second region, to check that rules use whichever region is played. */
+const second: Region = {
+  id: "second",
+  rooms: [
+    { id: "x", subject: "math" },
+    { id: "y", subject: "kanji" },
+  ],
+  boss: { id: "second-boss", ready: true, waves: ["math"] },
 };
 
 describe("world map", () => {
@@ -55,5 +65,18 @@ describe("world map", () => {
   it("has a forest of kanji, math and kanji rooms", () => {
     expect(forest.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
     expect(new Set(forest.rooms.map((r) => r.id)).size).toBe(3);
+  });
+
+  it("gives every room and boss in the world its own id", () => {
+    const ids = regions.flatMap((r) => [...r.rooms.map((room) => room.id), r.boss.id]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(regions).toContain(forest);
+  });
+
+  it("announces what a newly cleared room opened on the map", () => {
+    expect(mapNews(region, ["a"])).toBe("newRoomOpen");
+    expect(mapNews(region, ["a", "b", "c"])).toBe("bossComingSoon");
+    expect(mapNews(second, ["a", "b", "c", "x"])).toBe("newRoomOpen");
+    expect(mapNews(second, ["x", "y"])).toBe("bossWaiting");
   });
 });

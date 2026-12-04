@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inline, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
-import { strings } from "../../src/text/strings";
+import { regionStrings, regionText, strings } from "../../src/text/strings";
+import { regions } from "../../src/world";
 
 describe("text", () => {
   it("turns furigana markup into ruby", () => {
@@ -100,15 +101,41 @@ describe("strings render as before", () => {
       inline(strings.wrongSum("2+5", 7, 9), strings.gameOver),
       "Oops! 2+5 = 7, not 9. / ざんねん！2+5は 7だよ。 Game over. / ゲームオーバー",
     ],
+    ["forest name", inline(regionText("forest").name), "The Forest / <ruby>森<rt>もり</rt></ruby>"],
+    [
+      "forest bossWaiting",
+      inline(regionText("forest").bossWaiting),
+      "You cleared every room in the forest! The boss is waiting on the map. / <ruby>森<rt>もり</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby>クリアしたよ！<ruby>地図<rt>ちず</rt></ruby>でボスがまっているよ。",
+    ],
+    [
+      "forest bossComingSoon",
+      inline(regionText("forest").bossComingSoon),
+      "You cleared every room in the forest! The boss is coming soon. / <ruby>森<rt>もり</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby>クリアしたよ！ボスはもうすぐ。",
+    ],
+    [
+      "forest bossDefeated",
+      inline(regionText("forest").bossDefeated),
+      "You beat the forest boss! / <ruby>森<rt>もり</rt></ruby>のボスをたおしたよ！",
+    ],
   ];
   it.each(cases)("%s", (_, actual, expected) => expect(actual).toBe(expected));
 });
 
 describe("string catalog", () => {
-  const all: [string, Bilingual][] = Object.entries(strings).map(([key, s]) => [
-    key,
-    typeof s === "function" ? (s as (...a: unknown[]) => Bilingual)("日", 2, 3) : s,
-  ]);
+  const all: [string, Bilingual][] = [
+    ...Object.entries(strings).map(([key, s]): [string, Bilingual] => [
+      key,
+      typeof s === "function" ? (s as (...a: unknown[]) => Bilingual)("日", 2, 3) : s,
+    ]),
+    ...Object.entries(regionStrings).flatMap(([id, r]) =>
+      Object.entries(r).map(([key, s]): [string, Bilingual] => [`${id}.${key}`, s]),
+    ),
+  ];
+
+  it("has text for every region in the world", () => {
+    for (const r of regions) expect(regionText(r.id).name).toBeDefined();
+    expect(() => regionText("nowhere")).toThrow();
+  });
 
   it.each(all)("%s has well-formed furigana markup", (_, s) => {
     for (const html of [toHtml(s.en), toHtml(s.ja)]) expect(html).not.toMatch(/[{}]/);

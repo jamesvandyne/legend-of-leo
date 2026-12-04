@@ -25,6 +25,9 @@ export interface Region {
 
 export const forest = forestData as Region;
 
+/** Every region in the world. Room and boss ids are unique across all of them. */
+export const regions: readonly Region[] = [forest];
+
 export type RoomStatus = "cleared" | "open" | "locked";
 export type BossStatus = "locked" | "comingSoon" | "open" | "cleared";
 
@@ -52,6 +55,16 @@ export function canEnter(region: Region, cleared: readonly string[], id: string)
   }
   const i = region.rooms.findIndex((r) => r.id === id);
   return i >= 0 && roomStatuses(region, cleared)[i] !== "locked";
+}
+
+/** What clearing a room opened on the map: the next room, the boss, or a
+ *  boss that is not built yet. `cleared` already includes the new room. */
+export type MapNews = "newRoomOpen" | "bossWaiting" | "bossComingSoon";
+
+export function mapNews(region: Region, cleared: readonly string[]): MapNews {
+  const boss = bossStatus(region, cleared);
+  if (boss === "open") return "bossWaiting";
+  return boss === "comingSoon" ? "bossComingSoon" : "newRoomOpen";
 }
 
 /** The subject of a boss wave, counting from 0. */

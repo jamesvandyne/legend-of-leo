@@ -1,10 +1,13 @@
 import type { GameEvent } from "../game";
+import type { MapNews } from "../world";
 import type { Bilingual } from "../text";
-import { strings } from "../text/strings";
+import { strings, type RegionText } from "../text/strings";
 
 export interface MessageContext {
   swordStreak: number;
   explainWrong(cell: string): Bilingual;
+  /** The region being played, or undefined in free play (which has no boss). */
+  region?: RegionText;
 }
 
 /** What to tell the player after one game step, or null to keep the
@@ -32,7 +35,7 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
         if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft)];
         break;
       case "bossDefeated":
-        message = [strings.bossDefeated];
+        if (ctx.region) message = [ctx.region.bossDefeated];
         break;
       case "boardCleared":
         message = [strings.newWave];
@@ -43,4 +46,14 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
     }
   }
   return message;
+}
+
+/** What to tell the player about the map after clearing a room in a region. */
+export function mapNewsMessage(news: MapNews, region: RegionText): Bilingual {
+  const messages: Record<MapNews, Bilingual> = {
+    newRoomOpen: strings.newRoomOpen,
+    bossWaiting: region.bossWaiting,
+    bossComingSoon: region.bossComingSoon,
+  };
+  return messages[news];
 }

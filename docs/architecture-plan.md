@@ -130,7 +130,7 @@ All strings live in `strings.ts`, so the "simple kanji + furigana, hard words in
 
 - `clock.ts` is the only timer. Each frame it sends `tick` actions into `step()`, and it pauses when `document.hidden` is true.
 - `scenes.ts` switches between Title (grade picker), WorldMap, Room and Result.
-- `world/forest.json` describes regions as data: `{ rooms: [{ id, kind, options }], boss: {...} }`. With this, adding a region needs no code.
+- `world/forest.json` describes regions as data: `{ rooms: [{ id, kind, options }], boss: {...} }`. With this, a region's rules need no code; only its text goes in `text/strings.ts`.
 - `progress.ts` exposes `load()`, `save()` and `markCleared(region, room)` over versioned localStorage, so later save formats can be migrated.
 
 ## Dependency rule

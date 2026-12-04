@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../src/game";
 import { text } from "../../src/text";
-import { strings } from "../../src/text/strings";
-import { messageFor } from "../../src/view/messages";
+import { regionText, strings, type RegionText } from "../../src/text/strings";
+import { mapNewsMessage, messageFor } from "../../src/view/messages";
 
 const wrong = { en: text`wrong`, ja: text`ちがう` };
-const ctx = { swordStreak: 3, explainWrong: () => wrong };
+const ctx = { swordStreak: 3, explainWrong: () => wrong, region: regionText("forest") };
 const say = (...events: GameEvent[]) => messageFor(events, ctx);
 
 describe("messageFor", () => {
@@ -35,7 +35,7 @@ describe("messageFor", () => {
   it("reports boss hits, the win and new waves", () => {
     expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toEqual([strings.bossHit(2)]);
     expect(say({ type: "swing" }, { type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" })).toEqual([
-      strings.bossDefeated,
+      regionText("forest").bossDefeated,
     ]);
     expect(say({ type: "munchGood", cell: "日", streak: 1 }, { type: "boardCleared" })).toEqual([
       strings.newWave,
@@ -45,5 +45,21 @@ describe("messageFor", () => {
   it("reports the monster and the sword", () => {
     expect(say({ type: "caught" }, { type: "gameOver" })).toEqual([strings.caught, strings.gameOver]);
     expect(say({ type: "swing" })).toEqual([strings.swing]);
+  });
+
+  it("names the region whose boss was beaten", () => {
+    const beaten = { en: text`You beat the second boss!`, ja: text`2つ目{め}のボスをたおしたよ！` };
+    const second: RegionText = { ...regionText("forest"), bossDefeated: beaten };
+    expect(messageFor([{ type: "bossDefeated" }], { ...ctx, region: second })).toEqual([beaten]);
+  });
+});
+
+describe("mapNewsMessage", () => {
+  it("uses the cleared region's words for its boss", () => {
+    const waiting = { en: text`The second boss waits.`, ja: text`ボスがまっているよ。` };
+    const second: RegionText = { ...regionText("forest"), bossWaiting: waiting };
+    expect(mapNewsMessage("bossWaiting", second)).toBe(waiting);
+    expect(mapNewsMessage("bossComingSoon", regionText("forest"))).toBe(regionText("forest").bossComingSoon);
+    expect(mapNewsMessage("newRoomOpen", second)).toBe(strings.newRoomOpen);
   });
 });

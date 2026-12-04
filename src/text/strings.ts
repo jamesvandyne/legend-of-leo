@@ -30,7 +30,6 @@ export const strings = {
   pressStart: { en: text`Press space or tap Start.`, ja: text`スペースか「スタート」をおしてね。` },
 
   // World map
-  forest: { en: text`The Forest`, ja: text`森{もり}` },
   pickRoom: { en: text`Pick a room to explore.`, ja: text`部屋{へや}をえらんでね。` },
   map: { en: text`Map`, ja: text`地図{ちず}` },
   freePlay: { en: text`Free play`, ja: text`じゆうにあそぶ` },
@@ -42,10 +41,6 @@ export const strings = {
     en: text`A new room is open on the map!`,
     ja: text`地図{ちず}に新{あたら}しい部屋{へや}が出{で}たよ！`,
   },
-  bossWaiting: {
-    en: text`You cleared every room in the forest! The boss is waiting on the map.`,
-    ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
-  },
   bossIntro: {
     en: text`The boss! Munch 3 in a row, then touch it with your glowing sword.`,
     ja: text`ボスだ！3つつづけて食{た}べて、光{ひか}る剣{けん}でボスにさわろう！`,
@@ -54,14 +49,9 @@ export const strings = {
     en: text`Hit! The boss can take ${hpLeft} more.`,
     ja: text`えいっ！あと${hpLeft}回{かい}でボスをたおせるよ。`,
   }),
-  bossDefeated: { en: text`You beat the forest boss!`, ja: text`森{もり}のボスをたおしたよ！` },
   newWave: {
     en: text`New answers! Fill your sword again.`,
     ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,
-  },
-  forestCleared: {
-    en: text`You cleared every room in the forest! The boss is coming soon.`,
-    ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
   },
 
   // Messages
@@ -112,3 +102,36 @@ export const strings = {
 export type StaticStringKey = {
   [K in keyof typeof strings]: (typeof strings)[K] extends Bilingual ? K : never;
 }[keyof typeof strings];
+
+/** Text that differs by region: its name and what is said about its boss. */
+export interface RegionText {
+  name: Bilingual;
+  /** Every room is cleared and the boss is open on the map. */
+  bossWaiting: Bilingual;
+  /** Every room is cleared but the boss is not built yet. */
+  bossComingSoon: Bilingual;
+  bossDefeated: Bilingual;
+}
+
+/** Each region's text, by region id. */
+export const regionStrings: Readonly<Record<string, RegionText>> = {
+  forest: {
+    name: { en: text`The Forest`, ja: text`森{もり}` },
+    bossWaiting: {
+      en: text`You cleared every room in the forest! The boss is waiting on the map.`,
+      ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
+    },
+    bossComingSoon: {
+      en: text`You cleared every room in the forest! The boss is coming soon.`,
+      ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    bossDefeated: { en: text`You beat the forest boss!`, ja: text`森{もり}のボスをたおしたよ！` },
+  },
+};
+
+/** A region's text. Every region in the world must have some. */
+export function regionText(regionId: string): RegionText {
+  const t = regionStrings[regionId];
+  if (!t) throw new Error(`No text for region "${regionId}"`);
+  return t;
+}

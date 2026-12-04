@@ -1,7 +1,7 @@
 // Draws a region of the world map: a path of room nodes ending in the boss.
 
 import { inline, toPlain, type Bilingual } from "../text";
-import { strings } from "../text/strings";
+import { regionText, strings } from "../text/strings";
 import { bossStatus, roomStatuses, type Region, type RoomStatus } from "../world";
 
 const plain = (...parts: Bilingual[]) =>
@@ -13,7 +13,10 @@ export interface MapView {
   render(region: Region, cleared: readonly string[]): void;
 }
 
-export function createMapView(list: HTMLElement, onPick: (roomId: string) => void): MapView {
+export function createMapView(
+  { heading, list }: { heading: HTMLElement; list: HTMLElement },
+  onPick: (region: Region, roomId: string) => void,
+): MapView {
   function node(label: string, caption: string, ariaLabel: string, cls: string, enabled: boolean, mark: string) {
     const li = document.createElement("li");
     const b = document.createElement("button");
@@ -29,6 +32,7 @@ export function createMapView(list: HTMLElement, onPick: (roomId: string) => voi
 
   return {
     render(region, cleared) {
+      heading.innerHTML = inline(regionText(region.id).name);
       list.innerHTML = "";
       const statuses = roomStatuses(region, cleared);
       region.rooms.forEach((room, i) => {
@@ -43,7 +47,7 @@ export function createMapView(list: HTMLElement, onPick: (roomId: string) => voi
           status !== "locked",
           MARK[status],
         );
-        b.onclick = () => onPick(room.id);
+        b.onclick = () => onPick(region, room.id);
       });
       const boss = bossStatus(region, cleared);
       const note = { open: [], cleared: [strings.cleared], comingSoon: [strings.comingSoon], locked: [strings.locked] }[boss];
@@ -56,7 +60,7 @@ export function createMapView(list: HTMLElement, onPick: (roomId: string) => voi
         playable,
         boss === "cleared" ? MARK.cleared : boss === "open" ? "" : MARK.locked,
       );
-      b.onclick = () => onPick(region.boss.id);
+      b.onclick = () => onPick(region, region.boss.id);
     },
   };
 }
