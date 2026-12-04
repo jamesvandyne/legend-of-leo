@@ -2,7 +2,7 @@
 
 import { inline, stacked } from "../text";
 import { placeName, strings } from "../text/strings";
-import { foundPieces, lanternCount, lanternPieces, placeStatus, type Place } from "../world";
+import { canEnterPlace, foundPieces, lanternCount, lanternPieces, placeStatus, type Place } from "../world";
 import { markHtml, NOTE, plain } from "./marks";
 
 /** Where each place's label sits on the picture, below its landmark, as
@@ -71,7 +71,7 @@ export function createOverworldView(
         const name = placeName(place.id);
         const spot = SPOTS[place.id];
         if (!spot) throw new Error(`No spot on the overworld picture for place "${place.id}"`);
-        const playable = status === "open" || status === "cleared";
+        const playable = canEnterPlace(place, cleared);
         const b = document.createElement("button");
         b.className = `place ${status}`;
         b.style.left = `${spot.x}%`;
