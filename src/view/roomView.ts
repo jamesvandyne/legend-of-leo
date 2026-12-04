@@ -139,6 +139,7 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
     });
     el.grid.replaceChildren(...squares);
     el.grid.style.gridTemplateColumns = `repeat(${board.cols}, 1fr)`;
+    el.grid.style.setProperty("--cols", String(board.cols));
     cols = board.cols;
   }
 

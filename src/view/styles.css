@@ -189,3 +189,16 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 .paused[hidden]{display:none}
 .paused p{font-size:24px;font-weight:700;color:#ffe45c}
 .paused .b{font-size:20px;padding:10px 32px;box-shadow:0 0 12px 3px #ffe45c}
+/* Old iPads on iOS 12 (Safari 12) have neither aspect-ratio (Safari 15) nor
+   flex gap (14.1), so one test covers both. Squares get their height from the
+   board's width (main's, less its padding) and --cols, set by roomView. */
+@supports not (aspect-ratio:1){
+#grid button{height:calc((min(100vw - 24px,520px) - (var(--cols) - 1)*4px)/var(--cols))}
+.overworld::before{content:"";display:block;padding-top:75%}
+.gauge>*+*{margin-left:2px}.pips>*+*{margin-left:3px}
+.stat>*+*{margin-left:6px}.stat.time>*+*{margin-left:8px}
+.title-art>*+*{margin-left:20px}.lantern>*+*{margin-left:8px}
+.topbar .left>*+*,.sound>*+*{margin-left:6px}
+.status>*{margin:3px 4px}.free>span{margin-right:4px}
+.paused>*+*{margin-top:8px}
+}
