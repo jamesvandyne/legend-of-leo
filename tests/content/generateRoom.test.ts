@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   generateRoom,
   remember,
+  division,
   kanjiReading,
   multiples,
   oneOf,
@@ -32,6 +33,7 @@ const kinds: { kind: RoomKind<any>; options: unknown }[] = [
   { kind: sums, options: undefined },
   { kind: subtraction, options: { grade: 1 } },
   { kind: subtraction, options: { grade: 2 } },
+  { kind: division, options: undefined },
 ];
 
 describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
@@ -178,6 +180,29 @@ describe("subtraction", () => {
       const t = +generateRoom(subtraction, { grade: 4 }, rng, 30, CORRECT).key.slice(1);
       expect(t).toBeGreaterThanOrEqual(10);
       expect(t).toBeLessThanOrEqual(20);
+    }
+  });
+});
+
+describe("division", () => {
+  it("accepts divisions that make the target and rejects the rest", () => {
+    const room = generateRoom(division, undefined, seeded(14), 30, CORRECT);
+    const t = +room.key.slice(1);
+    expect(room.isCorrect(`${t * 6}÷6`)).toBe(true);
+    expect(room.isCorrect(`${(t + 1) * 6}÷6`)).toBe(false);
+    expect(toPlain(room.explainWrong(`${(t + 1) * 6}÷6`).en)).toContain(`= ${t + 1}`);
+  });
+
+  it("stays within the times tables, with nothing left over", () => {
+    const rng = seeded(15);
+    for (let i = 0; i < 200; i++) {
+      for (const cell of generateRoom(division, undefined, rng, 30, CORRECT).cells) {
+        const [a, b] = cell.split("÷").map(Number);
+        expect(b).toBeGreaterThanOrEqual(2);
+        expect(b).toBeLessThanOrEqual(9);
+        expect(a % b).toBe(0);
+        expect(a / b).toBeLessThanOrEqual(9);
+      }
     }
   });
 });

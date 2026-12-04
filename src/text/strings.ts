@@ -150,6 +150,16 @@ export const strings = {
     en: text`Oops! ${difference} = ${actual}, not ${total}.`,
     ja: text`ざんねん！${difference}は ${actual}だよ。`,
   }),
+
+  // Division rooms
+  divisionRule: (total: number) => ({
+    en: text`Munch every division that makes ${total}`,
+    ja: text`答{こた}えが${total}になる割{わ}り算{ざん}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  wrongQuotient: (division: string, actual: number, total: number) => ({
+    en: text`Oops! ${division} = ${actual}, not ${total}.`,
+    ja: text`ざんねん！${division}は ${actual}だよ。`,
+  }),
 } satisfies Record<string, Bilingual | ((...args: never[]) => Bilingual)>;
 
 /** Keys of the strings that take no parameters, for use from HTML. */
