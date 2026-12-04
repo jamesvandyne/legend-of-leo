@@ -331,7 +331,10 @@ function clearNews(before: readonly string[]): Bilingual[] {
 function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
   const title = !won ? strings.ohNo : route.kind === "boss" ? regionText(route.region.id).bossDefeated : strings.roomClear;
   const next = nextRoute(route);
-  const nextLabel = next === "world" ? strings.world : next.kind === "boss" ? strings.toBoss : strings.nextRoom;
+  const bossShut = next !== "world" && next.kind === "boss" && !canEnter(next.region, progress.cleared, next.region.boss.id);
+  // A boss that isn't built yet can't be fought: Next leads back to the map.
+  const nextLabel =
+    next === "world" ? strings.world : bossShut ? strings.map : next.kind === "boss" ? strings.toBoss : strings.nextRoom;
   const buttons: Record<EndChoice, { label: Bilingual; onPress(): void }> = {
     next: { label: nextLabel, onPress: goNext },
     again: { label: won ? strings.playAgain : strings.tryAgain, onPress: start },
