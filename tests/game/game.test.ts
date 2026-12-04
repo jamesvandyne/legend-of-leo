@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_BOARD,
   bossConfig,
   burningTwist,
   deepWaterTwist,
@@ -22,7 +21,9 @@ import {
 } from "../../src/game";
 import type { Rng } from "../../src/rng";
 
-const B = DEFAULT_BOARD;
+/** Most tests here are laid out on the boss-sized 6 by 5 board. */
+const B = { cols: 6, rows: 5 };
+const base = { ...defaultConfig, board: B, correctSquares: 8 };
 
 // "o" squares are correct answers, "x" squares are wrong ones.
 const isCorrect = (c: string) => c === "o";
@@ -30,7 +31,7 @@ const isCorrect = (c: string) => c === "o";
 /** A board with correct answers at the given cells and wrong ones elsewhere. */
 function room(good: number[], overrides: Partial<RoomState> = {}): RoomState {
   const cells = Array.from({ length: 30 }, (_, i) => (good.includes(i) ? "o" : "x"));
-  return { ...createRoom({ cells, isCorrect }), ...overrides };
+  return { ...createRoom({ cells, isCorrect }, 0, base), ...overrides };
 }
 
 /** An Rng that returns the given values in order, then 0.99. */
@@ -50,6 +51,18 @@ function run(state: RoomState, actions: Action[], now = 1000, rng: Rng = seq()) 
 const munch: Action = { type: "munch" };
 const right: Action = { type: "move", dir: "right" };
 const down: Action = { type: "move", dir: "down" };
+
+describe("room configs", () => {
+  it("puts regular rooms on a 5 by 4 board with 6 correct squares", () => {
+    expect(defaultConfig.board).toEqual({ cols: 5, rows: 4 });
+    expect(defaultConfig.correctSquares).toBe(6);
+  });
+
+  it("keeps boss rooms on the 6 by 5 board with 8 correct squares", () => {
+    expect(bossConfig.board).toEqual({ cols: 6, rows: 5 });
+    expect(bossConfig.correctSquares).toBe(8);
+  });
+});
 
 describe("createRoom", () => {
   it("starts the player and monster in the corners of the room's own board", () => {
@@ -338,7 +351,7 @@ describe("refillBoard", () => {
 describe("burning answers", () => {
   /** A Volcano room where the monster never moves, so only burning happens. */
   function burnRoom(cells: string[]): RoomState {
-    const config = { ...defaultConfig, burn: burningTwist, monsterStepMs: 1e9 };
+    const config = { ...base, burn: burningTwist, monsterStepMs: 1e9 };
     return createRoom({ cells, isCorrect }, 0, config);
   }
   const board = () => Array.from({ length: 30 }, (_, i) => (i % 2 ? "o" : "x"));
@@ -411,7 +424,7 @@ describe("burning answers", () => {
   });
 
   it("never burns in rooms without the twist", () => {
-    const s = createRoom({ cells: board(), isCorrect }, 0, { ...defaultConfig, monsterStepMs: 1e9 });
+    const s = createRoom({ cells: board(), isCorrect }, 0, { ...base, monsterStepMs: 1e9 });
     const r = run(s, [tick], 100000, seq(0));
     expect(r.state.glow).toBeNull();
     expect(r.events).toEqual([]);
@@ -428,7 +441,7 @@ describe("deep water", () => {
   /** A Sea room with deep water at 1, 2 and 7, where the monster never moves. */
   function seaRoom(): RoomState {
     const cells = Array.from({ length: 30 }, () => "x");
-    return createRoom({ cells, isCorrect }, 0, { ...defaultConfig, water, monsterStepMs: 1e9 });
+    return createRoom({ cells, isCorrect }, 0, { ...base, water, monsterStepMs: 1e9 });
   }
   const tick: Action = { type: "tick" };
   const left: Action = { type: "move", dir: "left" };
@@ -485,7 +498,7 @@ describe("deep water", () => {
   });
 
   it("does not slow the monster", () => {
-    const config = { ...defaultConfig, water: { cells: [23, 17], wadeMs: 360 } };
+    const config = { ...base, water: { cells: [23, 17], wadeMs: 360 } };
     let s = createRoom({ cells: Array(30).fill("x"), isCorrect }, 0, config);
     s = run(s, [tick], 1600, seq(0)).state; // chases from 29 up to 23 (deep)
     expect(s.monster).toBe(23);
@@ -522,7 +535,7 @@ describe("ice", () => {
   /** An Ice Mountain room with ice at 1 and 8, where the monster never moves. */
   function iceRoom(ice: number[] = [1, 8], overrides: Partial<RoomState> = {}): RoomState {
     const cells = Array.from({ length: 30 }, () => "x");
-    return { ...createRoom({ cells, isCorrect }, 0, { ...defaultConfig, ice, monsterStepMs: 1e9 }), ...overrides };
+    return { ...createRoom({ cells, isCorrect }, 0, { ...base, ice, monsterStepMs: 1e9 }), ...overrides };
   }
   const tick: Action = { type: "tick" };
   const left: Action = { type: "move", dir: "left" };
@@ -576,7 +589,7 @@ describe("ice", () => {
   });
 
   it("does not slide the monster", () => {
-    const config = { ...defaultConfig, ice: [23, 17] };
+    const config = { ...base, ice: [23, 17] };
     let s = createRoom({ cells: Array(30).fill("x"), isCorrect }, 0, config);
     s = run(s, [tick], 1600, seq(0)).state; // 29 up to 23 (ice)
     expect(run(s, [tick], 3200, seq(0)).state.monster).toBe(17);

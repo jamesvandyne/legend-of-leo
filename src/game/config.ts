@@ -1,6 +1,6 @@
 // Tuning values for a room. Times are in milliseconds.
 
-import { DEFAULT_BOARD, type Board } from "./board";
+import type { Board } from "./board";
 
 export interface GameConfig {
   /** The room's grid. Leo starts top-left and the monster bottom-right. */
@@ -56,12 +56,18 @@ export const deepWaterTwist = { count: 8, wadeMs: 360 };
 /** How many squares of a room are ice. A starting value, to tune with kids. */
 export const iceTwist = { count: 6 };
 
+/** The board of a regular room: every map room and free play. */
+export const roomBoard: Board = { cols: 5, rows: 4 };
+
+/** Boss rooms keep the bigger board. */
+export const bossBoard: Board = { cols: 6, rows: 5 };
+
 /** Starting values, to tune with kids. */
 export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 
 export const defaultConfig: GameConfig = {
-  board: DEFAULT_BOARD,
-  correctSquares: 8,
+  board: roomBoard,
+  correctSquares: 6,
   hearts: 3,
   swordStreak: 3,
   stunMs: 3000,
@@ -77,4 +83,4 @@ export const defaultConfig: GameConfig = {
 
 /** A boss room: won by sword hits, not by clearing the board. The world
  *  sets each boss's own number of hits (bossHpFor). */
-export const bossConfig: GameConfig = { ...defaultConfig, bossHp: 3 };
+export const bossConfig: GameConfig = { ...defaultConfig, board: bossBoard, correctSquares: 8, bossHp: 3 };

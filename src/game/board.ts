@@ -6,9 +6,6 @@ export interface Board {
   readonly rows: number;
 }
 
-/** The board every room uses. */
-export const DEFAULT_BOARD: Board = { cols: 6, rows: 5 };
-
 export type Dir = "up" | "down" | "left" | "right";
 
 /** How many squares a board has. */

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_BOARD,
   corners,
   distance,
   farthestCorner,
@@ -12,7 +11,7 @@ import {
   type Board,
 } from "../../src/game/board";
 
-const b = DEFAULT_BOARD;
+const b: Board = { cols: 6, rows: 5 };
 const small: Board = { cols: 5, rows: 4 };
 
 describe("board", () => {

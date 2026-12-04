@@ -21,9 +21,9 @@ import {
 import { defaultConfig, type GameConfig } from "./config";
 
 export type { Board, Dir } from "./board";
-export { DEFAULT_BOARD, sizeOf, startSquares } from "./board";
+export { sizeOf, startSquares } from "./board";
 export type { BurnConfig, GameConfig, WaterConfig } from "./config";
-export { bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist } from "./config";
+export { bossBoard, bossConfig, burningTwist, deepWaterTwist, defaultConfig, iceTwist, roomBoard } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
