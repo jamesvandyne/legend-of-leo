@@ -41,3 +41,17 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Commit subjects are in the imperative mood ("Add photo map", not "Added").
 - One thing per commit, and each commit is atomic. Never mix refactoring with functional changes in the same commit.
 - Clean up mistakes by rewriting history (fixup/amend/rebase) rather than adding "fix typo" commits.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout. See `docs/agents/domain.md`.
