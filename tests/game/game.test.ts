@@ -52,14 +52,16 @@ const right: Action = { type: "move", dir: "right" };
 const down: Action = { type: "move", dir: "down" };
 
 describe("room configs", () => {
-  it("puts regular rooms on a 5 by 4 board with 6 correct squares", () => {
+  it("puts regular rooms on a 5 by 4 board with 6 correct, 5 deep-water and 4 ice squares", () => {
     expect(defaultConfig.board).toEqual({ cols: 5, rows: 4 });
     expect(defaultConfig.correctSquares).toBe(6);
+    expect(defaultConfig.twistSquares).toEqual({ deepWater: 5, ice: 4 });
   });
 
-  it("keeps boss rooms on the 6 by 5 board with 8 correct squares", () => {
+  it("keeps boss rooms on the 6 by 5 board with 8 correct, 8 deep-water and 6 ice squares", () => {
     expect(bossConfig.board).toEqual({ cols: 6, rows: 5 });
     expect(bossConfig.correctSquares).toBe(8);
+    expect(bossConfig.twistSquares).toEqual({ deepWater: 8, ice: 6 });
   });
 });
 

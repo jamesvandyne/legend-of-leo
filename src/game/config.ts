@@ -69,7 +69,7 @@ export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 export const defaultConfig: GameConfig = {
   board: roomBoard,
   correctSquares: 6,
-  twistSquares: { deepWater: 8, ice: 6 },
+  twistSquares: { deepWater: 5, ice: 4 },
   hearts: 3,
   swordStreak: 3,
   stunMs: 3000,
@@ -85,4 +85,10 @@ export const defaultConfig: GameConfig = {
 
 /** A boss room: won by sword hits, not by clearing the board. The world
  *  sets each boss's own number of hits (bossHpFor). */
-export const bossConfig: GameConfig = { ...defaultConfig, board: bossBoard, correctSquares: 8, bossHp: 3 };
+export const bossConfig: GameConfig = {
+  ...defaultConfig,
+  board: bossBoard,
+  correctSquares: 8,
+  twistSquares: { deepWater: 8, ice: 6 },
+  bossHp: 3,
+};
