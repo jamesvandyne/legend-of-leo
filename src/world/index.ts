@@ -1,6 +1,7 @@
 // The world map: regions of rooms that open one after another, ending in a
 // boss. Regions are data (forest.json); adding one needs no code.
 
+import { defaultConfig } from "../game";
 import forestData from "./forest.json";
 import overworldData from "./overworld.json";
 
@@ -105,4 +106,25 @@ export function bossWave(region: Region, wave: number): Subject {
 
 export function findRoom(region: Region, id: string): MapRoom | undefined {
   return region.rooms.find((r) => r.id === id);
+}
+
+/** Hearts can grow up to this many, one heart container per beaten boss. */
+const MAX_HEARTS = 7;
+
+/** Hearts at the start of every room, free play included: the usual hearts
+ *  plus one for each beaten boss, up to 7. Worked out from the cleared list,
+ *  so replaying a boss adds nothing and older saves need no change. */
+export function heartsFor(regions: readonly Region[], cleared: readonly string[]): number {
+  const beaten = regions.filter((r) => cleared.includes(r.boss.id)).length;
+  return Math.min(MAX_HEARTS, defaultConfig.hearts + beaten);
+}
+
+/** The new number of hearts if going from `before` to `after` added one, or null. */
+export function heartGained(
+  regions: readonly Region[],
+  before: readonly string[],
+  after: readonly string[],
+): number | null {
+  const hearts = heartsFor(regions, after);
+  return hearts > heartsFor(regions, before) ? hearts : null;
 }

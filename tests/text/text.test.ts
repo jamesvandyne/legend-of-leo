@@ -147,6 +147,12 @@ describe("string catalog", () => {
     expect(inline(placeName("volcano"))).toBe("The Volcano / <ruby>火山<rt>かざん</rt></ruby>");
   });
 
+  it("announces a new heart container with the new total", () => {
+    expect(inline(strings.heartGained(4))).toBe(
+      "You got a heart container! Now you have 4 hearts. / ハートのうつわを<ruby>手<rt>て</rt></ruby>に<ruby>入<rt>い</rt></ruby>れた！ハートが4つになったよ。",
+    );
+  });
+
   it.each(all)("%s has well-formed furigana markup", (_, s) => {
     for (const html of [toHtml(s.en), toHtml(s.ja)]) expect(html).not.toMatch(/[{}]/);
   });

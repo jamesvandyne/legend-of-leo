@@ -51,6 +51,10 @@ export const strings = {
     en: text`Hit! The boss can take ${hpLeft} more.`,
     ja: text`えいっ！あと${hpLeft}回{かい}でボスをたおせるよ。`,
   }),
+  heartGained: (hearts: number) => ({
+    en: text`You got a heart container! Now you have ${hearts} hearts.`,
+    ja: text`ハートのうつわを手{て}に入{い}れた！ハートが${hearts}つになったよ。`,
+  }),
   newWave: {
     en: text`New answers! Fill your sword again.`,
     ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,

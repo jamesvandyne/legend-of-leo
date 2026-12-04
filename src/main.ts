@@ -28,7 +28,20 @@ import { mapNewsMessage, messageFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { drawTitleArt } from "./view/titleView";
-import { bossWave, canEnter, findRoom, forest, mapNews, overworld, type Place, type Region, type Subject } from "./world";
+import {
+  bossWave,
+  canEnter,
+  findRoom,
+  forest,
+  heartGained,
+  heartsFor,
+  mapNews,
+  overworld,
+  regions,
+  type Place,
+  type Region,
+  type Subject,
+} from "./world";
 import { loadProgress, markCleared, saveProgress } from "./world/progress";
 
 /** Where the current room came from: a room on the map, a region's boss, or free play. */
@@ -172,7 +185,8 @@ function start() {
   room = newContent[subject](lastKey);
   lastKey = room.key;
   view.showRoom(room.rule, GRID_STYLE[subject]);
-  state = createRoom(room, clock.now(), bossRegion ? bossConfig : defaultConfig);
+  const hearts = heartsFor(regions, progress.cleared);
+  state = createRoom(room, clock.now(), { ...(bossRegion ? bossConfig : defaultConfig), hearts });
   view.say(bossRegion ? strings.bossIntro : strings.ready);
   view.render(state);
   sound.music(bossRegion ? "boss" : "room");
@@ -214,14 +228,18 @@ function nextWave() {
   view.showQuestion(room.rule, GRID_STYLE[subject]);
 }
 
-/** Save a cleared map room or boss. Returns what to tell the player about the map. */
+/** Save a cleared map room or boss. Returns what to tell the player about
+ *  the map, or about a heart container won by a first boss win. */
 function recordClear() {
   if (route.kind === "free") return [];
   const before = progress;
   progress = markCleared(progress, route.kind === "boss" ? route.region.boss.id : route.roomId);
   if (progress === before) return [];
   saveProgress(storage, progress);
-  if (route.kind === "boss") return [];
+  if (route.kind === "boss") {
+    const hearts = heartGained(regions, before.cleared, progress.cleared);
+    return hearts ? [strings.heartGained(hearts)] : [];
+  }
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
 }
 
