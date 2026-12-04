@@ -2,6 +2,7 @@
 // the view draws it, and input and the clock drive it. The world map picks
 // which room to play and remembers which rooms are cleared.
 
+import "./polyfills";
 import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
