@@ -11,7 +11,7 @@
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
 - The game opens on a title page (Start, Space or Enter) that leads to the overworld.
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back. Under the picture, a lantern lights one pane for each boss beaten (Forest, Volcano, Sea, Ice). Pieces are worked out from the cleared bosses, not saved.
-- Progress: world map. The forest region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
+- Progress: world map. Each region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. The Forest is open from the start; the Volcano opens once the forest boss is beaten (players are told so). Sea and Ice are coming soon. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
 - Boss: 3 HP, and each sword hit takes 1 (still knocked away and stunned). Clearing the board does not win a boss room; a new question wave appears, alternating kanji and math. Same speed and hearts as normal rooms. Not playtested yet.
 - Sound: chiptune effects and original looping music (map, room, boss) synthesized with Web Audio, no sound files. Sound and Music each have an on/off button, saved apart from progress. Not playtested yet (volume, whether the music gets tiring).
 - Kanji data lists every jōyō reading of each kanji. Readings not taught in elementary school (per MEXT's 割り振り表) are marked `later`: they are never correct, and a kanji with one never appears as a distractor for it. When unsure, mark a reading `later`.
@@ -34,7 +34,8 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - Pixel art
 - Playtest the sound with kids (volume, music on by default?)
 - More math kinds: differences, times tables
-- More regions after the forest
+- Volcano twist (burning answers), then its art and music
+- Sea and Ice after a playtest
 
 ## Git / PRs
 
