@@ -1,9 +1,11 @@
 // The world map: regions of rooms that open one after another, ending in a
-// boss. Regions are data (forest.json); adding one needs no code.
+// boss. Regions are data (forest.json, volcano.json): adding one means a
+// JSON file, a line in `regions` and its place in overworld.json.
 
 import { defaultConfig } from "../game";
 import forestData from "./forest.json";
 import overworldData from "./overworld.json";
+import volcanoData from "./volcano.json";
 
 export type Subject = "kanji" | "math";
 
@@ -26,14 +28,16 @@ export interface Region {
 }
 
 export const forest = forestData as Region;
+export const volcano = volcanoData as Region;
 
 /** Every region in the world. Room and boss ids are unique across all of them. */
-export const regions: readonly Region[] = [forest];
+export const regions: readonly Region[] = [forest, volcano];
 
 /** A place on the overworld picture: a region to play, a region not built
- *  yet, or the final area. */
+ *  yet, or the final area. A region's place may open only once the region it
+ *  `opensAfter` has its boss beaten. */
 export type Place =
-  | { id: string; kind: "region"; region: Region }
+  | { id: string; kind: "region"; region: Region; opensAfter?: Region }
   | { id: string; kind: "comingSoon" }
   | { id: string; kind: "final" };
 
@@ -42,12 +46,20 @@ export type PlaceStatus = "open" | "cleared" | "comingSoon" | "locked";
 /** The overworld's places, in order. A region's place names it by id in overworld.json. */
 export const overworld: readonly Place[] = overworldData.places.map((p): Place => {
   if (p.kind === "comingSoon" || p.kind === "final") return { id: p.id, kind: p.kind };
-  const region = regions.find((r) => r.id === p.region);
-  if (!region) throw new Error(`No region "${p.region}" for place "${p.id}"`);
-  return { id: p.id, kind: "region", region };
+  const place: Place = { id: p.id, kind: "region", region: findRegion(p.region, p.id) };
+  if ("opensAfter" in p) place.opensAfter = findRegion(p.opensAfter, p.id);
+  return place;
 });
 
-/** A region's place is cleared once its boss is beaten. The final area stays locked for now. */
+function findRegion(id: string | undefined, placeId: string): Region {
+  const region = regions.find((r) => r.id === id);
+  if (!region) throw new Error(`No region "${id}" for place "${placeId}"`);
+  return region;
+}
+
+/** A region's place is locked until the region it `opensAfter` has its boss
+ *  beaten, and cleared once its own boss is beaten. The final area stays
+ *  locked for now. */
 export function placeStatus(place: Place, cleared: readonly string[]): PlaceStatus {
   switch (place.kind) {
     case "final":
@@ -55,8 +67,24 @@ export function placeStatus(place: Place, cleared: readonly string[]): PlaceStat
     case "comingSoon":
       return "comingSoon";
     case "region":
-      return cleared.includes(place.region.boss.id) ? "cleared" : "open";
+      if (cleared.includes(place.region.boss.id)) return "cleared";
+      return place.opensAfter && !cleared.includes(place.opensAfter.boss.id) ? "locked" : "open";
   }
+}
+
+/** Whether a place can be entered: it must be open or cleared. */
+export function canEnterPlace(place: Place, cleared: readonly string[]): boolean {
+  const status = placeStatus(place, cleared);
+  return status === "open" || status === "cleared";
+}
+
+/** The places that going from `before` to `after` opened. */
+export function placesOpened(
+  places: readonly Place[],
+  before: readonly string[],
+  after: readonly string[],
+): Place[] {
+  return places.filter((p) => !canEnterPlace(p, before) && canEnterPlace(p, after));
 }
 
 export type RoomStatus = "cleared" | "open" | "locked";

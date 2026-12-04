@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../src/game";
 import { text } from "../../src/text";
 import { regionText, strings, type RegionText } from "../../src/text/strings";
-import { mapNewsMessage, messageFor } from "../../src/view/messages";
+import { mapNewsMessage, messageFor, placesOpenedMessages } from "../../src/view/messages";
+import { overworld } from "../../src/world";
 
 const wrong = { en: text`wrong`, ja: text`ちがう` };
 const ctx = { swordStreak: 3, explainWrong: () => wrong, region: regionText("forest") };
@@ -61,5 +62,14 @@ describe("mapNewsMessage", () => {
     expect(mapNewsMessage("bossWaiting", second)).toBe(waiting);
     expect(mapNewsMessage("bossComingSoon", regionText("forest"))).toBe(regionText("forest").bossComingSoon);
     expect(mapNewsMessage("newRoomOpen", second)).toBe(strings.newRoomOpen);
+  });
+});
+
+describe("placesOpenedMessages", () => {
+  it("tells about each opened region in its own words", () => {
+    const [forest, volcano, , , final] = overworld;
+    expect(placesOpenedMessages([volcano])).toEqual([regionText("volcano").opened]);
+    expect(placesOpenedMessages([forest, final])).toEqual([]);
+    expect(placesOpenedMessages([])).toEqual([]);
   });
 });

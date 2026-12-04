@@ -1,0 +1,9 @@
+{
+  "id": "volcano",
+  "rooms": [
+    { "id": "volcano-1", "subject": "kanji" },
+    { "id": "volcano-2", "subject": "math" },
+    { "id": "volcano-3", "subject": "kanji" }
+  ],
+  "boss": { "id": "volcano-boss", "ready": true, "waves": ["kanji", "math"] }
+}

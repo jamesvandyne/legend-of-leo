@@ -24,13 +24,14 @@ import { regionText, strings } from "./text/strings";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
-import { mapNewsMessage, messageFor } from "./view/messages";
+import { mapNewsMessage, messageFor, placesOpenedMessages } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { drawTitleArt } from "./view/titleView";
 import {
   bossWave,
   canEnter,
+  canEnterPlace,
   findRoom,
   forest,
   heartGained,
@@ -38,6 +39,7 @@ import {
   mapNews,
   overworld,
   pieceGained,
+  placesOpened,
   regions,
   type Place,
   type Region,
@@ -137,7 +139,7 @@ function openWorld() {
 }
 
 function enterPlace(place: Place) {
-  if (place.kind !== "region") return;
+  if (place.kind !== "region" || !canEnterPlace(place, progress.cleared)) return;
   mapRegion = place.region;
   openMap();
 }
@@ -230,8 +232,8 @@ function nextWave() {
 }
 
 /** Save a cleared map room or boss. Returns what to tell the player about
- *  the map, or about the heart container and lantern piece won by a first
- *  boss win. */
+ *  the map, or about the heart container, lantern piece and places opened
+ *  by a first boss win. */
 function recordClear() {
   if (route.kind === "free") return [];
   const before = progress;
@@ -244,6 +246,7 @@ function recordClear() {
     return [
       ...(hearts ? [strings.heartGained(hearts)] : []),
       ...(pieces ? [strings.pieceGained(pieces.found, pieces.total)] : []),
+      ...placesOpenedMessages(placesOpened(overworld, before.cleared, progress.cleared)),
     ];
   }
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];

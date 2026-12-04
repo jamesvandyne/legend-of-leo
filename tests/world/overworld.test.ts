@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forest, overworld, placeStatus, type Place, type Region } from "../../src/world";
+import { canEnterPlace, forest, overworld, placesOpened, placeStatus, volcano, type Place, type Region } from "../../src/world";
 
 const second: Region = {
   id: "second",
@@ -10,8 +10,9 @@ const second: Region = {
 describe("overworld", () => {
   it("lists the forest, volcano, sea, ice mountain and final area", () => {
     expect(overworld.map((p) => p.id)).toEqual(["forest", "volcano", "sea", "ice", "final"]);
-    expect(overworld.map((p) => p.kind)).toEqual(["region", "comingSoon", "comingSoon", "comingSoon", "final"]);
+    expect(overworld.map((p) => p.kind)).toEqual(["region", "region", "comingSoon", "comingSoon", "final"]);
     expect(overworld[0]).toEqual({ id: "forest", kind: "region", region: forest });
+    expect(overworld[1]).toEqual({ id: "volcano", kind: "region", region: volcano, opensAfter: forest });
   });
 
   it("opens the forest and shows it cleared once its boss is beaten", () => {
@@ -21,9 +22,23 @@ describe("overworld", () => {
     expect(placeStatus(place, ["forest-1", "forest-2", "forest-3", "forest-boss"])).toBe("cleared");
   });
 
+  it("locks the volcano until the forest boss is beaten", () => {
+    const place = overworld[1];
+    expect(placeStatus(place, [])).toBe("locked");
+    expect(placeStatus(place, ["forest-1", "forest-2", "forest-3"])).toBe("locked");
+    expect(placeStatus(place, ["forest-1", "forest-2", "forest-3", "forest-boss"])).toBe("open");
+    expect(canEnterPlace(place, [])).toBe(false);
+    expect(canEnterPlace(place, ["forest-boss"])).toBe(true);
+  });
+
+  it("opens the volcano for a saved game that already beat the forest boss", () => {
+    expect(placeStatus(overworld[1], ["forest-boss"])).toBe("open");
+    expect(placeStatus(overworld[1], ["forest-boss", "volcano-boss"])).toBe("cleared");
+  });
+
   it("shows places without a region yet as coming soon", () => {
-    const [, volcano, sea, ice] = overworld;
-    for (const p of [volcano, sea, ice]) expect(placeStatus(p, ["forest-boss"])).toBe("comingSoon");
+    const [, , sea, ice] = overworld;
+    for (const p of [sea, ice]) expect(placeStatus(p, ["forest-boss", "volcano-boss"])).toBe("comingSoon");
   });
 
   it("keeps the final area locked", () => {
@@ -34,5 +49,14 @@ describe("overworld", () => {
     const place: Place = { id: "second", kind: "region", region: second };
     expect(placeStatus(place, ["forest-boss"])).toBe("open");
     expect(placeStatus(place, ["second-boss"])).toBe("cleared");
+    const later: Place = { ...place, opensAfter: forest };
+    expect(placeStatus(later, ["second-boss"])).toBe("cleared");
+  });
+
+  it("tells which places a newly beaten boss opened", () => {
+    const rooms = ["forest-1", "forest-2", "forest-3"];
+    expect(placesOpened(overworld, rooms, [...rooms, "forest-boss"])).toEqual([overworld[1]]);
+    expect(placesOpened(overworld, [...rooms, "forest-boss"], [...rooms, "forest-boss"])).toEqual([]);
+    expect(placesOpened(overworld, [], ["forest-1"])).toEqual([]);
   });
 });

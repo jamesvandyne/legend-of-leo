@@ -124,6 +124,26 @@ describe("strings render as before", () => {
       inline(regionText("forest").bossDefeated),
       "You beat the forest boss! / <ruby>森<rt>もり</rt></ruby>のボスをたおしたよ！",
     ],
+    [
+      "volcano bossWaiting",
+      inline(regionText("volcano").bossWaiting),
+      "You cleared every room in the volcano! The boss is waiting on the map. / <ruby>火山<rt>かざん</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby>クリアしたよ！<ruby>地図<rt>ちず</rt></ruby>でボスがまっているよ。",
+    ],
+    [
+      "volcano bossComingSoon",
+      inline(regionText("volcano").bossComingSoon),
+      "You cleared every room in the volcano! The boss is coming soon. / <ruby>火山<rt>かざん</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby>クリアしたよ！ボスはもうすぐ。",
+    ],
+    [
+      "volcano bossDefeated",
+      inline(regionText("volcano").bossDefeated),
+      "You beat the volcano boss! / <ruby>火山<rt>かざん</rt></ruby>のボスをたおしたよ！",
+    ],
+    [
+      "volcano opened",
+      inline(regionText("volcano").opened!),
+      "You can go to the Volcano now! / <ruby>火山<rt>かざん</rt></ruby>に<ruby>行<rt>い</rt></ruby>けるようになったよ！",
+    ],
   ];
   it.each(cases)("%s", (_, actual, expected) => expect(actual).toBe(expected));
 });
@@ -146,6 +166,7 @@ describe("string catalog", () => {
       expect(() => regionText(r.id)).not.toThrow();
     }
     expect(() => placeName("nowhere")).toThrow();
+    for (const p of overworld) if (p.kind === "region" && p.opensAfter) expect(regionText(p.id).opened).toBeDefined();
     expect(() => regionText("nowhere")).toThrow();
   });
 

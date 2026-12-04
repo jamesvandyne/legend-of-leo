@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { bossStatus, bossWave, canEnter, forest, mapNews, regions, roomStatuses, type Region } from "../../src/world";
+import {
+  bossStatus,
+  bossWave,
+  canEnter,
+  forest,
+  mapNews,
+  regions,
+  roomStatuses,
+  volcano,
+  type Region,
+} from "../../src/world";
 
 const region: Region = {
   id: "test",
@@ -67,10 +77,26 @@ describe("world map", () => {
     expect(new Set(forest.rooms.map((r) => r.id)).size).toBe(3);
   });
 
+  it("has a volcano of kanji, math and kanji rooms that open in order", () => {
+    expect(volcano.rooms.map((r) => r.subject)).toEqual(["kanji", "math", "kanji"]);
+    expect(roomStatuses(volcano, [])).toEqual(["open", "locked", "locked"]);
+    expect(roomStatuses(volcano, ["volcano-1"])).toEqual(["cleared", "open", "locked"]);
+    expect(canEnter(volcano, ["volcano-1", "volcano-2"], "volcano-1")).toBe(true);
+  });
+
+  it("opens the volcano boss after its 3 rooms, with kanji and math waves in turn", () => {
+    const rooms = ["volcano-1", "volcano-2", "volcano-3"];
+    expect(bossStatus(volcano, rooms.slice(0, 2))).toBe("locked");
+    expect(bossStatus(volcano, rooms)).toBe("open");
+    expect(bossStatus(volcano, [...rooms, "volcano-boss"])).toBe("cleared");
+    expect([0, 1, 2, 3].map((w) => bossWave(volcano, w))).toEqual(["kanji", "math", "kanji", "math"]);
+  });
+
   it("gives every room and boss in the world its own id", () => {
     const ids = regions.flatMap((r) => [...r.rooms.map((room) => room.id), r.boss.id]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(regions).toContain(forest);
+    expect(regions).toContain(volcano);
   });
 
   it("announces what a newly cleared room opened on the map", () => {

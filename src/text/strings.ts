@@ -140,6 +140,9 @@ export interface RegionText {
   /** Every room is cleared but the boss is not built yet. */
   bossComingSoon: Bilingual;
   bossDefeated: Bilingual;
+  /** Beating another region's boss opened this one. Regions open from the
+   *  start need none. */
+  opened?: Bilingual;
 }
 
 /** Each region's text, by region id. */
@@ -154,6 +157,18 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
     bossDefeated: { en: text`You beat the forest boss!`, ja: text`森{もり}のボスをたおしたよ！` },
+  },
+  volcano: {
+    bossWaiting: {
+      en: text`You cleared every room in the volcano! The boss is waiting on the map.`,
+      ja: text`火山{かざん}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
+    },
+    bossComingSoon: {
+      en: text`You cleared every room in the volcano! The boss is coming soon.`,
+      ja: text`火山{かざん}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
+    },
+    bossDefeated: { en: text`You beat the volcano boss!`, ja: text`火山{かざん}のボスをたおしたよ！` },
+    opened: { en: text`You can go to the Volcano now!`, ja: text`火山{かざん}に行{い}けるようになったよ！` },
   },
 };
 
