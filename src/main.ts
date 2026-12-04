@@ -398,7 +398,6 @@ onButton("new", start);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));
 showSoundSettings();
-$("eat").onclick = munch;
 
 drawTitleArt($("title-art"));
 openTitle();

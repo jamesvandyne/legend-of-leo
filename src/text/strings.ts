@@ -8,7 +8,6 @@ export const strings = {
   title: { en: text`The Legend of Leo`, ja: text`レオのでんせつ` },
   modeKanji: { en: text`Kanji`, ja: text`漢字{かんじ}` },
   modeMath: { en: text`Math`, ja: text`算数{さんすう}` },
-  munch: { en: text`Munch`, ja: text`食{た}べる` },
   newRoom: { en: text`New room`, ja: text`新{あたら}しい部屋{へや}` },
   help: {
     en: text`Move: arrow keys or tap any square. Munch: space, or tap your own square.`,
