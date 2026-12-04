@@ -256,7 +256,8 @@ function dispatch(action: Action) {
   });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };
-  if (message) view.say(...message, ...news);
+  // A win's news goes on the panel, so the message line keeps to the event.
+  if (message) view.say(...message);
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);
