@@ -47,6 +47,7 @@ describe("strings render as before", () => {
     ["title", inline(strings.title), "The Legend of Leo / レオのでんせつ"],
     ["modeKanji", inline(strings.modeKanji), "Kanji / <ruby>漢字<rt>かんじ</rt></ruby>"],
     ["modeMath", inline(strings.modeMath), "Math / <ruby>算数<rt>さんすう</rt></ruby>"],
+    ["munch", inline(strings.munch), "Munch / <ruby>食<rt>た</rt></ruby>べる"],
     [
       "help",
       stacked(strings.help),

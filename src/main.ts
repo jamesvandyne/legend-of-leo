@@ -403,6 +403,7 @@ onButton("mm", () => freePlay("math"));
 // Free play has no region map, so quitting it leads back to the overworld.
 onButton("quit", () => (route.kind === "free" ? openWorld() : openMap()));
 onButton("toworld", openWorld);
+onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));
 showSoundSettings();

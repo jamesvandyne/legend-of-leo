@@ -179,3 +179,7 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 .panel .answers tr.left td{color:#6b6450}
 .panel .answers tr.left td.mark{color:#a08a3a}
 .panel .answers small{font-size:12px}
+/* The Munch button, only on touch screens: a keyboard munches with space. */
+.touch-only{display:none}
+@media (hover:none) and (pointer:coarse){.touch-only{display:block}}
+.b.munch{font-size:22px;padding:12px 40px;margin:8px 0}
