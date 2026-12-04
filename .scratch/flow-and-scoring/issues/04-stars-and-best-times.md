@@ -18,14 +18,16 @@ There is no reward for earning every star.
 
 **Blocked by:** 01, 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Star rules are a pure function with tests for all three levels, including a boss fight that spans waves.
-- [ ] A version 1 save loads with every cleared room and boss kept. Tests cover the upgrade, and that replays never lower stars or worsen the best time.
-- [ ] The win panel shows the stars filling in one by one with chimes, the time, and "New best!" with a sound only when the shown time beats the best.
-- [ ] The room shows its best time next to the clock. The room path shows stars. The world map shows a star total for each region.
-- [ ] Free play shows no stars or best times and saves nothing.
-- [ ] New text is in `strings.ts`, in English and Japanese.
-- [ ] The project notes (CLAUDE.md) describe the flow, clock and stars.
+- [x] Star rules are a pure function with tests for all three levels, including a boss fight that spans waves.
+- [x] A version 1 save loads with every cleared room and boss kept. Tests cover the upgrade, and that replays never lower stars or worsen the best time.
+- [x] The win panel shows the stars filling in one by one with chimes, the time, and "New best!" with a sound only when the shown time beats the best.
+- [x] The room shows its best time next to the clock. The room path shows stars. The world map shows a star total for each region.
+- [x] Free play shows no stars or best times and saves nothing.
+- [x] New text is in `strings.ts`, in English and Japanese.
+- [x] The project notes (CLAUDE.md) describe the flow, clock and stars.
 
 ## Comments
+
+Done. `stars(state)` in `src/game` counts `wrongMunches` and `timesCaught`. The save is version 2 with `records` (`{ stars, best }` per room or boss id, best in whole seconds). `recordResult` keeps the better of each and says whether the time beat an earlier best: a first win or a tie is not a new best. `regionStars` adds up a region's stars out of 3 for each room and the boss. The win panel takes a `Score` and fills the stars in 300ms apart, starting at 250ms, playing the new `star` cue (a step higher each time), then shows "New best!" with the `newBest` cue. The room bar's `#best` shows `🏆 m:ss`. Checked in the browser on a test save (the original save was restored afterwards).
