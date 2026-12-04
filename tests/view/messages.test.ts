@@ -43,9 +43,9 @@ describe("messageFor", () => {
     ]);
   });
 
-  it("reports the monster and the sword", () => {
+  it("reports the monster, and says nothing for a swing that hits no boss", () => {
     expect(say({ type: "caught" }, { type: "gameOver" })).toEqual([strings.caught, strings.gameOver]);
-    expect(say({ type: "swing" })).toEqual([strings.swing]);
+    expect(say({ type: "swing" })).toBeNull();
   });
 
   it("names the region whose boss was beaten", () => {
@@ -96,8 +96,8 @@ describe("toneFor", () => {
     expect(tone({ type: "munchGood", cell: "日", streak: 1 }, { type: "gameOver" })).toBe("bad");
   });
 
-  it("is sword for a swing and a boss hit, and news for a new wave", () => {
-    expect(tone({ type: "swing" })).toBe("sword");
+  it("is sword for a boss hit, none for a plain swing, and news for a new wave", () => {
+    expect(tone({ type: "swing" })).toBeNull();
     expect(tone({ type: "swing" }, { type: "bossHit", hpLeft: 2 })).toBe("sword");
     expect(tone({ type: "boardCleared" })).toBe("news");
   });

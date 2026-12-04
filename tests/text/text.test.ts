@@ -61,11 +61,6 @@ describe("strings render as before", () => {
       "A monster got you! / モンスターにつかまった！ Game over. / ゲームオーバー",
     ],
     [
-      "swing",
-      inline(strings.swing),
-      "Swing! The monster is dizzy. / えいっ！モンスターは<ruby>目<rt>め</rt></ruby>を<ruby>回<rt>まわ</rt></ruby>しているよ。",
-    ],
-    [
       "kanjiRule",
       stacked(strings.kanjiRule("か")),
       "Munch every kanji read 「か」<br>「か」と<ruby>読<rt>よ</rt></ruby>む<ruby>漢字<rt>かんじ</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！",

@@ -87,10 +87,6 @@ export const strings = {
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
   roomClear: { en: text`Room clear!`, ja: text`クリア！` },
   caught: { en: text`A monster got you!`, ja: text`モンスターにつかまった！` },
-  swing: {
-    en: text`Swing! The monster is dizzy.`,
-    ja: text`えいっ！モンスターは目{め}を回{まわ}しているよ。`,
-  },
   gameOver: { en: text`Game over.`, ja: text`ゲームオーバー` },
 
   // The panel when a room ends

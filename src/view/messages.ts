@@ -24,9 +24,6 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
       case "caught":
         message = [strings.caught];
         break;
-      case "swing":
-        message = [strings.swing];
-        break;
       case "bossHit":
         if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft), strings.newWave];
         break;
@@ -62,9 +59,6 @@ export function toneFor(events: readonly GameEvent[]): Tone | null {
       case "caught":
       case "gameOver":
         tone = "bad";
-        break;
-      case "swing":
-        tone = "sword";
         break;
       case "bossHit":
         if (e.hpLeft > 0) tone = "sword";
