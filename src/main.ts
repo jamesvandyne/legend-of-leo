@@ -243,14 +243,13 @@ function dispatch(action: Action) {
   state = result.state;
   if (needsNewQuestion(result.events)) nextWave();
   const message = messageFor(result.events, {
-    swordStreak: state.config.swordStreak,
     explainWrong: room.explainWrong,
     region: route.kind === "free" ? undefined : regionText(route.region.id),
   });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };
   // A win's news goes on the panel, so the message line keeps to the event.
-  if (message) view.say(toneFor(result.events, state.config.swordStreak) ?? "news", ...message);
+  if (message) view.say(toneFor(result.events) ?? "news", ...message);
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);

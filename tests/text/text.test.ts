@@ -54,11 +54,6 @@ describe("strings render as before", () => {
     ],
     ["left", inline(strings.left), "Left / <ruby>残<rt>のこ</rt></ruby>り"],
     ["ready", inline(strings.ready), "Ready? / じゅんびはいい？"],
-    [
-      "swordGlowing",
-      inline(strings.swordGlowing),
-      "Your sword is glowing! / <ruby>剣<rt>けん</rt></ruby>が<ruby>光<rt>ひか</rt></ruby>っているよ！",
-    ],
     ["roomClear", inline(strings.roomClear), "Room clear! / クリア！"],
     [
       "caught + gameOver",

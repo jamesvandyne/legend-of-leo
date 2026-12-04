@@ -6,7 +6,7 @@ import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "../..
 import { overworld } from "../../src/world";
 
 const wrong = { en: text`wrong`, ja: text`ちがう` };
-const ctx = { swordStreak: 3, explainWrong: () => wrong, region: regionText("forest") };
+const ctx = { explainWrong: () => wrong, region: regionText("forest") };
 const say = (...events: GameEvent[]) => messageFor(events, ctx);
 
 describe("messageFor", () => {
@@ -14,9 +14,9 @@ describe("messageFor", () => {
     expect(say()).toBeNull();
   });
 
-  it("says nothing for a correct munch, only when the sword is ready", () => {
+  it("says nothing for a correct munch, even one that readies the sword", () => {
     expect(say({ type: "munchGood", cell: "日", streak: 2 })).toBeNull();
-    expect(say({ type: "munchGood", cell: "日", streak: 3 })).toEqual([strings.swordGlowing]);
+    expect(say({ type: "munchGood", cell: "日", streak: 3 })).toBeNull();
   });
 
   it("announces room clear instead of the munch", () => {
@@ -77,16 +77,16 @@ describe("placesOpenedMessages", () => {
 });
 
 describe("toneFor", () => {
-  const tone = (...events: GameEvent[]) => toneFor(events, 3);
+  const tone = (...events: GameEvent[]) => toneFor(events);
 
   it("has no tone when nothing is said", () => {
     expect(tone()).toBeNull();
     expect(tone({ type: "burnStart", cell: 3 })).toBeNull();
   });
 
-  it("is good for a win, and sword once the sword is ready", () => {
+  it("has no tone for a correct munch, and is good for a win", () => {
     expect(tone({ type: "munchGood", cell: "日", streak: 2 })).toBeNull();
-    expect(tone({ type: "munchGood", cell: "日", streak: 3 })).toBe("sword");
+    expect(tone({ type: "munchGood", cell: "日", streak: 3 })).toBeNull();
     expect(tone({ type: "munchGood", cell: "日", streak: 3 }, { type: "roomClear" })).toBe("good");
   });
 

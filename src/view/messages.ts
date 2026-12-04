@@ -4,7 +4,6 @@ import type { Bilingual } from "../text";
 import { placeName, strings, type RegionText } from "../text/strings";
 
 export interface MessageContext {
-  swordStreak: number;
   explainWrong(cell: string): Bilingual;
   /** The region being played, or undefined in free play (which has no boss). */
   region?: RegionText;
@@ -16,10 +15,6 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
   let message: Bilingual[] | null = null;
   for (const e of events) {
     switch (e.type) {
-      case "munchGood":
-        // A plain correct munch is cheered by its sound alone.
-        if (e.streak >= ctx.swordStreak) message = [strings.swordGlowing];
-        break;
       case "roomClear":
         message = [strings.roomClear];
         break;
@@ -55,13 +50,10 @@ export type Tone = "good" | "bad" | "sword" | "news";
 
 /** The tone of what messageFor() says for these events, or null when it
  *  says nothing. Game over is always bad. */
-export function toneFor(events: readonly GameEvent[], swordStreak: number): Tone | null {
+export function toneFor(events: readonly GameEvent[]): Tone | null {
   let tone: Tone | null = null;
   for (const e of events) {
     switch (e.type) {
-      case "munchGood":
-        if (e.streak >= swordStreak) tone = "sword";
-        break;
       case "roomClear":
       case "bossDefeated":
         tone = "good";
