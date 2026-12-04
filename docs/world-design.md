@@ -2,7 +2,7 @@
 
 ## World
 - A picture overworld: pick a region, then follow its room path.
-- The Forest comes first. After it, Volcano, Water and Ice can be played in any order.
+- The Forest comes first. After it, Volcano, Sea and Ice can be played in any order.
 - Each of the four bosses gives one piece of a lantern. A locked spot marks the final area, which is deliberately not designed yet.
 
 ## Every area
@@ -21,16 +21,15 @@
 - Leo's square is never picked, either to burn or to swap with.
 - The timings are starting values to tune with kids.
 
-### Water
+### Sea
 - Deep water squares are clearly drawn.
 - Leaving one takes Leo about twice as long. The monster is not affected.
 
 ### Ice
-- Marked ice patches slide Leo one extra square.
+- Marked ice patches slide Leo one extra square when he steps off one (he can stand on ice to munch).
 - He stops at the edge of the board. Sliding into the monster counts as contact (so a charged sword swings).
 - The monster does not slide.
 
 ## First build
 - The overworld, the Volcano (rooms, twist, boss, art, music), heart containers and lantern pieces.
-- Water and Ice show as "coming soon".
-- Playtest before building Water and Ice.
+- Sea and Ice showed as "coming soon", and were built after a playtest.

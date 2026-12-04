@@ -11,10 +11,12 @@
 - Sword power: 3 correct munches in a row fills a gauge; contact with the monster then auto-swings, knocks it to a far corner and stuns it for 3s. A wrong munch empties the gauge.
 - The game opens on a title page (Start, Space or Enter) that leads to the overworld.
 - Overworld: a picture of the world and the hub of the game, with the grade picker and Free play. Places: The Forest (森), The Volcano (火山), The Sea (海), The Ice Mountain (氷の山) and a locked final area, The Last Place (さいごの場所). Picking a region opens its room path, which has a World button back. Under the picture, a lantern lights one pane for each boss beaten (Forest, Volcano, Sea, Ice). Pieces are worked out from the cleared bosses, not saved.
-- Progress: world map. Each region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. The Forest is open from the start; the Volcano opens once the forest boss is beaten (players are told so). Sea and Ice are coming soon. Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
+- Progress: world map. Each region has 3 rooms (kanji, math, kanji) that unlock in order, then a boss that opens only once all 3 are cleared. The Forest is open from the start; the Volcano, the Sea and the Ice Mountain all open once the forest boss is beaten, and can be played in any order (one message names every place a boss win opened). Cleared rooms stay playable. Free play (endless Kanji/Math rooms) is on the overworld and does not affect progress.
 - Boss: 3 HP, and each sword hit takes 1 (still knocked away and stunned). Clearing the board does not win a boss room; a new question wave appears, alternating kanji and math. Same speed and hearts as normal rooms. Not playtested yet.
 - Sound: chiptune effects and original looping music (map, room, boss) synthesized with Web Audio, no sound files. Sound and Music each have an on/off button, saved apart from progress. Not playtested yet (volume, whether the music gets tiring).
 - Volcano twist: in its rooms and boss, about every 8s one uneaten square glows for about 4s, then swaps answers with another uneaten square. Leo's square is never picked; stepping on the glow puts it out. No damage. Rooms start with a hint. Not playtested yet.
+- Sea twist: 8 random squares per room (never the start squares) are deep water. A step out of one waits until 360ms after Leo stepped in (twice a tap-walk step); a key pressed meanwhile is taken when the wading ends. The monster is not slowed. Not playtested yet.
+- Ice twist: 6 random squares per room are ice. Leo can stand on ice and munch; a step **off** ice slides him one square further (never chained), stopping at the edge or at the monster (contact, so a charged sword swings). A slip ends a tap-walk. Ice is placed so every square stays reachable. The monster does not slide. Confirmed with the user over sliding onto ice, which would make answers on ice unmunchable. Not playtested yet.
 - Kanji data lists every jōyō reading of each kanji. Readings not taught in elementary school (per MEXT's 割り振り表) are marked `later`: they are never correct, and a kanji with one never appears as a distractor for it. When unsure, mark a reading `later`.
 
 ## State
@@ -36,7 +38,8 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - More math kinds: differences, times tables
 - Playtest the Volcano (look, music, twist) with kids
 - Playtest the burning answers (8s / 4s)
-- Sea and Ice after a playtest
+- Playtest the Sea and Ice (look, music, deep water 360ms, sliding off ice)
+- Design the final area (The Last Place)
 
 ## Git / PRs
 
