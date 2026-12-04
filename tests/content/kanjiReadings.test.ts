@@ -6,10 +6,25 @@ import {
   availableGrades,
   kanjiByGrade,
   readingRooms,
+  taughtReadings,
   toHiragana,
 } from "../../src/content/kanji";
+import { readingsText } from "../../src/content/kinds/kanjiReading";
 
 describe("reading helpers", () => {
+  it("lists a kanji's taught readings in hiragana, okurigana written out and later readings left out", () => {
+    expect(taughtReadings("雨")).toEqual(["う", "あめ", "あま"]);
+    expect(taughtReadings("音")).toEqual(["おん", "おと", "ね"]);
+    expect(taughtReadings("下")).not.toContain("もと");
+    expect(taughtReadings("下")).toContain("さげる");
+    expect(taughtReadings("x")).toEqual([]);
+  });
+
+  it("shows the first few readings of a kanji after a room", () => {
+    expect(readingsText("雨")).toBe("う・あめ・あま");
+    expect(readingsText("下")).toBe("か・げ・した・しも…");
+  });
+
   it("converts katakana on readings to hiragana", () => {
     expect(toHiragana("ショウ")).toBe("しょう");
     expect(toHiragana("ひと")).toBe("ひと");

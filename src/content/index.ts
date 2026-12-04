@@ -56,7 +56,7 @@ export function generateRoom<O>(
   const cells = Array.from({ length: size }, (_, i) =>
     correctSquares.has(i) ? q.correctAnswer(rng) : safeWrongAnswer(kind.id, q, rng),
   );
-  return { key: q.key, rule: q.rule, cells, isCorrect: q.isCorrect, explainWrong: q.explainWrong };
+  return { key: q.key, rule: q.rule, cells, isCorrect: q.isCorrect, explainWrong: q.explainWrong, describe: q.describe };
 }
 
 /** The questions asked after asking `key`. Once a question comes round

@@ -27,6 +27,7 @@ export const division: RoomKind = {
       rule: strings.divisionRule(t),
       isCorrect: (c) => quotient(c) === t,
       explainWrong: (c) => strings.wrongQuotient(c, quotient(c), t),
+      describe: (c) => `= ${quotient(c)}`,
       correctAnswer: (r) => divisionMaking(r, t),
       wrongAnswer: (r) => {
         // Stay within the times tables: the answer is never above 9.

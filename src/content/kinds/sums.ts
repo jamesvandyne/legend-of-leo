@@ -20,6 +20,7 @@ export const sums: RoomKind = {
       rule: strings.sumsRule(t),
       isCorrect: (c) => total(c) === t,
       explainWrong: (c) => strings.wrongSum(c, total(c), t),
+      describe: (c) => `= ${total(c)}`,
       correctAnswer: (r) => sumMaking(r, t),
       wrongAnswer: (r) => {
         let v;

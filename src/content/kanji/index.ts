@@ -56,6 +56,17 @@ export function askableReadings(entry: KanjiEntry): string[] {
     .map(toHiragana);
 }
 
+/** The readings of a kanji taught in elementary school, in hiragana, with
+ *  okurigana written out (さげる for さ-げる): on readings first, as the
+ *  table lists them. Empty for a kanji with no data. */
+export function taughtReadings(kanji: string): string[] {
+  const entry = Object.values(kanjiByGrade).find((table) => table[kanji])?.[kanji];
+  if (!entry) return [];
+  const later = new Set(entry.later ?? []);
+  const readings = [...entry.on, ...entry.kun].filter((r) => !later.has(r)).map((r) => toHiragana(r).replace("-", ""));
+  return [...new Set(readings)];
+}
+
 /** Every way a kanji can be read, in hiragana: whole readings, kun stems
  *  without okurigana (い for い-きる) and later readings. A kanji with any
  *  of these must never be a wrong answer for that reading. */

@@ -48,6 +48,7 @@ export const subtraction: RoomKind<SubtractionOptions> = {
       rule: strings.subtractionRule(t),
       isCorrect: (c) => difference(c) === t,
       explainWrong: (c) => strings.wrongDifference(c, difference(c), t),
+      describe: (c) => `= ${difference(c)}`,
       correctAnswer: (r) => differenceMaking(r, t, level),
       wrongAnswer: (r) => {
         let v;

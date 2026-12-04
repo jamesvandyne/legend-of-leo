@@ -10,6 +10,9 @@ export interface Question {
   isCorrect(cell: string): boolean;
   /** Why a wrong answer is wrong. */
   explainWrong(cell: string): Bilingual;
+  /** What an answer really is, shown after the room to reinforce it: the
+   *  reading asked for or a kanji's readings, or a sum's result ("= 13"). */
+  describe(cell: string): string;
   /** A random answer that is correct. */
   correctAnswer(rng: Rng): string;
   /** A random answer that is wrong. */
@@ -30,4 +33,5 @@ export interface RoomContent {
   cells: string[];
   isCorrect(cell: string): boolean;
   explainWrong(cell: string): Bilingual;
+  describe(cell: string): string;
 }

@@ -11,6 +11,7 @@ import {
   sums,
   type RoomKind,
 } from "../../src/content";
+import { timesTableText } from "../../src/content/kinds/multiples";
 import type { Rng } from "../../src/rng";
 import { text, toPlain } from "../../src/text";
 
@@ -109,6 +110,7 @@ describe("generateRoom", () => {
       rule: { en: text`Munch even numbers`, ja: text`ぐうすうを食{た}べよう` },
       isCorrect: (c) => +c % 2 === 0,
       explainWrong: (c) => ({ en: text`${c} is odd`, ja: text`${c}はきすう` }),
+      describe: (c) => c,
       correctAnswer: () => "2",
       wrongAnswer: (r) => (r() < 0.5 ? "4" : "3"), // sometimes wrongly correct
     }),
@@ -142,6 +144,25 @@ describe("multiples", () => {
     const n = +room.key.slice(1);
     expect(room.isCorrect(String(n * 7))).toBe(true);
     expect(room.isCorrect(String(n * 7 + 1))).toBe(false);
+    expect(room.describe(String(n * 7))).toBe(`= ${n} × 7`);
+  });
+
+  it("describes a number by where it sits in the times table", () => {
+    expect(timesTableText(12, 3)).toBe("= 3 × 4");
+    expect(timesTableText(14, 3)).toBe("3 × 4 = 12, 3 × 5 = 15");
+    expect(timesTableText(2, 3)).toBe("3 × 1 = 3");
+  });
+});
+
+describe("kanji readings", () => {
+  it("describe a correct kanji by the reading asked, and a wrong one by its own readings", () => {
+    const room = generateRoom(kanjiReading, { grades: [1] }, seeded(16), 30, CORRECT);
+    const right = room.cells.find((c) => room.isCorrect(c))!;
+    const wrong = room.cells.find((c) => !room.isCorrect(c))!;
+    expect(room.describe(right)).toBe(room.key);
+    const readings = room.describe(wrong).replace("…", "").split("・");
+    expect(readings.length).toBeGreaterThan(0);
+    expect(readings).not.toContain(room.key);
   });
 });
 
@@ -152,6 +173,7 @@ describe("sums", () => {
     expect(room.isCorrect(`1+${t - 1}`)).toBe(true);
     expect(room.isCorrect(`1+${t}`)).toBe(false);
     expect(toPlain(room.explainWrong(`1+${t}`).en)).toContain(`= ${t + 1}`);
+    expect(room.describe(`1+${t}`)).toBe(`= ${t + 1}`);
   });
 });
 
@@ -162,6 +184,7 @@ describe("subtraction", () => {
     expect(room.isCorrect(`${t + 4}−4`)).toBe(true);
     expect(room.isCorrect(`${t + 5}−4`)).toBe(false);
     expect(toPlain(room.explainWrong(`${t + 5}−4`).en)).toContain(`= ${t + 1}`);
+    expect(room.describe(`${t + 5}−4`)).toBe(`= ${t + 1}`);
   });
 
   it("takes a single digit from at most 18 in grade 1", () => {
@@ -194,6 +217,7 @@ describe("division", () => {
     expect(room.isCorrect(`${t * 6}÷6`)).toBe(true);
     expect(room.isCorrect(`${(t + 1) * 6}÷6`)).toBe(false);
     expect(toPlain(room.explainWrong(`${(t + 1) * 6}÷6`).en)).toContain(`= ${t + 1}`);
+    expect(room.describe(`${(t + 1) * 6}÷6`)).toBe(`= ${t + 1}`);
   });
 
   it("stays within the times tables, with nothing left over", () => {
