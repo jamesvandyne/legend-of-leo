@@ -9,6 +9,15 @@ export interface Progress {
   readonly cleared: readonly string[];
   /** The grades chosen for kanji rooms. */
   readonly grades: readonly number[];
+  /** The best result in each map room and boss won since stars came in, by id. */
+  readonly records: Readonly<Record<string, RoomRecord>>;
+}
+
+/** The best a room has been played: the most stars, and the fastest win in
+ *  whole seconds. They may come from different plays. */
+export interface RoomRecord {
+  readonly stars: number;
+  readonly best: number;
 }
 
 /** The parts of localStorage this module uses, so tests can pass a fake. */
@@ -17,10 +26,11 @@ export type ProgressStorage = Pick<Storage, "getItem" | "setItem">;
 const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
-const VERSION = 1;
+/** Version 2 added records. A version 1 save loads with none. */
+const VERSION = 2;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades };
+  return { cleared: [], grades: defaultGrades, records: {} };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -38,17 +48,26 @@ export function loadProgress(
   const p = parse(saved);
   if (!p) return fresh;
   const grades = p.grades.filter((g) => availableGrades.includes(g));
-  return { cleared: p.cleared, grades: grades.length ? grades : fresh.grades };
+  return { ...p, grades: grades.length ? grades : fresh.grades };
 }
 
 function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
-  if (s.version !== VERSION) return null;
+  if (s.version !== 1 && s.version !== VERSION) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
-  return { cleared: s.cleared as string[], grades: s.grades as number[] };
+  const records = s.version === 1 ? {} : s.records;
+  if (!isRecords(records)) return null;
+  return { cleared: s.cleared as string[], grades: s.grades as number[], records };
+}
+
+function isRecords(v: unknown): v is Record<string, RoomRecord> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  return Object.values(v).every(
+    (r) => typeof r === "object" && r !== null && typeof r.stars === "number" && typeof r.best === "number",
+  );
 }
 
 /** Save progress. Fails quietly where storage is unavailable or full. */
@@ -58,6 +77,25 @@ export function saveProgress(storage: ProgressStorage | undefined, p: Progress):
   } catch {
     // Private browsing or a full disk: the game still works, it just forgets.
   }
+}
+
+/** Progress with a won room's result kept: its stars and time (whole
+ *  seconds) replace the record only where they are better. `newBest` says
+ *  whether the time beat an earlier best; a first win or a tie does not. */
+export function recordResult(
+  p: Progress,
+  roomId: string,
+  stars: number,
+  seconds: number,
+): { progress: Progress; newBest: boolean } {
+  const old = p.records[roomId];
+  const record: RoomRecord = old
+    ? { stars: Math.max(old.stars, stars), best: Math.min(old.best, seconds) }
+    : { stars, best: seconds };
+  return {
+    progress: { ...p, records: { ...p.records, [roomId]: record } },
+    newBest: old !== undefined && seconds < old.best,
+  };
 }
 
 /** Progress with a room marked cleared. Returns the same object if it already was. */
