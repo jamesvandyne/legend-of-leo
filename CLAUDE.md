@@ -38,6 +38,7 @@ A Vite + TypeScript project; `npm run build` makes one self-contained `dist/inde
 - `src/app`: the single game clock, grade selection, and where play goes when a room ends (`flow.ts`); `src/main.ts` wires it all together.
 - All six grades have kanji data, each checked against the official tables (see `notes/gradeN.md`).
 - `npm test` runs the Vitest suite in `tests/`.
+- Hosting: GitHub Pages at https://jamesvandyne.github.io/legend-of-leo/, published by `.github/workflows/deploy.yml` on every push to main (tests must pass).
 
 ## Next
 - Playtest the boss and the map with kids (boss HP, wave length, speed)
