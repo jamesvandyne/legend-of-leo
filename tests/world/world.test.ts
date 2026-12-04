@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bossConfig, burningTwist, defaultConfig } from "../../src/game";
 import {
   bossStatus,
   bossWave,
@@ -7,6 +8,7 @@ import {
   mapNews,
   regions,
   roomStatuses,
+  withTwist,
   volcano,
   type Region,
 } from "../../src/world";
@@ -90,6 +92,13 @@ describe("world map", () => {
     expect(bossStatus(volcano, rooms)).toBe("open");
     expect(bossStatus(volcano, [...rooms, "volcano-boss"])).toBe("cleared");
     expect([0, 1, 2, 3].map((w) => bossWave(volcano, w))).toEqual(["kanji", "math", "kanji", "math"]);
+  });
+
+  it("gives the volcano's rooms and boss burning answers, and nothing else", () => {
+    expect(withTwist(defaultConfig, volcano).burn).toEqual(burningTwist);
+    expect(withTwist(bossConfig, volcano)).toEqual({ ...bossConfig, burn: burningTwist });
+    expect(withTwist(defaultConfig, forest).burn).toBeNull();
+    expect(withTwist(defaultConfig, null).burn).toBeNull(); // free play
   });
 
   it("gives every room and boss in the world its own id", () => {

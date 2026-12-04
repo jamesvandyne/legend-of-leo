@@ -11,6 +11,9 @@ h1{font-size:20px;margin:4px}p{margin:4px}
 .gauge i{width:18px;height:12px;background:#0d1f15;border-radius:2px}.gauge i.on{background:#ffb52e}
 .gauge.full{box-shadow:0 0 8px 2px #ffe45c}.gauge.full i{background:#ffe45c}
 #grid button.swing{z-index:2}
+#grid button.burn{background:#ffb347;box-shadow:0 0 0 3px #ff6a1f,0 0 12px 4px #ff8c2a;animation:burn .5s ease-in-out infinite alternate}
+@keyframes burn{to{background:#ffd27a;box-shadow:0 0 0 3px #ff3d00,0 0 18px 6px #ffb347}}
+@media (prefers-reduced-motion:reduce){#grid button.burn{animation:none}}
 .swing .sword{transform-origin:17.5px 14px;animation:slash .6s ease-in-out}
 .swing::after{content:"";position:absolute;inset:-35%;border-radius:50%;border:5px solid transparent;border-top-color:#fff6a8;border-right-color:#ffd23f;pointer-events:none;animation:arc .6s ease-out forwards}
 @keyframes slash{25%{transform:rotate(-60deg)}60%,75%{transform:rotate(110deg)}}

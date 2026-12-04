@@ -49,7 +49,7 @@ export function createRoomView(
 
   function render(state: RoomState) {
     current = state;
-    const { cells, player, monster, hearts, streak, config, bossHp } = state;
+    const { cells, player, monster, hearts, streak, config, bossHp, glow } = state;
     const full = swordReady(state);
     const isBoss = bossHp !== null;
     const enemy = isBoss ? BOSS : MONSTER;
@@ -62,9 +62,13 @@ export function createRoomView(
         i === player && answer
           ? answer + PLAYER_OVER_ANSWER
           : answer + (i === player ? PLAYER : "") + (i === monster ? enemy : "");
+      b.classList.toggle("burn", i === glow?.cell);
       b.setAttribute(
         "aria-label",
-        (answer || "empty") + (i === player ? ", you" : "") + (i === monster ? enemyName : ""),
+        (answer || "empty") +
+          (i === glow?.cell ? ", glowing" : "") +
+          (i === player ? ", you" : "") +
+          (i === monster ? enemyName : ""),
       );
     });
     el.grid.classList.toggle("glow", full);

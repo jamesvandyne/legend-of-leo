@@ -1,5 +1,6 @@
 {
   "id": "volcano",
+  "twist": "burning",
   "rooms": [
     { "id": "volcano-1", "subject": "kanji" },
     { "id": "volcano-2", "subject": "math" },

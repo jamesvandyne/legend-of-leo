@@ -10,8 +10,8 @@ import { closest, farthestCorner, neighbor, neighbors, stepToward, type Dir } fr
 import { defaultConfig, type GameConfig } from "./config";
 
 export type { Dir } from "./board";
-export type { GameConfig } from "./config";
-export { bossConfig, defaultConfig } from "./config";
+export type { BurnConfig, GameConfig } from "./config";
+export { bossConfig, burningTwist, defaultConfig } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
@@ -41,6 +41,16 @@ export interface RoomState {
   readonly nextWalkAt: number;
   /** Game time of the next monster step. */
   readonly nextMonsterAt: number;
+  /** The square glowing before it swaps its answer, and the game time it
+   *  swaps, if one is glowing. */
+  readonly glow: Glow | null;
+  /** Game time when the next square starts to glow. */
+  readonly nextBurnAt: number;
+}
+
+export interface Glow {
+  cell: number;
+  endsAt: number;
 }
 
 export type Action =
@@ -61,7 +71,11 @@ export type GameEvent =
   | { type: "bossDefeated" }
   /** A boss room ran out of correct answers: call refillBoard() with a new question. */
   | { type: "boardCleared" }
-  | { type: "gameOver" };
+  | { type: "gameOver" }
+  /** A square started to glow. */
+  | { type: "burnStart"; cell: number }
+  /** The glowing square swapped its answer with another square. */
+  | { type: "burnSwap"; from: number; to: number };
 
 export interface StepResult {
   state: RoomState;
@@ -89,6 +103,8 @@ export function createRoom(
     walkTarget: null,
     nextWalkAt: now,
     nextMonsterAt: now + config.monsterStepMs,
+    glow: null,
+    nextBurnAt: config.burn ? now + config.burn.everyMs : Infinity,
   };
 }
 
@@ -105,14 +121,14 @@ export function swordReady(state: RoomState): boolean {
  *  positions, boss HP). Used when a boss room runs out of correct answers. */
 export function refillBoard(state: RoomState, rules: RoomRules): RoomState {
   if (state.over) return state;
-  return { ...state, cells: [...rules.cells], isCorrect: rules.isCorrect };
+  return { ...state, cells: [...rules.cells], isCorrect: rules.isCorrect, glow: null };
 }
 
 /** Apply one action. `now` is the current game time in ms. When nothing
  *  happens the same state object is returned, so callers can skip work. */
 export function step(state: RoomState, action: Action, now: number, rng: Rng): StepResult {
   if (state.over) return { state, events: [] };
-  if (action.type === "tick" && !walkDue(state, now) && now < state.nextMonsterAt) {
+  if (action.type === "tick" && !walkDue(state, now) && now < state.nextMonsterAt && !burnDue(state, now)) {
     return { state, events: [] };
   }
   const s: Draft = { ...state, cells: [...state.cells] };
@@ -137,8 +153,10 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
         while (s.nextMonsterAt <= now) s.nextMonsterAt += s.config.monsterStepMs;
         monsterStep(s, now, rng, events);
       }
+      if (burnDue(s, now) && !s.over) burnStep(s, now, rng, events);
       break;
   }
+  if (s.over) s.glow = null;
   return { state: s, events };
 }
 
@@ -146,6 +164,8 @@ type Draft = { -readonly [K in keyof RoomState]: RoomState[K] } & { cells: strin
 
 function moveTo(s: Draft, cell: number, now: number, events: GameEvent[]) {
   s.player = cell;
+  // Leo's square never swaps: stepping on the glow puts it out.
+  if (s.glow?.cell === cell) s.glow = null;
   checkContact(s, now, events);
 }
 
@@ -208,6 +228,34 @@ function checkContact(s: Draft, now: number, events: GameEvent[]) {
     events.push({ type: "caught" });
     loseHeart(s, events);
   }
+}
+
+const burnDue = (s: RoomState, now: number) => now >= (s.glow ? s.glow.endsAt : s.nextBurnAt);
+
+/** Uneaten squares other than Leo's and any given ones. */
+const uneaten = (s: Draft, ...not: number[]) =>
+  s.cells.flatMap((c, i) => (c && i !== s.player && !not.includes(i) ? [i] : []));
+
+/** Start a glow, or end one by swapping the glowing answer with another
+ *  uneaten square. A glow starts only when it has a square to swap with. */
+function burnStep(s: Draft, now: number, rng: Rng, events: GameEvent[]) {
+  const { everyMs, glowMs } = s.config.burn!;
+  if (!s.glow) {
+    s.nextBurnAt = now + everyMs;
+    const options = uneaten(s);
+    if (options.length < 2) return;
+    const cell = pick(rng, options);
+    s.glow = { cell, endsAt: now + glowMs };
+    events.push({ type: "burnStart", cell });
+    return;
+  }
+  const from = s.glow.cell;
+  s.glow = null;
+  const options = uneaten(s, from);
+  if (options.length === 0) return;
+  const to = pick(rng, options);
+  [s.cells[from], s.cells[to]] = [s.cells[to], s.cells[from]];
+  events.push({ type: "burnSwap", from, to });
 }
 
 function hitBoss(s: Draft, events: GameEvent[]) {

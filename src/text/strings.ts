@@ -143,6 +143,9 @@ export interface RegionText {
   /** Beating another region's boss opened this one. Regions open from the
    *  start need none. */
   opened?: Bilingual;
+  /** Explains the region's twist when one of its rooms starts. Regions with a
+   *  twist need one. */
+  twistHint?: Bilingual;
 }
 
 /** Each region's text, by region id. */
@@ -168,6 +171,10 @@ export const regionStrings: Readonly<Record<string, RegionText>> = {
       ja: text`火山{かざん}の部屋{へや}を全部{ぜんぶ}クリアしたよ！ボスはもうすぐ。`,
     },
     bossDefeated: { en: text`You beat the volcano boss!`, ja: text`火山{かざん}のボスをたおしたよ！` },
+    twistHint: {
+      en: text`Hot! A glowing answer will jump to another square.`,
+      ja: text`あつい！光{ひか}るこたえは、ほかのますにとぶよ。`,
+    },
     opened: { en: text`You can go to the Volcano now!`, ja: text`火山{かざん}に行{い}けるようになったよ！` },
   },
 };

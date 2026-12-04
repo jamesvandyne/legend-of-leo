@@ -140,6 +140,11 @@ describe("strings render as before", () => {
       "You beat the volcano boss! / <ruby>火山<rt>かざん</rt></ruby>のボスをたおしたよ！",
     ],
     [
+      "volcano twistHint",
+      inline(regionText("volcano").twistHint!),
+      "Hot! A glowing answer will jump to another square. / あつい！<ruby>光<rt>ひか</rt></ruby>るこたえは、ほかのますにとぶよ。",
+    ],
+    [
       "volcano opened",
       inline(regionText("volcano").opened!),
       "You can go to the Volcano now! / <ruby>火山<rt>かざん</rt></ruby>に<ruby>行<rt>い</rt></ruby>けるようになったよ！",
@@ -167,6 +172,7 @@ describe("string catalog", () => {
     }
     expect(() => placeName("nowhere")).toThrow();
     for (const p of overworld) if (p.kind === "region" && p.opensAfter) expect(regionText(p.id).opened).toBeDefined();
+    for (const r of regions) if (r.twist) expect(regionText(r.id).twistHint).toBeDefined();
     expect(() => regionText("nowhere")).toThrow();
   });
 

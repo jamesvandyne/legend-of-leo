@@ -2,7 +2,7 @@
 // boss. Regions are data: each JSON file in regions/ is picked up
 // automatically, and its place goes in overworld.json.
 
-import { defaultConfig } from "../game";
+import { burningTwist, defaultConfig, type GameConfig } from "../game";
 import overworldData from "./overworld.json";
 
 export type Subject = "kanji" | "math";
@@ -12,8 +12,13 @@ export interface MapRoom {
   subject: Subject;
 }
 
+/** A region's own rule for its rooms and boss. */
+export type Twist = "burning";
+
 export interface Region {
   id: string;
+  /** Applies to this region's rooms and boss, never to free play. */
+  twist?: Twist;
   rooms: MapRoom[];
   boss: {
     id: string;
@@ -126,6 +131,11 @@ export function mapNews(region: Region, cleared: readonly string[]): MapNews {
   const boss = bossStatus(region, cleared);
   if (boss === "open") return "bossWaiting";
   return boss === "comingSoon" ? "bossComingSoon" : "newRoomOpen";
+}
+
+/** A room's config with its region's twist, if any. Free play has no region. */
+export function withTwist(config: GameConfig, region: Region | null): GameConfig {
+  return { ...config, burn: region?.twist === "burning" ? burningTwist : null };
 }
 
 /** The subject of a boss wave, counting from 0. */

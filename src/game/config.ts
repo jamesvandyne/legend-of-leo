@@ -21,7 +21,21 @@ export interface GameConfig {
   /** Sword hits that beat the monster, or null for an ordinary room that
    *  is won by munching every correct answer. */
   bossHp: number | null;
+  /** The Volcano's burning answers, or null for rooms without them. */
+  burn: BurnConfig | null;
 }
+
+/** Every so often one uneaten square glows, then swaps its answer with
+ *  another uneaten square. */
+export interface BurnConfig {
+  /** Time from one glow starting to the next. */
+  everyMs: number;
+  /** How long a square glows before it swaps. */
+  glowMs: number;
+}
+
+/** Starting values, to tune with kids. */
+export const burningTwist: BurnConfig = { everyMs: 8000, glowMs: 4000 };
 
 export const defaultConfig: GameConfig = {
   hearts: 3,
@@ -34,6 +48,7 @@ export const defaultConfig: GameConfig = {
   playerStart: 0,
   monsterStart: SIZE - 1,
   bossHp: null,
+  burn: null,
 };
 
 /** A boss room: won by sword hits, not by clearing the board. */

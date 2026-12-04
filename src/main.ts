@@ -41,6 +41,7 @@ import {
   pieceGained,
   placesOpened,
   regions,
+  withTwist,
   type Place,
   type Region,
   type Subject,
@@ -188,9 +189,12 @@ function start() {
   room = newContent[subject](lastKey);
   lastKey = room.key;
   view.showRoom(room.rule, GRID_STYLE[subject]);
+  const region = route.kind === "free" ? null : route.region;
   const hearts = heartsFor(regions, progress.cleared);
-  state = createRoom(room, clock.now(), { ...(bossRegion ? bossConfig : defaultConfig), hearts });
-  view.say(bossRegion ? strings.bossIntro : strings.ready);
+  const config = withTwist({ ...(bossRegion ? bossConfig : defaultConfig), hearts }, region);
+  state = createRoom(room, clock.now(), config);
+  const hint = region && regionText(region.id).twistHint;
+  view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
   sound.music(bossRegion ? "boss" : "room");
   sound.play({ name: "start" });

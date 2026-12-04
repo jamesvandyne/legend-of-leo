@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bossConfig,
+  burningTwist,
   createRoom,
   defaultConfig,
   refillBoard,
@@ -304,5 +305,93 @@ describe("refillBoard", () => {
   it("leaves a finished room alone", () => {
     const over = run(room([0]), [munch]).state;
     expect(refillBoard(over, { cells: [], isCorrect })).toBe(over);
+  });
+});
+
+describe("burning answers", () => {
+  /** A Volcano room where the monster never moves, so only burning happens. */
+  function burnRoom(cells: string[]): RoomState {
+    const config = { ...defaultConfig, burn: burningTwist, monsterStepMs: 1e9 };
+    return createRoom({ cells, isCorrect }, 0, config);
+  }
+  const board = () => Array.from({ length: 30 }, (_, i) => (i % 2 ? "o" : "x"));
+  const tick: Action = { type: "tick" };
+
+  it("uses about 8s between glows and about 4s of glowing", () => {
+    expect(burningTwist).toEqual({ everyMs: 8000, glowMs: 4000 });
+  });
+
+  it("lights one uneaten square that is not Leo's after about 8s", () => {
+    const s = burnRoom(board());
+    expect(run(s, [tick], 7999).state.glow).toBeNull();
+    const r = run(s, [tick], 8000, seq(0));
+    expect(r.state.glow).toEqual({ cell: 1, endsAt: 12000 }); // the first square that isn't Leo's (0)
+    expect(r.events).toEqual([{ type: "burnStart", cell: 1 }]);
+  });
+
+  it("never lights an eaten square", () => {
+    const cells = board().map((c, i) => (i === 7 || i === 9 ? c : ""));
+    expect(run(burnRoom(cells), [tick], 8000, seq(0)).state.glow?.cell).toBe(7);
+  });
+
+  it("lights nothing when there is no other square to swap with", () => {
+    const cells = board().map((c, i) => (i === 0 || i === 7 ? c : "")); // Leo is on 0
+    const r = run(burnRoom(cells), [tick], 8000, seq(0));
+    expect(r.state.glow).toBeNull();
+    expect(r.events).toEqual([]);
+    expect(r.state.nextBurnAt).toBe(16000);
+  });
+
+  it("swaps the glowing answer with another uneaten square after about 4s, doing no harm", () => {
+    let s = run(burnRoom(board()), [tick], 8000, seq(0)).state; // square 1 ("o") glows
+    const r = run(s, [tick], 12000, seq(0)); // partner: first uneaten square not 0 or 1, so 2 ("x")
+    expect(r.events).toEqual([{ type: "burnSwap", from: 1, to: 2 }]);
+    expect(r.state.cells[1]).toBe("x");
+    expect(r.state.cells[2]).toBe("o");
+    expect(r.state.glow).toBeNull();
+    expect(r.state.hearts).toBe(s.hearts);
+    expect(goodLeft(r.state)).toBe(goodLeft(s));
+    s = r.state;
+    expect(run(s, [tick], 15999).state.glow).toBeNull();
+    expect(run(s, [tick], 16000, seq(0)).state.glow?.cell).toBe(1);
+  });
+
+  it("never swaps with Leo's square", () => {
+    let s = run(burnRoom(board()), [tick], 8000, seq(4.5 / 29)).state; // square 5 glows
+    s = run(s, [down], 9000).state; // Leo stands on square 6
+    // Partners are 0–4, 7, 8, …: the sixth one is 7. Counting Leo's square, it would be 6.
+    const r = run(s, [tick], 12000, seq(5.5 / 28));
+    expect(r.events).toEqual([{ type: "burnSwap", from: 5, to: 7 }]);
+    expect(r.state.cells[6]).toBe("x");
+  });
+
+  it("puts the glow out when Leo steps on it, so it swaps nothing", () => {
+    const glowing = run(burnRoom(board()), [tick], 8000, seq(0)).state; // square 1 glows
+    const standing = run(glowing, [right], 9000).state;
+    expect(standing.glow).toBeNull();
+    const r = run(standing, [tick], 12000, seq(0));
+    expect(r.events).toEqual([]);
+    expect(r.state.cells).toEqual(standing.cells);
+  });
+
+  it("puts the glow out when the room ends", () => {
+    const cells = board().map((c, i) => (i === 1 ? "o" : c === "o" ? "x" : c)); // only square 1 is correct
+    const glowing = run(burnRoom(cells), [tick], 8000, seq(2.5 / 29)).state; // square 3 glows
+    expect(glowing.glow?.cell).toBe(3);
+    const won = run(glowing, [right, munch], 9000);
+    expect(won.types).toContain("roomClear");
+    expect(won.state.glow).toBeNull();
+  });
+
+  it("never burns in rooms without the twist", () => {
+    const s = createRoom({ cells: board(), isCorrect }, 0, { ...defaultConfig, monsterStepMs: 1e9 });
+    const r = run(s, [tick], 100000, seq(0));
+    expect(r.state.glow).toBeNull();
+    expect(r.events).toEqual([]);
+  });
+
+  it("drops a glow in progress when a boss wave refills the board", () => {
+    const s = run(burnRoom(board()), [tick], 8000, seq(0)).state;
+    expect(refillBoard(s, { cells: board(), isCorrect }).glow).toBeNull();
   });
 });
