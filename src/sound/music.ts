@@ -3,7 +3,7 @@
 // the one before it and "." is a rest. "|" only marks bars for reading.
 // All tunes here are original.
 
-export type TrackName = "map" | "room" | "boss";
+export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss";
 export type Wave = "square" | "triangle" | "sawtooth" | "sine";
 
 export interface Voice {
@@ -81,7 +81,58 @@ export const tracks: Record<TrackName, Track> = {
       },
     ],
   },
+  // Driving and hot, in D minor, for a Volcano room.
+  volcanoRoom: {
+    bpm: 140,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.2,
+        notes:
+          "D5 - F5 - A5 G5 F5 E5 | D5 - A4 - C5 D5 - . | F5 - G5 A5 - G5 F5 D5 | E5 - C5 - D5 - - . | " +
+          "A5 - C6 - B5 A5 G5 F5 | G5 - E5 - F5 G5 A5 - | Bb5 - A5 G5 F5 - E5 F5 | D5 - A4 - D5 - - .",
+      },
+      {
+        wave: "triangle",
+        gain: 0.55,
+        notes:
+          "D2 . D3 D2 A2 . D3 . | C2 . C3 C2 G2 . C3 . | F2 . F3 F2 C3 . F3 . | C2 . C3 C2 G2 . C3 . | " +
+          "A2 . A3 A2 E3 . A3 . | C2 . C3 C2 G2 . C3 . | Bb1 . Bb2 Bb1 F2 . Bb2 . | D2 . D3 D2 A2 . D3 .",
+      },
+    ],
+  },
+  // The Volcano boss: fast, rumbling and dark.
+  volcanoBoss: {
+    bpm: 168,
+    voices: [
+      {
+        wave: "square",
+        gain: 0.2,
+        notes: "E5 F5 E5 B4 E5 F5 G5 F5 | E5 - B4 - C5 - B4 . | G5 F5 E5 D5 C5 D5 E5 F5 | E5 - B5 - E6 - E5 .",
+      },
+      {
+        wave: "sawtooth",
+        gain: 0.16,
+        notes:
+          "E2 E2 E3 E2 E2 E2 F3 E2 | C2 C2 C3 C2 B1 B1 B2 B1 | D2 D2 D3 D2 C2 C2 C3 C2 | E2 E2 E3 E2 E2 E2 E3 E2",
+      },
+    ],
+  },
 };
+
+/** Each region's room and boss music, by region id. */
+const REGION_MUSIC: Readonly<Record<string, Record<"room" | "boss", TrackName>>> = {
+  forest: { room: "room", boss: "boss" },
+  volcano: { room: "volcanoRoom", boss: "volcanoBoss" },
+};
+
+/** The music for a room or boss of a region. Free play (no region) uses the
+ *  forest's room music. */
+export function trackFor(kind: "room" | "boss", regionId: string | null): TrackName {
+  const music = REGION_MUSIC[regionId ?? "forest"];
+  if (!music) throw new Error(`No music for region "${regionId}"`);
+  return music[kind];
+}
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const NOTE = /^([A-G])(#|b)?(-?\d)$/;

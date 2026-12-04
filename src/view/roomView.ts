@@ -4,15 +4,16 @@
 import { goodLeft, swordReady, type GameEvent, type RoomState } from "../game";
 import { inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
-import { BOSS, MONSTER, PLAYER } from "./sprites";
+import { bossSprite, MONSTER, PLAYER } from "./sprites";
 
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
 
 export interface RoomView {
-  /** Start showing a new room. `gridStyle` is a CSS class for the squares. */
-  showRoom(rule: Bilingual, gridStyle: string): void;
+  /** Start showing a new room. `gridStyle` is a CSS class for the squares;
+   *  `regionId` picks the boss, and is null in free play. */
+  showRoom(rule: Bilingual, gridStyle: string, regionId: string | null): void;
   /** Show a new question in the same room, without interrupting animations. */
   showQuestion(rule: Bilingual, gridStyle: string): void;
   /** Draw the room after a game step, playing animations for its events. */
@@ -40,6 +41,8 @@ export function createRoomView(
     return b;
   });
   let current: RoomState | undefined;
+  /** The boss of the room's region. */
+  let boss = MONSTER;
   let swingTimer: ReturnType<typeof setTimeout> | undefined;
 
   function render(state: RoomState) {
@@ -47,7 +50,7 @@ export function createRoomView(
     const { cells, player, monster, hearts, streak, config, bossHp, glow } = state;
     const full = swordReady(state);
     const isBoss = bossHp !== null;
-    const enemy = isBoss ? BOSS : MONSTER;
+    const enemy = isBoss ? boss : MONSTER;
     const enemyName = isBoss ? ", boss" : ", monster";
     squares.forEach((b, i) => {
       // Leave the player's square alone mid-swing so the animation plays out.
@@ -90,7 +93,8 @@ export function createRoomView(
   }
 
   return {
-    showRoom(rule, gridStyle) {
+    showRoom(rule, gridStyle, regionId) {
+      boss = regionId ? bossSprite(regionId) : MONSTER;
       clearTimeout(swingTimer);
       squares.forEach((b) => b.classList.remove("swing"));
       this.showQuestion(rule, gridStyle);

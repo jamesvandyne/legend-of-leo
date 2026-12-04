@@ -1,9 +1,21 @@
-// The characters' pictures, as SVG strings.
+// The characters' pictures, as SVG strings. Each region's boss looks different.
 
-import bossSvg from "./sprites/boss.svg?raw";
+import forestBossSvg from "./sprites/boss.svg?raw";
 import monsterSvg from "./sprites/monster.svg?raw";
 import playerSvg from "./sprites/player.svg?raw";
+import volcanoBossSvg from "./sprites/volcano-boss.svg?raw";
 
 export const PLAYER = playerSvg.trim();
 export const MONSTER = monsterSvg.trim();
-export const BOSS = bossSvg.trim();
+
+const BOSSES: Readonly<Record<string, string>> = {
+  forest: forestBossSvg.trim(),
+  volcano: volcanoBossSvg.trim(),
+};
+
+/** A region's boss. Every region in the world must have one. */
+export function bossSprite(regionId: string): string {
+  const svg = BOSSES[regionId];
+  if (!svg) throw new Error(`No boss sprite for region "${regionId}"`);
+  return svg;
+}

@@ -28,6 +28,8 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <path d="M64 26L73 7H83L92 26Z" fill="#7a4a35"/>
 <path d="M73 7Q78 12 83 7L81 11Q78 13 75 11Z" fill="#ff7a2f"/>
 <path d="M76 6Q75 3 77.5 4Q78 2 80 3.5" stroke="#9a9a9a" stroke-width=".8" fill="none"/>
+<path d="M75.5 11Q74 16 71.5 24M79.5 11.5Q81 17 84.5 23M77.5 12Q77.8 18 77 25" stroke="#ff7a2f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+<g fill="#4a2c22"><path d="M62 26L64.5 23L67 26Z"/><path d="M89 26L91.5 22.5L94 26Z"/></g>
 <g fill="#2f6b3a"><path d="M4 69L8 57L12 69Z"/><path d="M12 73L16.5 59L21 73Z"/><path d="M26 71L30 60L34 71Z"/><path d="M33 75L36.5 64L40 75Z"/><path d="M2 75L5 66L8 75Z"/></g>
 <g fill="#5b3a24"><rect x="7.4" y="69" width="1.2" height="2"/><rect x="15.9" y="73" width="1.2" height="2"/><rect x="29.4" y="71" width="1.2" height="2"/></g>
 <ellipse cx="50" cy="41" rx="12" ry="5" fill="#5d9142"/>

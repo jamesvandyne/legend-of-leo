@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { frequency, parseVoice, tracks, voiceLength } from "../../src/sound/music";
+import { frequency, parseVoice, trackFor, tracks, voiceLength } from "../../src/sound/music";
+import { regions } from "../../src/world";
 
 describe("music", () => {
   it("knows note frequencies", () => {
@@ -25,5 +26,21 @@ describe("music", () => {
       expect(lengths[0] % 8).toBe(0);
       for (const v of track.voices) expect(parseVoice(v).length).toBeGreaterThan(0);
     }
+  });
+
+  it("gives the volcano its own room and boss music", () => {
+    expect(trackFor("room", "volcano")).toBe("volcanoRoom");
+    expect(trackFor("boss", "volcano")).toBe("volcanoBoss");
+  });
+
+  it("keeps the forest and free play music", () => {
+    expect(trackFor("room", "forest")).toBe("room");
+    expect(trackFor("boss", "forest")).toBe("boss");
+    expect(trackFor("room", null)).toBe("room");
+  });
+
+  it("has music for every region", () => {
+    for (const r of regions) for (const kind of ["room", "boss"] as const) expect(tracks[trackFor(kind, r.id)]).toBeDefined();
+    expect(() => trackFor("room", "nowhere")).toThrow();
   });
 });

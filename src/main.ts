@@ -17,6 +17,7 @@ import { bossConfig, createRoom, defaultConfig, refillBoard, step, type Action, 
 import { SIZE } from "./game/board";
 import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
+import { trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
 import { inline } from "./text";
@@ -117,8 +118,15 @@ function toggleSound(key: keyof SoundSettings) {
   showSoundSettings();
 }
 
+/** Give the page a region's look (styles.css keys on data-area), or the
+ *  usual look with null. */
+function setArea(regionId: string | null) {
+  document.body.dataset.area = regionId ?? "";
+}
+
 function showScene(next: Scene) {
   scene = next;
+  if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
   $("header").hidden = next === "title";
   $("world").hidden = next !== "world";
@@ -147,6 +155,7 @@ function enterPlace(place: Place) {
 
 function openMap() {
   showScene("map");
+  setArea(mapRegion.id);
   sound.music("map");
   sound.play({ name: "select" });
   mapView.render(mapRegion, progress.cleared);
@@ -188,15 +197,17 @@ function start() {
   $("mm").setAttribute("aria-pressed", String(subject === "math"));
   room = newContent[subject](lastKey);
   lastKey = room.key;
-  view.showRoom(room.rule, GRID_STYLE[subject]);
   const region = route.kind === "free" ? null : route.region;
+  const regionId = region?.id ?? null;
+  setArea(regionId);
+  view.showRoom(room.rule, GRID_STYLE[subject], regionId);
   const hearts = heartsFor(regions, progress.cleared);
   const config = withTwist({ ...(bossRegion ? bossConfig : defaultConfig), hearts }, region);
   state = createRoom(room, clock.now(), config);
   const hint = region && regionText(region.id).twistHint;
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
-  sound.music(bossRegion ? "boss" : "room");
+  sound.music(trackFor(bossRegion ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
 
