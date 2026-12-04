@@ -103,6 +103,8 @@ let wave = 0;
 const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
+/** Whether free play is paused: the clock stops and the room takes no input. */
+let paused = false;
 /** The answers munched this room, by question, for the end panel. */
 let answers: AnswerGroup[] = [];
 /** What was cleared before a boss win that earned something, so the world
@@ -151,8 +153,10 @@ function showScene(next: Scene) {
   if (next !== "room") setArea(null);
   $("title").hidden = next !== "title";
   $("quit").hidden = next !== "room";
+  setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
+  $("pause").hidden = !(next === "room" && route.kind === "free");
   $("room").hidden = next !== "room";
 }
 
@@ -241,7 +245,7 @@ function start() {
 }
 
 function dispatch(action: Action) {
-  if (scene !== "room") return;
+  if (scene !== "room" || paused) return;
   const result = step(state, action, clock.now(), rng);
   if (result.state === state) return;
   const previous = state;
@@ -391,7 +395,8 @@ const onButton = (id: string, action: () => void) => {
   };
 };
 
-bindKeyboard(window, dispatch, () => scene === "room" && !panel.isOpen());
+// While paused the keys are left alone, so Space or Enter presses Resume.
+bindKeyboard(window, dispatch, () => scene === "room" && !panel.isOpen() && !paused);
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
   e.preventDefault();
@@ -410,8 +415,27 @@ showSoundSettings();
 
 drawTitleArt($("title-art"));
 openTitle();
-clock.start(() => {
+/** Pause or resume free play. Pausing stops the game clock, so nothing in
+ *  the room moves or counts, and covers the board with a Resume button,
+ *  focused so Space or Enter resumes. */
+function setPaused(on: boolean) {
+  if (on === paused) return;
+  if (on && (scene !== "room" || route.kind !== "free" || state.over)) return;
+  paused = on;
+  if (on) clock.stop();
+  else clock.start(onFrame);
+  $("paused").hidden = !on;
+  $("pause").setAttribute("aria-pressed", String(on));
+  if (on) $("resume").focus();
+}
+
+onButton("pause", () => setPaused(!paused));
+onButton("resume", () => setPaused(false));
+
+clock.start(onFrame);
+
+function onFrame() {
   if (scene !== "room") return;
   dispatch({ type: "tick" });
   showTime();
-});
+}
