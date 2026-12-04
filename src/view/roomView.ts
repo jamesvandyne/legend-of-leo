@@ -2,7 +2,7 @@
 // Leo, and the sword swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
-import { clockText, inline, lines, stacked, toPlain, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { plain } from "./marks";
 import type { Tone } from "./messages";
@@ -11,9 +11,8 @@ import { bossSprite, MONSTER, PLAYER } from "./sprites";
 /** The player drawn see-through, so the answer under them stays readable. */
 const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
-/** How long a message bubble stays: a base time plus time to read each
- *  character of its English, up to a limit. */
-const BUBBLE_MS = { base: 2500, perChar: 45, max: 7000 };
+/** How long a message bubble stays. */
+const BUBBLE_MS = 2000;
 /** The gap between Leo's square and the bubble's tail, in px. */
 const BUBBLE_GAP = 10;
 /** One heart of the HUD's hearts and boss meter; CSS colours it. */
@@ -178,12 +177,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       void bubble.offsetWidth; // restart the pop-in animation
       bubble.classList.add("show");
       placeBubble();
-      const chars = messages.reduce((n, m) => n + toPlain(m.en).length, 0);
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(
-        () => bubble.classList.remove("show"),
-        Math.min(BUBBLE_MS.base + chars * BUBBLE_MS.perChar, BUBBLE_MS.max),
-      );
+      bubbleTimer = setTimeout(() => bubble.classList.remove("show"), BUBBLE_MS);
     },
     showTime(seconds) {
       if (seconds === shownSeconds) return;
