@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inline, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
-import { regionStrings, regionText, strings } from "../../src/text/strings";
+import { placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
 import { regions } from "../../src/world";
 
 describe("text", () => {
@@ -101,7 +101,7 @@ describe("strings render as before", () => {
       inline(strings.wrongSum("2+5", 7, 9), strings.gameOver),
       "Oops! 2+5 = 7, not 9. / ざんねん！2+5は 7だよ。 Game over. / ゲームオーバー",
     ],
-    ["forest name", inline(regionText("forest").name), "The Forest / <ruby>森<rt>もり</rt></ruby>"],
+    ["forest name", inline(placeName("forest")), "The Forest / <ruby>森<rt>もり</rt></ruby>"],
     [
       "forest bossWaiting",
       inline(regionText("forest").bossWaiting),
@@ -127,13 +127,18 @@ describe("string catalog", () => {
       key,
       typeof s === "function" ? (s as (...a: unknown[]) => Bilingual)("日", 2, 3) : s,
     ]),
+    ...Object.entries(placeNames).map(([id, s]): [string, Bilingual] => [`place ${id}`, s]),
     ...Object.entries(regionStrings).flatMap(([id, r]) =>
       Object.entries(r).map(([key, s]): [string, Bilingual] => [`${id}.${key}`, s]),
     ),
   ];
 
-  it("has text for every region in the world", () => {
-    for (const r of regions) expect(regionText(r.id).name).toBeDefined();
+  it("has a name and text for every region in the world", () => {
+    for (const r of regions) {
+      expect(() => placeName(r.id)).not.toThrow();
+      expect(() => regionText(r.id)).not.toThrow();
+    }
+    expect(() => placeName("nowhere")).toThrow();
     expect(() => regionText("nowhere")).toThrow();
   });
 

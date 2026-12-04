@@ -1,7 +1,7 @@
 // Draws a region of the world map: a path of room nodes ending in the boss.
 
 import { inline } from "../text";
-import { regionText, strings } from "../text/strings";
+import { placeName, strings } from "../text/strings";
 import { bossStatus, roomStatuses, type Region } from "../world";
 import { markHtml, NOTE, plain, type MapStatus } from "./marks";
 
@@ -28,7 +28,7 @@ export function createMapView(
 
   return {
     render(region, cleared) {
-      heading.innerHTML = inline(regionText(region.id).name);
+      heading.innerHTML = inline(placeName(region.id));
       list.innerHTML = "";
       const statuses = roomStatuses(region, cleared);
       region.rooms.forEach((room, i) => {

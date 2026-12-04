@@ -103,9 +103,20 @@ export type StaticStringKey = {
   [K in keyof typeof strings]: (typeof strings)[K] extends Bilingual ? K : never;
 }[keyof typeof strings];
 
-/** Text that differs by region: its name and what is said about its boss. */
+/** Each place's name, by place id (a region's place shares its id). */
+export const placeNames: Readonly<Record<string, Bilingual>> = {
+  forest: { en: text`The Forest`, ja: text`森{もり}` },
+};
+
+/** A place's name. Every place must have one. */
+export function placeName(placeId: string): Bilingual {
+  const name = placeNames[placeId];
+  if (!name) throw new Error(`No name for place "${placeId}"`);
+  return name;
+}
+
+/** Text that differs by region: what is said about its boss. */
 export interface RegionText {
-  name: Bilingual;
   /** Every room is cleared and the boss is open on the map. */
   bossWaiting: Bilingual;
   /** Every room is cleared but the boss is not built yet. */
@@ -116,7 +127,6 @@ export interface RegionText {
 /** Each region's text, by region id. */
 export const regionStrings: Readonly<Record<string, RegionText>> = {
   forest: {
-    name: { en: text`The Forest`, ja: text`森{もり}` },
     bossWaiting: {
       en: text`You cleared every room in the forest! The boss is waiting on the map.`,
       ja: text`森{もり}の部屋{へや}を全部{ぜんぶ}クリアしたよ！地図{ちず}でボスがまっているよ。`,
