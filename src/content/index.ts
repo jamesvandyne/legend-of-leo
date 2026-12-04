@@ -9,6 +9,7 @@ export type { Question, RoomContent, RoomKind } from "./types";
 export { availableGrades } from "./kanji";
 export { kanjiReading, type KanjiReadingOptions } from "./kinds/kanjiReading";
 export { multiples } from "./kinds/multiples";
+export { subtraction, type SubtractionOptions } from "./kinds/subtraction";
 export { sums } from "./kinds/sums";
 
 /** Wrong answers redrawn before deciding a kind is broken. */

@@ -140,6 +140,16 @@ export const strings = {
     en: text`Oops! ${sum} = ${actual}, not ${total}.`,
     ja: text`ざんねん！${sum}は ${actual}だよ。`,
   }),
+
+  // Subtraction rooms
+  subtractionRule: (total: number) => ({
+    en: text`Munch every subtraction that makes ${total}`,
+    ja: text`答{こた}えが${total}になる引{ひ}き算{ざん}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  wrongDifference: (difference: string, actual: number, total: number) => ({
+    en: text`Oops! ${difference} = ${actual}, not ${total}.`,
+    ja: text`ざんねん！${difference}は ${actual}だよ。`,
+  }),
 } satisfies Record<string, Bilingual | ((...args: never[]) => Bilingual)>;
 
 /** Keys of the strings that take no parameters, for use from HTML. */

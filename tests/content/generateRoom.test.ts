@@ -5,6 +5,7 @@ import {
   kanjiReading,
   multiples,
   oneOf,
+  subtraction,
   sums,
   type RoomKind,
 } from "../../src/content";
@@ -29,6 +30,8 @@ const kinds: { kind: RoomKind<any>; options: unknown }[] = [
   { kind: kanjiReading, options: { grades: [1] } },
   { kind: multiples, options: undefined },
   { kind: sums, options: undefined },
+  { kind: subtraction, options: { grade: 1 } },
+  { kind: subtraction, options: { grade: 2 } },
 ];
 
 describe.each(kinds)("$kind.id rooms", ({ kind, options }) => {
@@ -144,5 +147,37 @@ describe("sums", () => {
     expect(room.isCorrect(`1+${t - 1}`)).toBe(true);
     expect(room.isCorrect(`1+${t}`)).toBe(false);
     expect(toPlain(room.explainWrong(`1+${t}`).en)).toContain(`= ${t + 1}`);
+  });
+});
+
+describe("subtraction", () => {
+  it("accepts subtractions that make the target and rejects the rest", () => {
+    const room = generateRoom(subtraction, { grade: 1 }, seeded(9), 30, CORRECT);
+    const t = +room.key.slice(1);
+    expect(room.isCorrect(`${t + 4}−4`)).toBe(true);
+    expect(room.isCorrect(`${t + 5}−4`)).toBe(false);
+    expect(toPlain(room.explainWrong(`${t + 5}−4`).en)).toContain(`= ${t + 1}`);
+  });
+
+  it("takes a single digit from at most 18 in grade 1", () => {
+    const rng = seeded(10);
+    for (let i = 0; i < 200; i++) {
+      for (const cell of generateRoom(subtraction, { grade: 1 }, rng, 30, CORRECT).cells) {
+        const [a, b] = cell.split("−").map(Number);
+        expect(a).toBeLessThanOrEqual(18);
+        expect(b).toBeGreaterThanOrEqual(1);
+        expect(b).toBeLessThanOrEqual(9);
+        expect(a - b).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("asks for answers from 10 to 20 in grade 2 and up", () => {
+    const rng = seeded(13);
+    for (let i = 0; i < 200; i++) {
+      const t = +generateRoom(subtraction, { grade: 4 }, rng, 30, CORRECT).key.slice(1);
+      expect(t).toBeGreaterThanOrEqual(10);
+      expect(t).toBeLessThanOrEqual(20);
+    }
   });
 });
