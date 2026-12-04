@@ -84,7 +84,7 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 /* The panel when a room ends: a card over a dimmed room. */
 .panel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:12px;background:#0d1f15b3}
 .panel[hidden]{display:none}
-.panel .card{width:min(420px,100%);background:#fdf6dc;color:#2b2b2b;border:5px solid #c99a3b;border-radius:12px;padding:12px 12px 16px;animation:pop .3s ease-out}
+.panel .card{box-sizing:border-box;width:min(420px,100%);background:#fdf6dc;color:#2b2b2b;border:5px solid #c99a3b;border-radius:12px;padding:12px 12px 16px;animation:pop .3s ease-out}
 .panel .card.win{box-shadow:0 0 24px 6px #ffe45c}
 .panel .card.lose{border-color:#7a5a8a}
 .panel h2{margin:4px 0 8px;font-size:26px;line-height:1.6}
