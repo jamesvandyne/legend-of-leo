@@ -10,6 +10,8 @@ import {
   defaultConfig,
   needsNewQuestion,
   refillBoard,
+  roomTime,
+  wholeSeconds,
   scatter,
   goodLeft,
   step,
@@ -627,5 +629,59 @@ describe("ice placement", () => {
       expect(ice).not.toContain(29);
       expect(allReachable(B, ice, 0)).toBe(true);
     }
+  });
+});
+
+describe("room time", () => {
+  const tick: Action = { type: "tick" };
+  const at = (state: RoomState, action: Action, now: number) => step(state, action, now, seq()).state;
+
+  it("does not start until Leo's first move or munch", () => {
+    const s = at(room([1]), tick, 500);
+    expect(roomTime(s, 900)).toBe(0);
+    expect(roomTime(at(s, right, 1000), 3500)).toBe(2500);
+    expect(roomTime(at(s, munch, 1000), 3500)).toBe(2500);
+    expect(roomTime(at(s, { type: "walkTo", cell: 3 }, 1000), 3500)).toBe(2500);
+  });
+
+  it("keeps counting from the first action, not later ones", () => {
+    const s = at(at(room([1, 2]), right, 1000), right, 2000);
+    expect(roomTime(s, 4000)).toBe(3000);
+  });
+
+  it("stops when the room is cleared", () => {
+    const s = at(at(room([1]), right, 1000), munch, 4200);
+    expect(s.over).toBe(true);
+    expect(roomTime(s, 9000)).toBe(3200);
+  });
+
+  it("stops when the last heart is lost", () => {
+    const s = at(at(room([1], { hearts: 1 }), munch, 1000), right, 9000);
+    expect(s.over).toBe(true);
+    expect(roomTime(s, 20000)).toBe(0);
+    const later = at(at(room([5], { hearts: 1 }), right, 1000), munch, 2500);
+    expect(later.over).toBe(true);
+    expect(roomTime(later, 20000)).toBe(1500);
+  });
+
+  it("stops when the monster takes the last heart", () => {
+    const s = at(room([5], { hearts: 1, monster: 2 }), right, 1000);
+    expect(s.over).toBe(false);
+    const caught = at(s, right, 1700);
+    expect(caught.over).toBe(true);
+    expect(roomTime(caught, 9000)).toBe(700);
+  });
+
+  it("stops when the boss is beaten", () => {
+    const boss = room([5], { bossHp: 1, streak: base.swordStreak, monster: 2 });
+    const s = at(at(boss, right, 1000), right, 2000);
+    expect(s.over).toBe(true);
+    expect(roomTime(s, 9000)).toBe(1000);
+  });
+});
+
+describe("wholeSeconds", () => {
+  it("rounds a time down to whole seconds", () => {
+    expect([0, 999, 1000, 83_999].map(wholeSeconds)).toEqual([0, 0, 1, 83]);
   });
 });

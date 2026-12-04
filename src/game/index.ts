@@ -60,6 +60,12 @@ export interface RoomState {
   readonly nextBurnAt: number;
   /** Game time until which Leo is wading in deep water and cannot step out. */
   readonly wadeUntil: number;
+  /** Game time of Leo's first move or munch, when the room's clock starts,
+   *  or null before it. */
+  readonly startedAt: number | null;
+  /** Game time the room ended (won or lost), when its clock stops, or null
+   *  while it is still being played. */
+  readonly endedAt: number | null;
 }
 
 export interface Glow {
@@ -122,7 +128,22 @@ export function createRoom(
     glow: null,
     nextBurnAt: config.burn ? now + config.burn.everyMs : Infinity,
     wadeUntil: 0,
+    startedAt: null,
+    endedAt: null,
   };
+}
+
+/** How long the room has been played at game time `now`, in ms: from Leo's
+ *  first move or munch until the room ended, or until `now`. */
+export function roomTime(state: RoomState, now: number): number {
+  if (state.startedAt === null) return 0;
+  return (state.endedAt ?? now) - state.startedAt;
+}
+
+/** A time in whole seconds, rounded down: what the player sees, and what a
+ *  best time is compared by. */
+export function wholeSeconds(ms: number): number {
+  return Math.floor(ms / 1000);
 }
 
 /** `count` different random squares, never one in `avoid`: where a room's
@@ -218,6 +239,7 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
   }
   const s: Draft = { ...state, cells: [...state.cells] };
   const events: GameEvent[] = [];
+  if (action.type !== "tick") s.startedAt ??= now;
   switch (action.type) {
     case "move": {
       const n = neighbor(s.config.board, s.player, action.dir);
@@ -248,7 +270,10 @@ export function step(state: RoomState, action: Action, now: number, rng: Rng): S
       if (burnDue(s, now) && !s.over) burnStep(s, now, rng, events);
       break;
   }
-  if (s.over) s.glow = null;
+  if (s.over) {
+    s.glow = null;
+    s.endedAt = now;
+  }
   return { state: s, events };
 }
 
