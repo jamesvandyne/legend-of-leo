@@ -2,7 +2,7 @@
 // swing animation. It reads game state and events and never changes them.
 
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
-import { inline, lines, stacked, type Bilingual } from "../text";
+import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
 
@@ -21,11 +21,14 @@ export interface RoomView {
   update(previous: RoomState, state: RoomState, events: readonly GameEvent[]): void;
   render(state: RoomState): void;
   say(...messages: Bilingual[]): void;
+  /** Show how long the room has been played, in whole seconds. */
+  showTime(seconds: number): void;
 }
 
 export interface RoomViewElements {
   grid: HTMLElement;
   hud: HTMLElement;
+  clock: HTMLElement;
   rule: HTMLElement;
   message: HTMLElement;
 }
@@ -36,6 +39,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
   /** The boss of the room's region. */
   let boss = MONSTER;
   let swingTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The time on show, so the clock is only redrawn when it changes. */
+  let shownSeconds: number | undefined;
 
   function render(state: RoomState) {
     current = state;
@@ -121,6 +126,11 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
     render,
     say(...messages) {
       el.message.innerHTML = lines(...messages);
+    },
+    showTime(seconds) {
+      if (seconds === shownSeconds) return;
+      shownSeconds = seconds;
+      el.clock.textContent = `⏱️ ${clockText(seconds)}`;
     },
   };
 }

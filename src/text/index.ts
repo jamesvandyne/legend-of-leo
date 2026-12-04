@@ -69,3 +69,8 @@ export function lines(...messages: Bilingual[]): string {
 export function stacked(m: Bilingual): string {
   return `${toHtml(m.en)}<br>${toHtml(m.ja)}`;
 }
+
+/** A time in whole seconds as a clock shows it: 83 becomes "1:23". */
+export function clockText(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}

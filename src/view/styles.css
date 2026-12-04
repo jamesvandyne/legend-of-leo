@@ -82,3 +82,4 @@ body[data-area=ice] #grid button{border-color:#a9c6dc;background:#fbfdff;color:#
 body[data-area=ice] #grid button.ice{border-color:#3f8fc0;background:#a8dcfa linear-gradient(135deg,transparent 30%,#fff 36%,transparent 42%,transparent 58%,#fff 62%,transparent 66%);color:#0f2a3d}
 body[data-area=ice] .path li+li::before{background:#9fe0ff}
 body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap}

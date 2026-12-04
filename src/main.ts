@@ -20,11 +20,13 @@ import {
   defaultConfig,
   needsNewQuestion,
   refillBoard,
+  roomTime,
   sizeOf,
   step,
   type Action,
   type GameConfig,
   type RoomState,
+  wholeSeconds,
 } from "./game";
 import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
@@ -114,7 +116,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
 gradePicker.show(grades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
-const view = createRoomView({ grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") }, tap);
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), rule: $("rule"), message: $("msg") }, tap);
 
 /** Show the sound buttons as pressed when that sound is on. */
 function showSoundSettings() {
@@ -219,6 +221,7 @@ function start() {
   const hint = region && regionText(region.id).twistHint;
   view.say(bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
   view.render(state);
+  showTime();
   sound.music(trackFor(bossRegion ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
@@ -288,6 +291,11 @@ function recordClear() {
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
 }
 
+/** Show the room's clock, which runs from Leo's first move or munch. */
+function showTime() {
+  view.showTime(wholeSeconds(roomTime(state, clock.now())));
+}
+
 const munch = () => dispatch({ type: "munch" });
 
 /** Tapping a square walks there; tapping your own square stops walking and munches. */
@@ -326,4 +334,8 @@ $("eat").onclick = munch;
 
 drawTitleArt($("title-art"));
 openTitle();
-clock.start(() => dispatch({ type: "tick" }));
+clock.start(() => {
+  if (scene !== "room") return;
+  dispatch({ type: "tick" });
+  showTime();
+});

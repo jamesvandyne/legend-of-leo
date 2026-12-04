@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inline, lines, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
+import { clockText, inline, lines, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
 import { placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
 import { overworld, regions } from "../../src/world";
 
@@ -219,5 +219,11 @@ describe("string catalog", () => {
 
   it.each(all)("%s keeps furigana out of the English", (_, s) => {
     expect(toHtml(s.en)).not.toContain("<ruby>");
+  });
+});
+
+describe("clockText", () => {
+  it("shows whole seconds as minutes and two-digit seconds", () => {
+    expect([0, 9, 83, 600, 3725].map(clockText)).toEqual(["0:00", "0:09", "1:23", "10:00", "62:05"]);
   });
 });
