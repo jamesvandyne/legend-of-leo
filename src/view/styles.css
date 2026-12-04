@@ -50,3 +50,7 @@ h2{font-size:22px;margin:12px 0 4px}
 .place.cleared{background:#8fcf6a;border-color:#3e7d46}
 .place[aria-disabled=true]{opacity:.7;color:#555;cursor:default}
 .place .mark{position:absolute;right:-10px;top:-10px;font-size:16px}
+.lantern{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 8px;font-weight:700}
+.lantern svg{width:52px;height:68px}
+.lantern .pane{fill:#2c3d33}
+.lantern .pane.lit{fill:#ffd23f;filter:drop-shadow(0 0 1.5px #ffe45c)}

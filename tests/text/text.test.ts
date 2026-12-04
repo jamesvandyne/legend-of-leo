@@ -153,6 +153,15 @@ describe("string catalog", () => {
     );
   });
 
+  it("tells about lantern pieces with the count", () => {
+    expect(inline(strings.pieceGained(2, 4))).toBe(
+      "You found a lantern piece! That's 2 of 4. / ランタンのかけらを<ruby>見<rt>み</rt></ruby>つけた！4こ<ruby>中<rt>ちゅう</rt></ruby>2こ<ruby>目<rt>め</rt></ruby>だよ。",
+    );
+    expect(inline(strings.lanternLabel(1, 4))).toBe(
+      "Lantern pieces: 1 of 4 / ランタンのかけら：4こ<ruby>中<rt>ちゅう</rt></ruby>1こ",
+    );
+  });
+
   it.each(all)("%s has well-formed furigana markup", (_, s) => {
     for (const html of [toHtml(s.en), toHtml(s.ja)]) expect(html).not.toMatch(/[{}]/);
   });

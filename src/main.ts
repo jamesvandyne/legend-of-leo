@@ -37,6 +37,7 @@ import {
   heartsFor,
   mapNews,
   overworld,
+  pieceGained,
   regions,
   type Place,
   type Region,
@@ -91,7 +92,7 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   gradePicker.show(grades);
 });
 gradePicker.show(grades);
-const overworldView = createOverworldView($("places"), enterPlace);
+const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const view = createRoomView(
   { grid: $("grid"), hud: $("hud"), rule: $("rule"), message: $("msg") },
@@ -229,7 +230,8 @@ function nextWave() {
 }
 
 /** Save a cleared map room or boss. Returns what to tell the player about
- *  the map, or about a heart container won by a first boss win. */
+ *  the map, or about the heart container and lantern piece won by a first
+ *  boss win. */
 function recordClear() {
   if (route.kind === "free") return [];
   const before = progress;
@@ -238,7 +240,11 @@ function recordClear() {
   saveProgress(storage, progress);
   if (route.kind === "boss") {
     const hearts = heartGained(regions, before.cleared, progress.cleared);
-    return hearts ? [strings.heartGained(hearts)] : [];
+    const pieces = pieceGained(overworld, before.cleared, progress.cleared);
+    return [
+      ...(hearts ? [strings.heartGained(hearts)] : []),
+      ...(pieces ? [strings.pieceGained(pieces.found, pieces.total)] : []),
+    ];
   }
   return [mapNewsMessage(mapNews(route.region, progress.cleared), regionText(route.region.id))];
 }

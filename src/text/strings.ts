@@ -55,6 +55,14 @@ export const strings = {
     en: text`You got a heart container! Now you have ${hearts} hearts.`,
     ja: text`ハートのうつわを手{て}に入{い}れた！ハートが${hearts}つになったよ。`,
   }),
+  pieceGained: (pieces: number, total: number) => ({
+    en: text`You found a lantern piece! That's ${pieces} of ${total}.`,
+    ja: text`ランタンのかけらを見{み}つけた！${total}こ中{ちゅう}${pieces}こ目{め}だよ。`,
+  }),
+  lanternLabel: (pieces: number, total: number) => ({
+    en: text`Lantern pieces: ${pieces} of ${total}`,
+    ja: text`ランタンのかけら：${total}こ中{ちゅう}${pieces}こ`,
+  }),
   newWave: {
     en: text`New answers! Fill your sword again.`,
     ja: text`新{あたら}しいこたえが出{で}たよ！もう一度{いちど}剣{けん}を光{ひか}らせよう！`,

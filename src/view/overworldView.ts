@@ -1,8 +1,8 @@
 // Draws the overworld: a picture of the world with a button on each place.
 
 import { inline, stacked } from "../text";
-import { placeName } from "../text/strings";
-import { placeStatus, type Place } from "../world";
+import { placeName, strings } from "../text/strings";
+import { foundPieces, lanternCount, lanternPieces, placeStatus, type Place } from "../world";
 import { markHtml, NOTE, plain } from "./marks";
 
 /** Where each place's label sits on the picture, below its landmark, as
@@ -35,15 +35,36 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <path d="M48.3 40V36Q50 34 51.7 36V40Z" fill="#3b3e46"/>
 </svg>`;
 
+/** The lantern: a handle, a cap, a glass pane for each piece (lit once
+ *  found) and a base. `found` names the places whose piece is found, for
+ *  screen readers. */
+function lanternSvg(pieces: readonly boolean[], found: string): string {
+  const step = 26 / pieces.length;
+  const panes = pieces
+    .map((lit, i) => `<rect class="pane${lit ? " lit" : ""}" x="${7 + i * step}" y="17" width="${step - 1}" height="22" rx="1"/>`)
+    .join("");
+  const label = found ? `role="img" aria-label="${found}"` : `aria-hidden="true"`;
+  return `<svg viewBox="0 0 40 52" ${label}>
+<path d="M13 9Q20 0 27 9" stroke="#c99a3b" stroke-width="2.2" fill="none"/>
+<path d="M9 15L13 9H27L31 15Z" fill="#8a5a2b"/>
+<rect x="5" y="15" width="30" height="26" rx="2" fill="#5b3a24"/>
+${panes}
+<path d="M7 41H33L30 47H10Z" fill="#8a5a2b"/>
+</svg>`;
+}
+
 export interface OverworldView {
   /** Draw the places, and put keyboard focus on the first one that can be entered. */
   render(places: readonly Place[], cleared: readonly string[]): void;
 }
 
-export function createOverworldView(container: HTMLElement, onPick: (place: Place) => void): OverworldView {
+export function createOverworldView(
+  { picture, lantern }: { picture: HTMLElement; lantern: HTMLElement },
+  onPick: (place: Place) => void,
+): OverworldView {
   return {
     render(places, cleared) {
-      container.innerHTML = PICTURE;
+      picture.innerHTML = PICTURE;
       let first: HTMLButtonElement | undefined;
       for (const place of places) {
         const status = placeStatus(place, cleared);
@@ -61,10 +82,14 @@ export function createOverworldView(container: HTMLElement, onPick: (place: Plac
         b.innerHTML = `${stacked(name)}${note}${markHtml(status)}`;
         b.setAttribute("aria-label", plain(name, ...NOTE[status]));
         if (playable) b.onclick = () => onPick(place);
-        container.append(b);
+        picture.append(b);
         if (playable) first ??= b;
       }
       first?.focus();
+      const { found, total } = lanternCount(places, cleared);
+      const foundNames = plain(...foundPieces(places, cleared).map((p) => placeName(p.id)));
+      const svg = lanternSvg(lanternPieces(places, cleared), foundNames);
+      lantern.innerHTML = `${svg}<span>${inline(strings.lanternLabel(found, total))}</span>`;
     },
   };
 }

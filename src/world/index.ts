@@ -128,3 +128,41 @@ export function heartGained(
   const hearts = heartsFor(regions, after);
   return hearts > heartsFor(regions, before) ? hearts : null;
 }
+
+/** The places that each hold a lantern piece: every boss place on the
+ *  overworld, which is every place but the final area. */
+function piecePlaces(places: readonly Place[]): Place[] {
+  return places.filter((p) => p.kind !== "final");
+}
+
+/** Which lantern pieces are collected, one per boss place in overworld order.
+ *  A piece is collected once that place's boss is beaten, so older saves
+ *  need no change. */
+export function lanternPieces(places: readonly Place[], cleared: readonly string[]): boolean[] {
+  return piecePlaces(places).map((p) => placeStatus(p, cleared) === "cleared");
+}
+
+export interface LanternCount {
+  found: number;
+  total: number;
+}
+
+export function lanternCount(places: readonly Place[], cleared: readonly string[]): LanternCount {
+  const pieces = lanternPieces(places, cleared);
+  return { found: pieces.filter(Boolean).length, total: pieces.length };
+}
+
+/** The new count if going from `before` to `after` found a piece, or null. */
+export function pieceGained(
+  places: readonly Place[],
+  before: readonly string[],
+  after: readonly string[],
+): LanternCount | null {
+  const now = lanternCount(places, after);
+  return now.found > lanternCount(places, before).found ? now : null;
+}
+
+/** The places whose lantern piece is found, in overworld order. */
+export function foundPieces(places: readonly Place[], cleared: readonly string[]): Place[] {
+  return piecePlaces(places).filter((p) => placeStatus(p, cleared) === "cleared");
+}
