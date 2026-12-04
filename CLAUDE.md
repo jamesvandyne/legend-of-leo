@@ -3,6 +3,7 @@
 ## Decisions
 - Audience: kids aged 8-10. Runs in a web browser.
 - Zelda-inspired 16-bit adventure feel, using only original art and names (no Nintendo characters or assets).
+- Leo is a little boy with shaggy dark-brown hair and a fringe, ears that stick out, light skin, round eyes and a simple smile. He wears an original adventurer outfit (blue hooded cloak, rust tunic, belt and pouch, boots, round shield) with a sword. Not green and no pointed cap, so it never looks like Link.
 - Content: math (multiples, sums; later differences, times tables) and Japanese kanji **readings**.
 - Kanji are grouped and selectable by school grade (kyoiku kanji: 80/160/200/202/193/191). Several grades can be selected.
 - A reading room accepts readings taught up to the highest selected grade. Distractors must never also be correct.
