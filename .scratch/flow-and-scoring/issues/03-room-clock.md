@@ -8,11 +8,13 @@ This ticket shows the clock only. Best times next to it, and on the win panel, c
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Map rooms, bosses and free-play rooms show a clock that stays at `0:00` until Leo's first move or munch, then counts up in whole seconds.
-- [ ] The clock stops at the moment of the winning munch, the last boss hit, or the last heart lost.
-- [ ] The room's final time is part of the game state, with tests for when it starts and stops.
-- [ ] The time formatting (`m:ss`, whole seconds, rounded down) is a pure function with tests.
+- [x] Map rooms, bosses and free-play rooms show a clock that stays at `0:00` until Leo's first move or munch, then counts up in whole seconds.
+- [x] The clock stops at the moment of the winning munch, the last boss hit, or the last heart lost.
+- [x] The room's final time is part of the game state, with tests for when it starts and stops.
+- [x] The time formatting (`m:ss`, whole seconds, rounded down) is a pure function with tests.
 
 ## Comments
+
+Done. `RoomState` has `startedAt` (set by the first non-tick action) and `endedAt` (set when the room ends). `roomTime(state, now)` and `wholeSeconds(ms)` are in `src/game`, and `clockText(seconds)` in `src/text`. The clock is its own `#clock` element beside the HUD, redrawn from the game clock's tick only when the second changes.
