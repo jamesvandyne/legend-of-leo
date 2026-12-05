@@ -83,6 +83,13 @@ body[data-area=ice] #grid button{border-color:#a9c6dc;background:#fbfdff;color:#
 body[data-area=ice] #grid button.ice{border-color:#3f8fc0;background:#a8dcfa linear-gradient(135deg,transparent 30%,#fff 36%,transparent 42%,transparent 58%,#fff 62%,transparent 66%);color:#0f2a3d}
 body[data-area=ice] .path li+li::before{background:#9fe0ff}
 body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
+/* The Ink King: his rim and glow take the colour of his fight's phase. */
+#grid .ink .rim{stroke:var(--ink-tint,#d8d4f0)}
+#grid .ink{filter:drop-shadow(0 0 2px var(--ink-tint,transparent))}
+body[data-phase=forest]{--ink-tint:#8fe06a}
+body[data-phase=volcano]{--ink-tint:#ff8c2a}
+body[data-phase=sea]{--ink-tint:#3fd0c8}
+body[data-phase=ice]{--ink-tint:#bfe8ff}
 .clock{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The panel when a room ends: a card over a dimmed room. */
 .panel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:12px;background:#0d1f15b3}

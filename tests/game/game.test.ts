@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bossConfig,
   burningTwist,
+  changeTwist,
   deepWaterTwist,
   allReachable,
   landing,
@@ -739,5 +740,50 @@ describe("stars", () => {
     let s = run(room([1], { bossHp: 2 }), [munch]).state;
     s = refillBoard(s, { cells: s.cells.map(() => "o"), isCorrect });
     expect(stars(s)).toBe(1);
+  });
+});
+
+describe("changeTwist", () => {
+  const water = { cells: [3, 4], wadeMs: deepWaterTwist.wadeMs };
+  const none = { burn: null, water: null, ice: null };
+
+  it("swaps the twist and keeps the board, positions, hearts, sword and boss HP", () => {
+    const s = room([1, 2], { player: 7, monster: 20, hearts: 2, streak: 2, bossHp: 4 });
+    const next = changeTwist(s, { ...none, ice: [9] }, 5000);
+    expect(next.config).toEqual({ ...s.config, burn: null, water: null, ice: [9] });
+    expect(next).toMatchObject({ cells: s.cells, player: 7, monster: 20, hearts: 2, streak: 2, bossHp: 4 });
+  });
+
+  it("leaves no glow, wading or tap-walk from the old twist", () => {
+    const s = room([1], {
+      config: { ...base, burn: burningTwist, water },
+      glow: { cell: 1, endsAt: 6000 },
+      nextBurnAt: 9000,
+      wadeUntil: 5200,
+      walkTarget: 12,
+    });
+    const next = changeTwist(s, none, 5000);
+    expect(next).toMatchObject({ glow: null, nextBurnAt: Infinity, wadeUntil: 0, walkTarget: null });
+    // With nothing left, ticking long after does nothing.
+    expect(step({ ...next, nextMonsterAt: Infinity }, { type: "tick" }, 60000, seq()).events).toEqual([]);
+  });
+
+  it("makes a new burn wait its usual interval before the first glow", () => {
+    const s = room([1, 2, 3]);
+    const next = { ...changeTwist(s, { ...none, burn: burningTwist }, 5000), nextMonsterAt: Infinity };
+    expect(next.nextBurnAt).toBe(5000 + burningTwist.everyMs);
+    expect(step(next, { type: "tick" }, 12999, seq(0)).events).toEqual([]);
+    expect(step(next, { type: "tick" }, 13000, seq(0)).events.map((e) => e.type)).toEqual(["burnStart"]);
+  });
+
+  it("slows Leo in the new deep water", () => {
+    const s = changeTwist(room([]), { ...none, water: { cells: [1], wadeMs: 360 } }, 0);
+    const wading = run(s, [right], 1000).state;
+    expect(wading.wadeUntil).toBe(1360);
+  });
+
+  it("does nothing once the room is over", () => {
+    const s = room([], { over: true });
+    expect(changeTwist(s, none, 0)).toBe(s);
   });
 });

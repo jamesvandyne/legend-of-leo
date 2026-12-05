@@ -19,7 +19,7 @@ import {
   type Board,
   type Dir,
 } from "./board";
-import { defaultConfig, type GameConfig } from "./config";
+import { defaultConfig, type GameConfig, type TwistRules } from "./config";
 
 export type { Board, Dir } from "./board";
 export { sizeOf, startSquares } from "./board";
@@ -242,6 +242,22 @@ export function needsNewQuestion(events: readonly GameEvent[]): boolean {
 export function refillBoard(state: RoomState, rules: RoomRules): RoomState {
   if (state.over) return state;
   return { ...state, cells: [...rules.cells], isCorrect: rules.isCorrect, glow: null };
+}
+
+/** Swap the room's twist for another at game time `now`, keeping the board,
+ *  positions, hearts, sword and boss HP. The old twist ends completely: no
+ *  glow, wading or tap-walk is left over. A new burn waits its usual
+ *  interval before the first glow. */
+export function changeTwist(state: RoomState, twist: TwistRules, now: number): RoomState {
+  if (state.over) return state;
+  return {
+    ...state,
+    config: { ...state.config, ...twist },
+    glow: null,
+    nextBurnAt: twist.burn ? now + twist.burn.everyMs : Infinity,
+    wadeUntil: 0,
+    walkTarget: null,
+  };
 }
 
 /** Apply one action. `now` is the current game time in ms. When nothing

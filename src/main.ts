@@ -17,6 +17,7 @@ import {
 } from "./content";
 import {
   bossConfig,
+  changeTwist,
   createRoom,
   defaultConfig,
   needsNewQuestion,
@@ -52,12 +53,14 @@ import {
   canEnter,
   canEnterPlace,
   finalBoss,
+  finalPhase,
   findRoom,
   forest,
   heartGained,
   heartsFor,
   mapNews,
   overworld,
+  phaseTwist,
   pieceGained,
   placesOpened,
   regions,
@@ -99,6 +102,8 @@ let mapRegion: Region = forest;
 let subject: Subject = "kanji";
 /** Which question wave of the boss fight is on the board, from 0. */
 let wave = 0;
+/** The phase of the Ink King's fight on now, or null in any other room. */
+let phase: Region | null = null;
 /** The questions already asked in each world (a region, or free play),
  *  so a world asks every question before repeating one. Kept until the page
  *  is closed. */
@@ -149,10 +154,20 @@ function setArea(regionId: string | null) {
   document.body.dataset.area = regionId ?? "";
 }
 
+/** Tint the Ink King for a phase of his fight (styles.css keys on
+ *  data-phase), or not at all with null. */
+function setPhase(next: Region | null) {
+  phase = next;
+  document.body.dataset.phase = next?.id ?? "";
+}
+
 function showScene(next: Scene) {
   scene = next;
   panel.hide();
-  if (next !== "room") setArea(null);
+  if (next !== "room") {
+    setArea(null);
+    setPhase(null);
+  }
   $("title").hidden = next !== "title";
   $("quit").hidden = next !== "room";
   setPaused(false);
@@ -251,7 +266,9 @@ function start() {
   // The Ink King always takes the same number of hits.
   const bossHp = bossRegion ? bossHpFor(regions, progress.cleared, bossRegion) : finalBoss.hp;
   const base = boss ? { ...bossConfig, bossHp } : defaultConfig;
-  const config = withTwist({ ...base, hearts }, region, rng);
+  // The Ink King starts in his first phase, with its twist.
+  setPhase(route.kind === "final" ? finalPhase(bossHp) : null);
+  const config = withTwist({ ...base, hearts }, phase ?? region, rng);
   room = newQuestion(config);
   answers = askQuestion([], room);
   // The final area borrows the usual look and the forest's boss music for now.
@@ -278,12 +295,14 @@ function dispatch(action: Action) {
   state = result.state;
   // Before a new wave replaces the question these munches answered.
   answers = recordMunches(answers, result.events, room);
-  if (needsNewQuestion(result.events)) nextWave();
+  const phaseNews = needsNewQuestion(result.events) ? nextWave() : [];
   const message = messageFor(result.events, { explainWrong: room.explainWrong, bossDefeated: bossDefeated() });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };
   // A win's news goes on the panel, so the message line keeps to the event.
-  if (message) view.say(toneFor(result.events) ?? "news", ...message);
+  // A new phase's hint needs time to be read, like other news.
+  const said = [...(message ?? []), ...phaseNews];
+  if (said.length) view.say(phaseNews.length ? "news" : (toneFor(result.events) ?? "news"), ...said);
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);
@@ -306,15 +325,29 @@ function newQuestion(config: GameConfig): RoomContent {
 }
 
 /** A boss room ran out of correct answers or took a hit: put the next
- *  wave's question up. */
-function nextWave() {
-  if (!isBossFight()) return;
+ *  wave's question up, and move the Ink King on to his next phase if that
+ *  hit ended one. Returns what to tell the player about a new phase. */
+function nextWave(): Bilingual[] {
+  if (!isBossFight()) return [];
   wave++;
   subject = bossWave(bossWaves(), wave);
   room = newQuestion(state.config);
   answers = askQuestion(answers, room);
   state = refillBoard(state, room);
   view.showQuestion(room.rule, GRID_STYLE[subject]);
+  return route.kind === "final" ? nextPhase() : [];
+}
+
+/** Start the phase the Ink King's hits left call for, if it is a new one:
+ *  its twist replaces the last, placed around where Leo and the monster
+ *  stand, and its tint goes on him. Returns the new twist's hint. */
+function nextPhase(): Bilingual[] {
+  const next = finalPhase(state.bossHp ?? 0);
+  if (next === phase) return [];
+  setPhase(next);
+  state = changeTwist(state, phaseTwist(next, state, rng), clock.now());
+  const hint = regionText(next.id).twistHint;
+  return hint ? [hint] : [];
 }
 
 /** The id of the map room or boss being played, or null in free play. */

@@ -59,6 +59,30 @@ export const volcano = regionNamed("volcano");
 export const sea = regionNamed("sea");
 export const ice = regionNamed("ice");
 
+/** The Ink King's phases, in order: each has a region's twist (the forest
+ *  has none) and tints him in its colour. The hits are shared out evenly,
+ *  2 each. */
+export const finalPhases: readonly Region[] = [forest, volcano, sea, ice];
+
+/** The phase of the Ink King's fight with this many hits left: hits 1–2
+ *  are the first, 3–4 the second, and so on. */
+export function finalPhase(hpLeft: number): Region {
+  const hitsPerPhase = finalBoss.hp / finalPhases.length;
+  const i = Math.floor((finalBoss.hp - hpLeft) / hitsPerPhase);
+  return finalPhases[Math.max(0, Math.min(i, finalPhases.length - 1))];
+}
+
+/** The rules of a phase's twist, placed for a fight that has gone on:
+ *  never under Leo or the monster, and ice leaves every square reachable
+ *  from where Leo stands. */
+export function phaseTwist(
+  phase: Region,
+  state: { config: GameConfig; player: number; monster: number },
+  rng: Rng,
+): TwistRules {
+  return twistRules(phase.twist, state.config, rng, [state.player, state.monster], state.player);
+}
+
 /** The Ink King, the final area's boss. He is fought on his own, with no
  *  rooms before him, and always takes 8 sword hits. He is not a region, so
  *  beating him adds no heart container and no lantern piece. */
