@@ -14,12 +14,16 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 Design: `../spec.md`
 
-- [ ] The place stays locked until all four region bosses are beaten, and the win that completes them says it opened and pulses it on the map. Tests cover the unlock, existing saves included.
-- [ ] Entering it starts an 8-hit boss fight with the Ink King's sprite and a boss bubble naming him.
-- [ ] Quit, Map and Next all lead to the world. A win saves cleared, stars and best time, and gives no extra heart or lantern piece.
-- [ ] New text is in `strings.ts` in English and Japanese (墨の王, すみのおう).
-- [ ] The project notes (CLAUDE.md) describe the fight.
+- [x] The place stays locked until all four region bosses are beaten, and the win that completes them says it opened and pulses it on the map. Tests cover the unlock, existing saves included.
+- [x] Entering it starts an 8-hit boss fight with the Ink King's sprite and a boss bubble naming him.
+- [x] Quit, Map and Next all lead to the world. A win saves cleared, stars and best time, and gives no extra heart or lantern piece.
+- [x] New text is in `strings.ts` in English and Japanese (墨の王, すみのおう).
+- [x] The project notes (CLAUDE.md) describe the fight.
+
+## Comments
+
+**2026-12-05, Claude:** Built. `finalBoss` in `src/world` (id `final-boss`, 8 hits, kanji/math waves) and a `final` route in `flow.ts`; `placeStatus` opens the final place once every region boss is in the cleared list. `bossWave` now takes the boss (`region.boss` or `finalBoss`), and the boss-beaten message is passed to `messageFor` as `bossDefeated` instead of a region's text. The lose panel's back button is labelled World (not Map), since there is no map, and the win panel has Next (to the world) and Play again only. The world map shows the Ink King's ★ out of 3. Sprite: `src/view/sprites/final-boss.svg`, the spec sketch with a pale `#d8d4f0` outline. Checked in the browser with a save of four beaten bosses: the place opens, the fight shows 7 hearts, 8 boss hearts and the intro bubble, and Quit goes to the world. A full win was not played through.
