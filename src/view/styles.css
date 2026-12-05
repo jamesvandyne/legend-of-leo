@@ -125,7 +125,7 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 @media (prefers-reduced-motion:reduce){.panel .stars .star.on,.panel .record.on{animation:none}}
 /* Free play picks its subject on the overworld. */
 .free{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 0;font-weight:700}
-.free span{margin-right:4px}
+.free>span{flex-basis:100%}
 /* The top bar: Quit in a room, and the sound and music toggles. */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px}
 .topbar .left{display:flex;gap:6px}
@@ -202,6 +202,6 @@ body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
 .stat>*+*{margin-left:6px}.stat.time>*+*{margin-left:8px}
 .title-art>*+*{margin-left:20px}.lantern>*+*{margin-left:8px}
 .topbar .left>*+*,.sound>*+*{margin-left:6px}
-.status>*{margin:3px 4px}.free>span{margin-right:4px}
+.status>*{margin:3px 4px}
 .paused>*+*{margin-top:8px}
 }
