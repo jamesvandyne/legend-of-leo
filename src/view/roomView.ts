@@ -21,9 +21,9 @@ const HEART = `<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M8 14.5C3 10
 
 export interface RoomView {
   /** Start showing a new room on a board of this shape. `gridStyle` is a CSS
-   *  class for the squares; `regionId` picks the boss, and is null in free
-   *  play. */
-  showRoom(rule: Bilingual, gridStyle: string, regionId: string | null, board: Board): void;
+   *  class for the squares; `placeId` picks the boss (a region's place
+   *  shares its id), and is null in free play. */
+  showRoom(rule: Bilingual, gridStyle: string, placeId: string | null, board: Board): void;
   /** Show a new question in the same room, without interrupting animations. */
   showQuestion(rule: Bilingual, gridStyle: string): void;
   /** Draw the room after a game step, playing animations for its events. */
@@ -154,8 +154,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
   }
 
   return {
-    showRoom(rule, gridStyle, regionId, board) {
-      boss = regionId ? bossSprite(regionId) : MONSTER;
+    showRoom(rule, gridStyle, placeId, board) {
+      boss = placeId ? bossSprite(placeId) : MONSTER;
       shown = undefined;
       clearTimeout(swingTimer);
       layOut(board);

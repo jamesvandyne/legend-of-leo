@@ -17,9 +17,10 @@ const BOSSES: Readonly<Record<string, string>> = {
   ice: iceBossSvg.trim(),
 };
 
-/** A region's boss. Every region in the world must have one. */
-export function bossSprite(regionId: string): string {
-  const svg = BOSSES[regionId];
-  if (!svg) throw new Error(`No boss sprite for region "${regionId}"`);
+/** The boss of a place (a region's place shares its id). Every region in
+ *  the world must have one. */
+export function bossSprite(placeId: string): string {
+  const svg = BOSSES[placeId];
+  if (!svg) throw new Error(`No boss sprite for place "${placeId}"`);
   return svg;
 }
