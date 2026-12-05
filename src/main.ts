@@ -256,7 +256,7 @@ function dispatch(action: Action) {
   if (needsNewQuestion(result.events)) nextWave();
   const message = messageFor(result.events, {
     explainWrong: room.explainWrong,
-    region: route.kind === "free" ? undefined : regionText(route.region.id),
+    bossDefeated: route.kind === "boss" ? regionText(route.region.id).bossDefeated : undefined,
   });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };

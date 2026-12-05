@@ -6,7 +6,7 @@ import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "../..
 import { overworld } from "../../src/world";
 
 const wrong = { en: text`wrong`, ja: text`ちがう` };
-const ctx = { explainWrong: () => wrong, region: regionText("forest") };
+const ctx = { explainWrong: () => wrong, bossDefeated: regionText("forest").bossDefeated };
 const say = (...events: GameEvent[]) => messageFor(events, ctx);
 
 describe("messageFor", () => {
@@ -48,10 +48,9 @@ describe("messageFor", () => {
     expect(say({ type: "swing" })).toBeNull();
   });
 
-  it("names the region whose boss was beaten", () => {
+  it("names the boss that was beaten", () => {
     const beaten = { en: text`You beat the second boss!`, ja: text`2つ目{め}のボスをたおしたよ！` };
-    const second: RegionText = { ...regionText("forest"), bossDefeated: beaten };
-    expect(messageFor([{ type: "bossDefeated" }], { ...ctx, region: second })).toEqual([beaten]);
+    expect(messageFor([{ type: "bossDefeated" }], { ...ctx, bossDefeated: beaten })).toEqual([beaten]);
   });
 });
 

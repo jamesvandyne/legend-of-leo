@@ -5,8 +5,9 @@ import { placeName, strings, type RegionText } from "../text/strings";
 
 export interface MessageContext {
   explainWrong(cell: string): Bilingual;
-  /** The region being played, or undefined in free play (which has no boss). */
-  region?: RegionText;
+  /** What to say when this room's boss is beaten: a region's boss or the Ink
+   *  King. Undefined in free play and map rooms, which have no boss. */
+  bossDefeated?: Bilingual;
 }
 
 /** What to tell the player after one game step, or null to keep the
@@ -29,7 +30,7 @@ export function messageFor(events: readonly GameEvent[], ctx: MessageContext): B
         if (e.hpLeft > 0) message = [strings.bossHit(e.hpLeft)];
         break;
       case "bossDefeated":
-        if (ctx.region) message = [ctx.region.bossDefeated];
+        if (ctx.bossDefeated) message = [ctx.bossDefeated];
         break;
       case "boardCleared":
         message = [strings.newWave];
