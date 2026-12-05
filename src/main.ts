@@ -317,7 +317,7 @@ function dispatch(action: Action) {
   const phaseNews = needsNewQuestion(result.events) ? nextWave() : [];
   const message = messageFor(result.events, { explainWrong: room.explainWrong, bossDefeated: bossDefeated() });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
-  const { news, score } = won ? recordWin() : { news: [], score: undefined };
+  const { news, score, firstClear } = won ? recordWin() : { news: [], score: undefined, firstClear: false };
   // A win's news goes on the panel, so the message line keeps to the event.
   // A new phase's hint needs time to be read, like other news.
   const said = [...(message ?? []), ...phaseNews];
@@ -325,7 +325,7 @@ function dispatch(action: Action) {
   view.update(previous, state, result.events);
   if (state.over) {
     sound.music(null);
-    showEnd(won, won ? news : (message ?? []), score);
+    showEnd(won, won ? news : (message ?? []), score, firstClear);
   }
   if (state.bossHp !== previous.bossHp) showFightLantern(state.bossHp ?? 0, previous.bossHp ?? 0);
   const cues = cuesFor(result.events, {
@@ -410,9 +410,9 @@ function bossDefeated(): Bilingual | undefined {
  *  and shows no score. Returns how it went, and what to tell the player about the map, or about the
  *  heart container, lantern piece and places opened by a first boss win.
  *  Free play saves nothing. */
-function recordWin(): { news: Bilingual[]; score?: Score } {
+function recordWin(): { news: Bilingual[]; score?: Score; firstClear: boolean } {
   const id = roomId();
-  if (id === null) return { news: [] };
+  if (id === null) return { news: [], firstClear: false };
   // Beating the Ink King means the next fight starts from the beginning.
   if (route.kind === "final") phaseReached = finalPhases[0];
   const before = progress;
@@ -424,7 +424,7 @@ function recordWin(): { news: Bilingual[]; score?: Score } {
   saveProgress(storage, progress);
   const firstClear = !before.cleared.includes(id);
   const news = firstClear ? clearNews(before.cleared) : [];
-  return { news, score: run ? { ...run, newBest: result.newBest } : undefined };
+  return { news, score: run ? { ...run, newBest: result.newBest } : undefined, firstClear };
 }
 
 /** What a first clear opened, given what was cleared before it: the map's
@@ -447,8 +447,11 @@ function clearNews(before: readonly string[]): Bilingual[] {
 
 /** Open the panel over a room that has just ended. `lines` say what the win
  *  earned, or what went wrong. */
-function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
-  const title = !won ? strings.ohNo : (bossDefeated() ?? strings.roomClear);
+function showEnd(won: boolean, lines: Bilingual[], score?: Score, firstClear = false) {
+  // Beating the Ink King plays his ending in the panel, which can be skipped
+  // once it has been seen.
+  const ending = won && route.kind === "final" ? { skippable: !firstClear } : undefined;
+  const title = !won ? strings.ohNo : ending ? strings.youDidIt : (bossDefeated() ?? strings.roomClear);
   const next = nextRoute(route);
   const bossShut = next !== "world" && next.kind === "boss" && !canEnter(next.region, progress.cleared, next.region.boss.id);
   // A boss that isn't built yet can't be fought: Next leads back to the map.
@@ -470,6 +473,7 @@ function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
     answers: won ? answers : withLeft(answers, state.cells, room),
     onStar: (n) => sound.play({ name: "star", level: n }),
     onNewBest: () => sound.play({ name: "newBest" }),
+    ending,
   });
 }
 

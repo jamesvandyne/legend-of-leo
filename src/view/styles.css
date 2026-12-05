@@ -116,6 +116,27 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .panel .hero svg{width:100%;height:100%}
 .panel .win .hero{animation:cheer .5s ease-in-out infinite alternate}
 .panel .choices{margin-top:8px}
+/* The Ink King's ending: the ink washes off him, leaving a tiny shy blot,
+   and Leo comes over with an open book. The score and buttons wait for it. */
+.panel .ending{position:relative;width:220px;height:100px;margin:0 auto;overflow:hidden}
+.panel .ending>div{position:absolute}
+.panel .ending svg{width:100%;height:100%;display:block}
+.ending .ink{left:118px;top:6px;width:90px;height:90px;transform-origin:50% 100%;animation:ink-wash 1.6s ease-in .3s both}
+.ending .wash{left:110px;top:0;width:106px;height:100px;border-radius:8px;background:linear-gradient(#7fd0ff00,#7fd0ffcc 40%,#3f9fd8cc 60%,#3f9fd800);opacity:0;animation:wash 1.8s ease-in-out .2s both}
+.ending .blot{left:142px;top:56px;width:42px;height:42px;opacity:0;animation:blot-in .5s ease-out 1.9s both}
+.ending .leo{left:30px;top:30px;width:66px;height:66px;opacity:0;animation:leo-in .6s ease-out 2.3s both}
+.ending .book{left:100px;top:70px;width:36px;height:24px;opacity:0;animation:book-in .4s ease-out 2.9s both}
+@keyframes ink-wash{60%{opacity:1}to{transform:translateY(20%) scaleY(.2);opacity:0}}
+@keyframes wash{0%{opacity:0;transform:translateY(-100%)}30%{opacity:1}to{opacity:0;transform:translateY(60%)}}
+@keyframes blot-in{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.15)}to{opacity:1;transform:scale(1)}}
+@keyframes leo-in{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes book-in{0%{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+.ending.done>div{animation:none}
+.ending.done .ink,.ending.done .wash{opacity:0}
+.ending.done .blot,.ending.done .leo,.ending.done .book{opacity:1}
+@media (prefers-reduced-motion:reduce){.ending>div{animation:none}.ending .ink{opacity:0}.ending .blot,.ending .leo,.ending .book{opacity:1}}
+.panel .card.scene .stars,.panel .card.scene .time,.panel .card.scene .news,.panel .card.scene .answers,.panel .card.scene .choices{visibility:hidden}
+.panel .skip{display:block;margin:4px auto 0;font-size:14px;padding:4px 14px}
 .panel .choices .b{opacity:.5;transition:opacity .2s}
 .panel.ready .choices .b{opacity:1}
 .panel.ready .choices .b:first-child{box-shadow:0 0 12px 3px #ffe45c}

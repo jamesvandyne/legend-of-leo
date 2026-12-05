@@ -57,6 +57,14 @@ export const strings = {
     ja: text`墨{すみ}の王{おう}だ！3つつづけて食{た}べて、たたこう！`,
   },
   inkKingDefeated: { en: text`You beat the Ink King!`, ja: text`墨{すみ}の王{おう}をたおしたよ！` },
+  /** The title of the win panel after beating the Ink King, over the ending. */
+  youDidIt: { en: text`You did it!`, ja: text`やったね！` },
+  /** What the ending shows, for screen readers. */
+  inkEnding: {
+    en: text`The ink washes away. Under it is a tiny, shy blot. It made the mess because it couldn't read, so Leo teaches it.`,
+    ja: text`すみがながれおちると、小{ちい}さなはずかしがりやのしみがいたよ。字{じ}が読{よ}めなくて、よごしてしまったんだ。レオが読{よ}み方{かた}をおしえてあげるよ。`,
+  },
+  skip: { en: text`Skip`, ja: text`とばす` },
   bossHit: (hpLeft: number) => ({
     en: text`Hit! ${hpLeft} more!`,
     ja: text`えいっ！あと${hpLeft}回{かい}！`,
