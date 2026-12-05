@@ -2,7 +2,7 @@
 
 import { inline, stacked } from "../text";
 import { placeName, strings } from "../text/strings";
-import { canEnterPlace, foundPieces, lanternCount, lanternPieces, placeStatus, regionStars, type Place } from "../world";
+import { canEnterPlace, foundPieces, lanternCount, lanternPieces, placeStars, placeStatus, type Place } from "../world";
 import type { RoomRecord } from "../world/progress";
 import { markHtml, NOTE, plain } from "./marks";
 
@@ -92,7 +92,7 @@ export function createOverworldView(
         b.style.top = `${spot.y}%`;
         // Not `disabled`, so every place can still be reached and read with Tab.
         b.setAttribute("aria-disabled", String(!playable));
-        const total = playable && place.kind === "region" ? regionStars(place.region, records) : null;
+        const total = playable ? placeStars(place, records) : null;
         const starNote = total ? strings.regionStars(total.earned, total.total) : null;
         const note = playable ? "" : `<small>${inline(...NOTE[status])}</small>`;
         const starsLine = total ? `<small class="stars" aria-hidden="true">★ ${total.earned}/${total.total}</small>` : "";

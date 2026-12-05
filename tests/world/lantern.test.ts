@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foundPieces, lanternCount, lanternPieces, overworld, pieceGained, placeStatus, type Place, type Region } from "../../src/world";
+import { finalBoss, foundPieces, lanternCount, lanternPieces, overworld, pieceGained, placeStatus, type Place, type Region } from "../../src/world";
 
 const region = (id: string): Region => ({
   id,
@@ -39,8 +39,9 @@ describe("lantern pieces", () => {
     expect(foundPieces(built, ["c-boss", "a-boss"]).map((p) => p.id)).toEqual(["a", "c"]);
   });
 
-  it("keeps the final area locked even with every piece", () => {
-    expect(lanternPieces(built, allBosses)).toEqual([true, true, true, true]);
-    expect(placeStatus(built[4], allBosses)).toBe("locked");
+  it("has no piece in the final area, even once the Ink King is beaten", () => {
+    const every = ["forest-boss", "volcano-boss", "sea-boss", "ice-boss", finalBoss.id];
+    expect(lanternPieces(overworld, every)).toEqual([true, true, true, true]);
+    expect(placeStatus(overworld[4], every)).toBe("cleared");
   });
 });

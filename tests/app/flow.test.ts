@@ -14,6 +14,7 @@ const roomA: Route = { kind: "map", region, roomId: "a" };
 const roomB: Route = { kind: "map", region, roomId: "b" };
 const boss: Route = { kind: "boss", region };
 const free: Route = { kind: "free" };
+const final: Route = { kind: "final" };
 
 describe("nextRoute", () => {
   it("goes from a room to the room after it", () => {
@@ -26,6 +27,10 @@ describe("nextRoute", () => {
 
   it("goes from the boss to the world map", () => {
     expect(nextRoute(boss)).toBe("world");
+  });
+
+  it("goes from the Ink King to the world map", () => {
+    expect(nextRoute(final)).toBe("world");
   });
 
   it("stays in free play", () => {
@@ -47,5 +52,10 @@ describe("endChoices", () => {
   it("leads back to the world, not a map, from free play", () => {
     expect(endChoices(free, true)).toEqual(["next", "world"]);
     expect(endChoices(free, false)).toEqual(["again", "world"]);
+  });
+
+  it("leads back to the world from the final area, which Next already does after a win", () => {
+    expect(endChoices(final, true)).toEqual(["next", "again"]);
+    expect(endChoices(final, false)).toEqual(["again", "world"]);
   });
 });

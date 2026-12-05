@@ -1,5 +1,7 @@
-// The characters' pictures, as SVG strings. Each region's boss looks different.
+// The characters' pictures, as SVG strings. Each region's boss looks
+// different, and the final area has the Ink King.
 
+import finalBossSvg from "./sprites/final-boss.svg?raw";
 import forestBossSvg from "./sprites/boss.svg?raw";
 import iceBossSvg from "./sprites/ice-boss.svg?raw";
 import monsterSvg from "./sprites/monster.svg?raw";
@@ -15,10 +17,11 @@ const BOSSES: Readonly<Record<string, string>> = {
   volcano: volcanoBossSvg.trim(),
   sea: seaBossSvg.trim(),
   ice: iceBossSvg.trim(),
+  final: finalBossSvg.trim(),
 };
 
-/** The boss of a place (a region's place shares its id). Every region in
- *  the world must have one. */
+/** The boss of a place: a region's (a region's place shares its id), or the
+ *  Ink King for the final area. Every region in the world must have one. */
 export function bossSprite(placeId: string): string {
   const svg = BOSSES[placeId];
   if (!svg) throw new Error(`No boss sprite for place "${placeId}"`);

@@ -51,6 +51,7 @@ import {
   bossWave,
   canEnter,
   canEnterPlace,
+  finalBoss,
   findRoom,
   forest,
   heartGained,
@@ -176,7 +177,15 @@ function openWorld() {
 }
 
 function enterPlace(place: Place) {
-  if (place.kind !== "region" || !canEnterPlace(place, progress.cleared)) return;
+  if (!canEnterPlace(place, progress.cleared)) return;
+  if (place.kind === "final") {
+    // The final area is the Ink King alone, with no room path.
+    route = { kind: "final" };
+    showScene("room");
+    start();
+    return;
+  }
+  if (place.kind !== "region") return;
   mapRegion = place.region;
   openMap();
 }
@@ -214,34 +223,50 @@ function freePlay(newSubject: Subject) {
   start();
 }
 
+/** The region being played, or null in free play and the final area. */
+function routeRegion(): Region | null {
+  return route.kind === "map" || route.kind === "boss" ? route.region : null;
+}
+
+/** Whether the room is a boss fight: a region's boss or the Ink King. */
+const isBossFight = () => route.kind === "boss" || route.kind === "final";
+
+/** The question waves of the boss being fought. */
+function bossWaves() {
+  return route.kind === "boss" ? route.region.boss : finalBoss;
+}
+
 function start() {
   celebrateFrom = undefined;
   panel.hide();
   const bossRegion = route.kind === "boss" ? route.region : null;
-  if (bossRegion) {
+  const boss = isBossFight();
+  if (boss) {
     wave = 0;
-    subject = bossWave(bossRegion.boss, wave);
+    subject = bossWave(bossWaves(), wave);
   }
-  const region = route.kind === "free" ? null : route.region;
+  const region = routeRegion();
   const regionId = region?.id ?? null;
   const hearts = heartsFor(regions, progress.cleared);
-  const base = bossRegion
-    ? { ...bossConfig, bossHp: bossHpFor(regions, progress.cleared, bossRegion) }
-    : defaultConfig;
+  // The Ink King always takes the same number of hits.
+  const bossHp = bossRegion ? bossHpFor(regions, progress.cleared, bossRegion) : finalBoss.hp;
+  const base = boss ? { ...bossConfig, bossHp } : defaultConfig;
   const config = withTwist({ ...base, hearts }, region, rng);
   room = newQuestion(config);
   answers = askQuestion([], room);
+  // The final area borrows the usual look and the forest's boss music for now.
   setArea(regionId);
-  view.showRoom(room.rule, GRID_STYLE[subject], regionId, config.board);
+  view.showRoom(room.rule, GRID_STYLE[subject], route.kind === "final" ? "final" : regionId, config.board);
   state = createRoom(room, clock.now(), config);
   // A boss room skips the region's hint: its rooms have already given it.
-  const hint = !bossRegion && region && regionText(region.id).twistHint;
-  view.say("news", bossRegion ? strings.bossIntro : strings.ready, ...(hint ? [hint] : []));
+  const hint = !boss && region && regionText(region.id).twistHint;
+  const intro = route.kind === "final" ? strings.inkKingIntro : boss ? strings.bossIntro : strings.ready;
+  view.say("news", intro, ...(hint ? [hint] : []));
   view.render(state);
   showTime();
   const id = roomId();
   view.showBest(id === null ? null : (progress.records[id]?.best ?? null));
-  sound.music(trackFor(bossRegion ? "boss" : "room", regionId));
+  sound.music(trackFor(boss ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
 
@@ -254,10 +279,7 @@ function dispatch(action: Action) {
   // Before a new wave replaces the question these munches answered.
   answers = recordMunches(answers, result.events, room);
   if (needsNewQuestion(result.events)) nextWave();
-  const message = messageFor(result.events, {
-    explainWrong: room.explainWrong,
-    bossDefeated: route.kind === "boss" ? regionText(route.region.id).bossDefeated : undefined,
-  });
+  const message = messageFor(result.events, { explainWrong: room.explainWrong, bossDefeated: bossDefeated() });
   const won = result.events.some((e) => e.type === "roomClear" || e.type === "bossDefeated");
   const { news, score } = won ? recordWin() : { news: [], score: undefined };
   // A win's news goes on the panel, so the message line keeps to the event.
@@ -277,7 +299,7 @@ function dispatch(action: Action) {
 /** A new question of the current subject, laid out for a room with this
  *  config, that this world has not asked yet. */
 function newQuestion(config: GameConfig): RoomContent {
-  const world = route.kind === "free" ? "free" : route.region.id;
+  const world = route.kind === "free" || route.kind === "final" ? route.kind : route.region.id;
   const content = newContent[subject](config, asked.get(world) ?? []);
   asked.set(world, remember(asked.get(world) ?? [], content.key));
   return content;
@@ -286,9 +308,9 @@ function newQuestion(config: GameConfig): RoomContent {
 /** A boss room ran out of correct answers or took a hit: put the next
  *  wave's question up. */
 function nextWave() {
-  if (route.kind !== "boss") return;
+  if (!isBossFight()) return;
   wave++;
-  subject = bossWave(route.region.boss, wave);
+  subject = bossWave(bossWaves(), wave);
   room = newQuestion(state.config);
   answers = askQuestion(answers, room);
   state = refillBoard(state, room);
@@ -297,7 +319,23 @@ function nextWave() {
 
 /** The id of the map room or boss being played, or null in free play. */
 function roomId(): string | null {
-  return route.kind === "free" ? null : route.kind === "boss" ? route.region.boss.id : route.roomId;
+  switch (route.kind) {
+    case "free":
+      return null;
+    case "final":
+      return finalBoss.id;
+    case "boss":
+      return route.region.boss.id;
+    case "map":
+      return route.roomId;
+  }
+}
+
+/** What to say when the boss being fought is beaten, or undefined when the
+ *  room has no boss. */
+function bossDefeated(): Bilingual | undefined {
+  if (route.kind === "final") return strings.inkKingDefeated;
+  return route.kind === "boss" ? regionText(route.region.id).bossDefeated : undefined;
 }
 
 /** Save a won map room or boss: cleared, with its stars and time. Returns
@@ -322,7 +360,7 @@ function recordWin(): { news: Bilingual[]; score?: Score } {
  *  places. A boss win also has the world map celebrate them. */
 function clearNews(before: readonly string[]): Bilingual[] {
   if (route.kind === "free") return [];
-  if (route.kind === "boss") {
+  if (route.kind === "boss" || route.kind === "final") {
     celebrateFrom = before;
     const hearts = heartGained(regions, before, progress.cleared);
     const pieces = pieceGained(overworld, before, progress.cleared);
@@ -338,7 +376,7 @@ function clearNews(before: readonly string[]): Bilingual[] {
 /** Open the panel over a room that has just ended. `lines` say what the win
  *  earned, or what went wrong. */
 function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
-  const title = !won ? strings.ohNo : route.kind === "boss" ? regionText(route.region.id).bossDefeated : strings.roomClear;
+  const title = !won ? strings.ohNo : (bossDefeated() ?? strings.roomClear);
   const next = nextRoute(route);
   const bossShut = next !== "world" && next.kind === "boss" && !canEnter(next.region, progress.cleared, next.region.boss.id);
   // A boss that isn't built yet can't be fought: Next leads back to the map.
@@ -368,7 +406,7 @@ function showEnd(won: boolean, lines: Bilingual[], score?: Score) {
 function goNext() {
   const next = nextRoute(route);
   if (next === "world") return openWorld();
-  if (next.kind === "free") return start();
+  if (next.kind === "free" || next.kind === "final") return start();
   const id = next.kind === "boss" ? next.region.boss.id : next.roomId;
   if (!enterMapRoom(next.region, id)) openMap();
 }
@@ -406,8 +444,9 @@ window.addEventListener("keydown", (e) => {
 onButton("start", openWorld);
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
-// Free play has no region map, so quitting it leads back to the overworld.
-onButton("quit", () => (route.kind === "free" ? openWorld() : openMap()));
+// Free play and the final area have no region map, so quitting them leads
+// back to the overworld.
+onButton("quit", () => (route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", openWorld);
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));

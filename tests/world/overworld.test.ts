@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { canEnterPlace, forest, overworld, placesOpened, placeStatus, ice, sea, volcano, type Place, type Region } from "../../src/world";
+import { canEnterPlace, finalBoss, forest, overworld, placesOpened, placeStatus, ice, sea, volcano, type Place, type Region } from "../../src/world";
+
+const allBosses = ["forest-boss", "volcano-boss", "sea-boss", "ice-boss"];
 
 const second: Region = {
   id: "second",
@@ -58,8 +60,26 @@ describe("overworld", () => {
     expect(canEnterPlace(place, ["forest-boss"])).toBe(false);
   });
 
-  it("keeps the final area locked", () => {
-    expect(placeStatus(overworld[4], ["forest-boss"])).toBe("locked");
+  it("keeps the final area locked until every region's boss is beaten", () => {
+    const final = overworld[4];
+    expect(placeStatus(final, [])).toBe("locked");
+    expect(placeStatus(final, ["forest-boss", "volcano-boss", "sea-boss"])).toBe("locked");
+    expect(placeStatus(final, allBosses)).toBe("open");
+    expect(canEnterPlace(final, allBosses)).toBe(true);
+  });
+
+  it("opens the final area for an existing save with every boss beaten", () => {
+    const saved = ["forest-1", "forest-2", "forest-3", ...allBosses];
+    expect(placeStatus(overworld[4], saved)).toBe("open");
+  });
+
+  it("shows the final area cleared once the Ink King is beaten", () => {
+    expect(placeStatus(overworld[4], [...allBosses, finalBoss.id])).toBe("cleared");
+  });
+
+  it("says the final area opened when the last region's boss is beaten", () => {
+    const before = ["forest-boss", "volcano-boss", "sea-boss"];
+    expect(placesOpened(overworld, before, [...before, "ice-boss"])).toEqual([overworld[4]]);
   });
 
   it("judges any region's place by that region's boss", () => {

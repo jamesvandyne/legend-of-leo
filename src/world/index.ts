@@ -58,6 +58,15 @@ export const volcano = regionNamed("volcano");
 export const sea = regionNamed("sea");
 export const ice = regionNamed("ice");
 
+/** The Ink King, the final area's boss. He is fought on his own, with no
+ *  rooms before him, and always takes 8 sword hits. He is not a region, so
+ *  beating him adds no heart container and no lantern piece. */
+export const finalBoss: { readonly id: string; readonly hp: number; readonly waves: readonly Subject[] } = {
+  id: "final-boss",
+  hp: 8,
+  waves: ["kanji", "math"],
+};
+
 /** A place on the overworld picture: a region to play, a region not built
  *  yet, or the final area. A region's place may open only once the region it
  *  `opensAfter` has its boss beaten. */
@@ -77,18 +86,30 @@ export const overworld: readonly Place[] = overworldData.places.map((p): Place =
 });
 
 /** A region's place is locked until the region it `opensAfter` has its boss
- *  beaten, and cleared once its own boss is beaten. The final area stays
- *  locked for now. */
+ *  beaten, and cleared once its own boss is beaten. The final area opens once
+ *  every region's boss is beaten, and is cleared once the Ink King is. */
 export function placeStatus(place: Place, cleared: readonly string[]): PlaceStatus {
   switch (place.kind) {
     case "final":
-      return "locked";
+      if (cleared.includes(finalBoss.id)) return "cleared";
+      return regions.every((r) => cleared.includes(r.boss.id)) ? "open" : "locked";
     case "comingSoon":
       return "comingSoon";
     case "region":
       if (cleared.includes(place.region.boss.id)) return "cleared";
       return place.opensAfter && !cleared.includes(place.opensAfter.boss.id) ? "locked" : "open";
   }
+}
+
+/** A place's stars, out of 3 for each room and boss: a region's, or the Ink
+ *  King's in the final area. Other places have none. */
+export function placeStars(
+  place: Place,
+  records: Readonly<Record<string, RoomRecord>>,
+): { earned: number; total: number } | null {
+  if (place.kind === "region") return regionStars(place.region, records);
+  if (place.kind === "final") return { earned: records[finalBoss.id]?.stars ?? 0, total: 3 };
+  return null;
 }
 
 /** Whether a place can be entered: it must be open or cleared. */
@@ -176,7 +197,7 @@ export function withTwist(config: GameConfig, region: Region | null, rng: Rng): 
   };
 }
 
-/** The subject of a boss's wave, counting from 0. */
+/** The subject of a boss wave, counting from 0: a region's boss or the Ink King. */
 export function bossWave(boss: { readonly waves: readonly Subject[] }, wave: number): Subject {
   const { waves } = boss;
   return waves[wave % waves.length];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forest, heartGained, heartsFor, type Region } from "../../src/world";
+import { finalBoss, forest, heartGained, heartsFor, regions, type Region } from "../../src/world";
 
 const regionWithBoss = (id: string): Region => ({
   id,
@@ -15,6 +15,12 @@ describe("heart containers", () => {
 
   it("gives a saved game that beat the forest boss 4 hearts", () => {
     expect(heartsFor([forest], ["forest-1", "forest-2", "forest-3", "forest-boss"])).toBe(4);
+  });
+
+  it("adds nothing for beating the Ink King", () => {
+    const every = ["forest-boss", "volcano-boss", "sea-boss", "ice-boss"];
+    expect(heartGained(regions, every, [...every, finalBoss.id])).toBeNull();
+    expect(heartsFor(regions, [...every, finalBoss.id])).toBe(7);
   });
 
   it("adds nothing for the same boss twice", () => {

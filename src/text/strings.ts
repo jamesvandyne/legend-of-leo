@@ -50,6 +50,11 @@ export const strings = {
     en: text`Boss! Munch 3 in a row, then hit it!`,
     ja: text`ボスだ！3つつづけて食{た}べて、たたこう！`,
   },
+  inkKingIntro: {
+    en: text`The Ink King! Munch 3 in a row, then hit him!`,
+    ja: text`墨{すみ}の王{おう}だ！3つつづけて食{た}べて、たたこう！`,
+  },
+  inkKingDefeated: { en: text`You beat the Ink King!`, ja: text`墨{すみ}の王{おう}をたおしたよ！` },
   bossHit: (hpLeft: number) => ({
     en: text`Hit! ${hpLeft} more!`,
     ja: text`えいっ！あと${hpLeft}回{かい}！`,
