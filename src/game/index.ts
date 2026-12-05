@@ -14,6 +14,7 @@ import {
   neighbors,
   sizeOf,
   startSquares,
+  stepAround,
   stepToward,
   type Board,
   type Dir,
@@ -325,8 +326,19 @@ function walkStep(s: Draft, now: number, events: GameEvent[]) {
   }
   const target = s.walkTarget;
   s.nextWalkAt = now + s.config.walkStepMs;
-  moveTo(s, stepToward(s.config.board, s.player, target), now, events);
+  const next = walkNext(s, target, now);
+  // The monster is in the way: wait for it to move.
+  if (next === null) return;
+  moveTo(s, next, now, events);
   if (s.player === target || s.over) s.walkTarget = null;
+}
+
+/** The square a tap-walk steps to next. It goes around the monster, unless
+ *  meeting it can't hurt: it is stunned, or the sword is ready to swing. */
+function walkNext(s: RoomState, target: number, now: number): number | null {
+  const { board } = s.config;
+  if (swordReady(s) || now < s.stunnedUntil) return stepToward(board, s.player, target);
+  return stepAround(board, s.player, target, s.monster, isIce(s, s.player));
 }
 
 function munch(s: Draft, events: GameEvent[]) {

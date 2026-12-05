@@ -7,6 +7,7 @@ import {
   neighbors,
   sizeOf,
   startSquares,
+  stepAround,
   stepToward,
   type Board,
 } from "../../src/game/board";
@@ -77,5 +78,24 @@ describe("a 5 by 4 board", () => {
     expect(farthestCorner(small, 0)).toBe(19);
     expect(farthestCorner(small, 4)).toBe(15);
     expect(farthestCorner(small, 19)).toBe(0);
+  });
+});
+
+describe("stepping around the monster", () => {
+  it("steps straight when the monster is out of the way", () => {
+    expect(stepAround(b, 0, 14, 29)).toBe(stepToward(b, 0, 14));
+  });
+
+  it("never steps onto the monster on the way", () => {
+    expect(stepAround(b, 0, 12, 6)).toBe(1);
+  });
+
+  it("gives the monster room when a short detour does it", () => {
+    // Along the middle row of a 6 by 5 board, with the monster just below it.
+    expect(stepAround(b, 13, 16, 20)).toBe(7);
+  });
+
+  it("is null when the only step left is onto the monster", () => {
+    expect(stepAround(b, 0, 1, 1)).toBeNull();
   });
 });

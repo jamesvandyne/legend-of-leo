@@ -72,3 +72,47 @@ export function farthestCorner(b: Board, from: number): number {
 export function closest(b: Board, candidates: readonly number[], target: number): number {
   return [...candidates].sort((x, y) => distance(b, x, target) - distance(b, y, target))[0];
 }
+
+/** Extra cost, in steps, of walking onto a square next to the monster. */
+const NEAR_COST = 2;
+
+/** The next step of a walk from `from` to `to` that keeps clear of the
+ *  monster: never through its square, and around the squares next to it
+ *  when that costs less than two extra steps for each. With the monster out
+ *  of the way this is the same step as stepToward(). Null when the only step
+ *  left is onto the monster. `slides` says the step carries Leo one square
+ *  further (off ice), which must not take him into the monster either. */
+export function stepAround(
+  b: Board,
+  from: number,
+  to: number,
+  monster: number,
+  slides = false,
+): number | null {
+  const near = neighbors(b, monster);
+  const enterCost = (i: number) => (near.includes(i) ? 1 + NEAR_COST : 1);
+  // The cost of the cheapest walk from each square to the target.
+  const cost = new Array<number>(sizeOf(b)).fill(Infinity);
+  cost[to] = 0;
+  const todo = [to];
+  while (todo.length) {
+    todo.sort((x, y) => cost[x] - cost[y]);
+    const cell = todo.shift()!;
+    // No walk goes through the monster, though it may end where it is.
+    if (cell === monster && cell !== to) continue;
+    for (const n of neighbors(b, cell)) {
+      const c = cost[cell] + enterCost(cell);
+      if (c < cost[n]) {
+        cost[n] = c;
+        todo.push(n);
+      }
+    }
+  }
+  const total = (i: number) => enterCost(i) + cost[i];
+  const options = neighbors(b, from).filter((n) => {
+    if (n === monster) return n === to;
+    return !slides || neighbor(b, n, dirBetween(b, from, n)) !== monster;
+  });
+  const best = options.sort((x, y) => total(x) - total(y))[0];
+  return best === undefined || best === monster ? null : best;
+}

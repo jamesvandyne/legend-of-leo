@@ -273,8 +273,30 @@ describe("walking to a tapped square", () => {
     expect(r.state.walkTarget).toBeNull();
   });
 
-  it("stops when the monster is met, even on the first step", () => {
+  it("goes around the monster", () => {
     const r = run(room([20], { monster: 6 }), [{ type: "walkTo", cell: 14 }]);
+    expect(r.state.player).toBe(1);
+    expect(r.types).toEqual([]);
+    expect(r.state.walkTarget).toBe(14);
+  });
+
+  it("waits beside a monster sitting on the target, then walks in once it leaves", () => {
+    let s = run(room([20], { monster: 1, nextMonsterAt: Infinity }), [{ type: "walkTo", cell: 1 }]).state;
+    expect(s.player).toBe(0);
+    expect(s.walkTarget).toBe(1);
+    s = step({ ...s, monster: 29 }, { type: "tick" }, 1180, seq()).state;
+    expect(s.player).toBe(1);
+    expect(s.walkTarget).toBeNull();
+  });
+
+  it("walks straight through a stunned monster", () => {
+    const r = run(room([20], { monster: 6, stunnedUntil: 5000 }), [{ type: "walkTo", cell: 14 }]);
+    expect(r.state.player).toBe(6);
+  });
+
+  it("stops when the monster catches Leo", () => {
+    let s = run(room([20]), [{ type: "walkTo", cell: 14 }]).state; // 0 to 6
+    const r = run({ ...s, monster: 7, nextMonsterAt: 1100 }, [{ type: "tick" }], 1100, seq(0));
     expect(r.types).toEqual(["caught"]);
     expect(r.state.walkTarget).toBeNull();
   });
@@ -586,6 +608,13 @@ describe("ice", () => {
     s = run(s, [tick], 1180).state; // off the ice: 1 to 2, sliding to 3
     expect(s.player).toBe(3);
     expect(s.walkTarget).toBeNull();
+  });
+
+  it("does not tap-walk into a slide that ends on the monster", () => {
+    let s = run(iceRoom([1], { monster: 3, nextMonsterAt: Infinity }), [{ type: "walkTo", cell: 5 }], 1000).state; // 0 to 1
+    const r = run(s, [tick], 1180);
+    expect(r.types).toEqual([]);
+    expect(r.state.player).not.toBe(3);
   });
 
   it("does not slide the monster", () => {
