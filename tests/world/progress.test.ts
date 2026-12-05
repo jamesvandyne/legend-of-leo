@@ -3,6 +3,7 @@ import {
   loadProgress,
   markCleared,
   recordResult,
+  recordWin,
   saveProgress,
   type Progress,
   type ProgressStorage,
@@ -117,5 +118,30 @@ describe("recordResult", () => {
     expect(second.records["forest-1"]).toEqual({ stars: 1, best: 30 });
     expect(first.records["forest-2"]).toBeUndefined();
     expect(fresh.records).toEqual({});
+  });
+});
+
+describe("recordWin", () => {
+  const fresh: Progress = { cleared: [], grades: [1], records: {} };
+  const beaten: Progress = { cleared: ["final-boss"], grades: [1], records: { "final-boss": { stars: 2, best: 300 } } };
+
+  it("saves a full run as cleared with its stars and time", () => {
+    const r = recordWin(fresh, "final-boss", { stars: 3, seconds: 250 });
+    expect(r.progress.cleared).toEqual(["final-boss"]);
+    expect(r.progress.records["final-boss"]).toEqual({ stars: 3, best: 250 });
+    expect(recordWin(beaten, "final-boss", { stars: 3, seconds: 250 }).newBest).toBe(true);
+  });
+
+  it("saves a continued run as cleared only", () => {
+    const r = recordWin(fresh, "final-boss", null);
+    expect(r.progress.cleared).toEqual(["final-boss"]);
+    expect(r.progress.records).toEqual({});
+    expect(r.newBest).toBe(false);
+  });
+
+  it("never changes earlier stars or time for a continued run", () => {
+    const r = recordWin(beaten, "final-boss", null);
+    expect(r.progress).toEqual(beaten);
+    expect(r.newBest).toBe(false);
   });
 });

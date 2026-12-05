@@ -98,6 +98,19 @@ export function recordResult(
   };
 }
 
+/** Progress after winning a map room or boss: cleared, with the run's stars
+ *  and time (whole seconds) kept where they are better. A run that does not
+ *  count for them (null), such as the Ink King's fight continued from a
+ *  later phase, only marks it cleared. */
+export function recordWin(
+  p: Progress,
+  roomId: string,
+  run: { stars: number; seconds: number } | null,
+): { progress: Progress; newBest: boolean } {
+  const cleared = markCleared(p, roomId);
+  return run ? recordResult(cleared, roomId, run.stars, run.seconds) : { progress: cleared, newBest: false };
+}
+
 /** Progress with a room marked cleared. Returns the same object if it already was. */
 export function markCleared(p: Progress, roomId: string): Progress {
   return p.cleared.includes(roomId) ? p : { ...p, cleared: [...p.cleared, roomId] };

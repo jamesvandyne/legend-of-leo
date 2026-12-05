@@ -64,12 +64,22 @@ export const ice = regionNamed("ice");
  *  2 each. */
 export const finalPhases: readonly Region[] = [forest, volcano, sea, ice];
 
+/** Sword hits in each of the Ink King's phases. */
+const hitsPerPhase = () => finalBoss.hp / finalPhases.length;
+
 /** The phase of the Ink King's fight with this many hits left: hits 1–2
  *  are the first, 3–4 the second, and so on. */
 export function finalPhase(hpLeft: number): Region {
-  const hitsPerPhase = finalBoss.hp / finalPhases.length;
-  const i = Math.floor((finalBoss.hp - hpLeft) / hitsPerPhase);
+  const i = Math.floor((finalBoss.hp - hpLeft) / hitsPerPhase());
   return finalPhases[Math.max(0, Math.min(i, finalPhases.length - 1))];
+}
+
+/** The hits the Ink King has left at the start of a phase: a run continued
+ *  from it counts the earlier phases' hits as done. */
+export function phaseStartHp(phase: Region): number {
+  const i = finalPhases.indexOf(phase);
+  if (i < 0) throw new Error(`"${phase.id}" is not a phase of the Ink King's fight`);
+  return finalBoss.hp - i * hitsPerPhase();
 }
 
 /** The rules of a phase's twist, placed for a fight that has gone on:

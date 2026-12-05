@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allReachable, bossConfig, burningTwist, deepWaterTwist, sizeOf } from "../../src/game";
-import { finalBoss, finalPhase, finalPhases, forest, ice, phaseTwist, sea, volcano } from "../../src/world";
+import { finalBoss, finalPhase, finalPhases, forest, ice, phaseStartHp, phaseTwist, sea, volcano } from "../../src/world";
 
 const config = { ...bossConfig, bossHp: finalBoss.hp };
 const squares = sizeOf(config.board);
@@ -20,6 +20,16 @@ describe("the Ink King's phases", () => {
 
   it("stays in the last phase when he is beaten", () => {
     expect(finalPhase(0)).toBe(ice);
+  });
+
+  it("starts a continued fight at a phase's first hit, the earlier hits done", () => {
+    expect(finalPhases.map(phaseStartHp)).toEqual([8, 6, 4, 2]);
+    for (const phase of finalPhases) expect(finalPhase(phaseStartHp(phase))).toBe(phase);
+  });
+
+  it("has no start for a region that is not one of his phases", () => {
+    const elsewhere = { ...forest, id: "elsewhere" };
+    expect(() => phaseStartHp(elsewhere)).toThrow();
   });
 });
 

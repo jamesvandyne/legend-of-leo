@@ -54,12 +54,14 @@ import {
   canEnterPlace,
   finalBoss,
   finalPhase,
+  finalPhases,
   findRoom,
   forest,
   heartGained,
   heartsFor,
   mapNews,
   overworld,
+  phaseStartHp,
   phaseTwist,
   pieceGained,
   placesOpened,
@@ -69,7 +71,7 @@ import {
   type Region,
   type Subject,
 } from "./world";
-import { loadProgress, markCleared, recordResult, saveProgress } from "./world/progress";
+import { loadProgress, recordWin as recordWinIn, saveProgress } from "./world/progress";
 
 type Scene = "title" | "world" | "map" | "room";
 
@@ -104,6 +106,13 @@ let subject: Subject = "kanji";
 let wave = 0;
 /** The phase of the Ink King's fight on now, or null in any other room. */
 let phase: Region | null = null;
+/** The furthest phase of the Ink King's fight reached since his last
+ *  defeat: losing or quitting starts the next fight there. Kept until the
+ *  page is closed, not saved. */
+let phaseReached: Region = finalPhases[0];
+/** Whether this fight with the Ink King started after his first phase, so
+ *  it earns no stars or time. */
+let continued = false;
 /** The questions already asked in each world (a region, or free play),
  *  so a world asks every question before repeating one. Kept until the page
  *  is closed. */
@@ -266,17 +275,21 @@ function start() {
   // The Ink King always takes the same number of hits.
   const bossHp = bossRegion ? bossHpFor(regions, progress.cleared, bossRegion) : finalBoss.hp;
   const base = boss ? { ...bossConfig, bossHp } : defaultConfig;
-  // The Ink King starts in his first phase, with its twist.
-  setPhase(route.kind === "final" ? finalPhase(bossHp) : null);
+  // The Ink King starts in the furthest phase reached, with its twist and
+  // the earlier phases' hits done.
+  const hpLeft = route.kind === "final" ? phaseStartHp(phaseReached) : bossHp;
+  continued = hpLeft < bossHp;
+  setPhase(route.kind === "final" ? finalPhase(hpLeft) : null);
   const config = withTwist({ ...base, hearts }, phase ?? region, rng);
   room = newQuestion(config);
   answers = askQuestion([], room);
   // The final area borrows the usual look and the forest's boss music for now.
   setArea(regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], route.kind === "final" ? "final" : regionId, config.board);
-  state = createRoom(room, clock.now(), config);
-  // A boss room skips the region's hint: its rooms have already given it.
-  const hint = !boss && region && regionText(region.id).twistHint;
+  state = { ...createRoom(room, clock.now(), config), bossHp: boss ? hpLeft : null };
+  // A boss room skips the region's hint, as its rooms have already given
+  // it, but the Ink King continued in a later phase says his twist's.
+  const hint = boss ? continued && phase && regionText(phase.id).twistHint : region && regionText(region.id).twistHint;
   const intro = route.kind === "final" ? strings.inkKingIntro : boss ? strings.bossIntro : strings.ready;
   view.say("news", intro, ...(hint ? [hint] : []));
   view.render(state);
@@ -345,6 +358,7 @@ function nextPhase(): Bilingual[] {
   const next = finalPhase(state.bossHp ?? 0);
   if (next === phase) return [];
   setPhase(next);
+  phaseReached = next;
   state = changeTwist(state, phaseTwist(next, state, rng), clock.now());
   const hint = regionText(next.id).twistHint;
   return hint ? [hint] : [];
@@ -371,21 +385,25 @@ function bossDefeated(): Bilingual | undefined {
   return route.kind === "boss" ? regionText(route.region.id).bossDefeated : undefined;
 }
 
-/** Save a won map room or boss: cleared, with its stars and time. Returns
- *  how it went, and what to tell the player about the map, or about the
+/** Save a won map room or boss: cleared, with its stars and time, except
+ *  that an Ink King fight continued from a later phase saves only cleared
+ *  and shows no score. Returns how it went, and what to tell the player about the map, or about the
  *  heart container, lantern piece and places opened by a first boss win.
  *  Free play saves nothing. */
 function recordWin(): { news: Bilingual[]; score?: Score } {
   const id = roomId();
   if (id === null) return { news: [] };
+  // Beating the Ink King means the next fight starts from the beginning.
+  if (route.kind === "final") phaseReached = finalPhases[0];
   const before = progress;
-  const seconds = wholeSeconds(roomTime(state, clock.now()));
-  const earned = stars(state);
-  const result = recordResult(markCleared(progress, id), id, earned, seconds);
+  // A fight continued from a later phase counts for no stars or time.
+  const run = continued ? null : { stars: stars(state), seconds: wholeSeconds(roomTime(state, clock.now())) };
+  const result = recordWinIn(progress, id, run);
   progress = result.progress;
   saveProgress(storage, progress);
   const firstClear = !before.cleared.includes(id);
-  return { news: firstClear ? clearNews(before.cleared) : [], score: { stars: earned, seconds, newBest: result.newBest } };
+  const news = firstClear ? clearNews(before.cleared) : [];
+  return { news, score: run ? { ...run, newBest: result.newBest } : undefined };
 }
 
 /** What a first clear opened, given what was cleared before it: the map's
