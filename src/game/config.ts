@@ -36,6 +36,9 @@ export interface GameConfig {
   ice: readonly number[] | null;
 }
 
+/** The parts of a room's config that make its twist. */
+export type TwistRules = Pick<GameConfig, "burn" | "water" | "ice">;
+
 /** Every so often one uneaten square glows, then swaps its answer with
  *  another uneaten square. */
 export interface BurnConfig {

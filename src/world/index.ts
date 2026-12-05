@@ -10,6 +10,7 @@ import {
   scatterIce,
   startSquares,
   type GameConfig,
+  type TwistRules,
 } from "../game";
 import type { Rng } from "../rng";
 import overworldData from "./overworld.json";
@@ -182,18 +183,28 @@ export function mapNews(region: Region, cleared: readonly string[]): MapNews {
  *  Deep water and ice go on random squares, never where Leo or the monster
  *  starts, and ice never cuts a square off. */
 export function withTwist(config: GameConfig, region: Region | null, rng: Rng): GameConfig {
-  const twist = region?.twist;
-  const { board } = config;
-  const { player, monster } = startSquares(board);
-  const starts = [player, monster];
+  const { player, monster } = startSquares(config.board);
+  return { ...config, ...twistRules(region?.twist, config, rng, [player, monster], player) };
+}
+
+/** The rules for a twist (none with undefined) in a room with this config.
+ *  Deep water and ice go on random squares, never one in `avoid`, and ice
+ *  leaves every square reachable from `from`, where Leo stands. */
+export function twistRules(
+  twist: Twist | undefined,
+  config: GameConfig,
+  rng: Rng,
+  avoid: readonly number[],
+  from: number,
+): TwistRules {
+  const { board, twistSquares } = config;
   return {
-    ...config,
     burn: twist === "burning" ? burningTwist : null,
     water:
       twist === "deepWater"
-        ? { cells: scatter(rng, board, config.twistSquares.deepWater, starts), wadeMs: deepWaterTwist.wadeMs }
+        ? { cells: scatter(rng, board, twistSquares.deepWater, avoid), wadeMs: deepWaterTwist.wadeMs }
         : null,
-    ice: twist === "ice" ? scatterIce(rng, board, config.twistSquares.ice, starts, player) : null,
+    ice: twist === "ice" ? scatterIce(rng, board, twistSquares.ice, avoid, from) : null,
   };
 }
 
