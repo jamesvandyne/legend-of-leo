@@ -1,0 +1,25 @@
+# 01: Open The Last Place and fight the Ink King
+
+**What to build:** Beating all four region bosses opens The Last Place, which goes straight into a fight with the Ink King.
+
+**Fight:** the boss board and rules, always 8 sword hits, waves alternating kanji and math, no twist yet (ticket 02). Hearts are the usual count for four beaten bosses (7); beating him adds none.
+
+**Getting around:** there is no room path. Quit and the lose panel's Map button lead to the world, as does Next after a win. The Last Place remembers its asked questions as its own world.
+
+**Saving:** a win saves cleared, stars and best time like any boss, and the place shows as cleared and can be replayed. Existing saves with four bosses beaten see it open.
+
+**Art:** add the sprite from the spec's sketch, with an outline that shows on the floor. Until ticket 06, use an existing look and the boss music.
+
+**Where to look:** `placeStatus` in `src/world` always locks the `final` place. `Route` in `src/app/flow.ts` and `main.ts` assume every boss belongs to a region (names, `regionText`, `bossSprite`, `bossHpFor`).
+
+**Blocked by:** None
+
+**Status:** ready-for-agent
+
+Design: `../spec.md`
+
+- [ ] The place stays locked until all four region bosses are beaten, and the win that completes them says it opened and pulses it on the map. Tests cover the unlock, existing saves included.
+- [ ] Entering it starts an 8-hit boss fight with the Ink King's sprite and a boss bubble naming him.
+- [ ] Quit, Map and Next all lead to the world. A win saves cleared, stars and best time, and gives no extra heart or lantern piece.
+- [ ] New text is in `strings.ts` in English and Japanese (墨の王, すみのおう).
+- [ ] The project notes (CLAUDE.md) describe the fight.
