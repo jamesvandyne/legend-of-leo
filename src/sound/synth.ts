@@ -88,6 +88,14 @@ function effect(cue: Cue): Sfx {
         tones: [{ wave: "square", freq: 220, to: 55, at: 0.08, dur: 0.4, gain: 0.8 }],
         noises: [{ at: 0.08, dur: 0.25, gain: 0.7, from: 800, to: 150 }],
       };
+    case "paneLit":
+      // A warm, glassy shimmer after the hit's thud.
+      return {
+        tones: [
+          ...run("triangle", [[G5, 0.08], [C6, 0.08], [E6, 0.08], [G6, 0.3]], 0.7, 0.35),
+          ...run("square", [[C7, 0.25]], 0.15, 0.59),
+        ],
+      };
     case "wave":
       return { tones: run("square", [[C5, 0.08], [D5, 0.08], [E5, 0.08], [G5, 0.2]], 0.5) };
     case "clear":

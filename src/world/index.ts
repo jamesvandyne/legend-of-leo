@@ -82,6 +82,19 @@ export function phaseStartHp(phase: Region): number {
   return finalBoss.hp - i * hitsPerPhase();
 }
 
+/** The hits the Ink King has left when each phase is finished, in phase
+ *  order: 6, 4, 2 and 0. Each lights a pane of the fight's lantern. */
+export function phaseEnds(): number[] {
+  return finalPhases.map((phase) => phaseStartHp(phase) - hitsPerPhase());
+}
+
+/** The fight's lantern with this many hits left: a pane for each phase, in
+ *  order, lit once that phase is finished. */
+export function fightLantern(hpLeft: number): { phase: Region; lit: boolean }[] {
+  const ends = phaseEnds();
+  return finalPhases.map((phase, i) => ({ phase, lit: hpLeft <= ends[i] }));
+}
+
 /** The rules of a phase's twist, placed for a fight that has gone on:
  *  never under Leo or the monster, and ice leaves every square reachable
  *  from where Leo stands. */

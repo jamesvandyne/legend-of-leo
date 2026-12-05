@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allReachable, bossConfig, burningTwist, deepWaterTwist, sizeOf } from "../../src/game";
-import { finalBoss, finalPhase, finalPhases, forest, ice, phaseStartHp, phaseTwist, sea, volcano } from "../../src/world";
+import { fightLantern, finalBoss, finalPhase, finalPhases, forest, ice, phaseEnds, phaseStartHp, phaseTwist, sea, volcano } from "../../src/world";
 
 const config = { ...bossConfig, bossHp: finalBoss.hp };
 const squares = sizeOf(config.board);
@@ -30,6 +30,28 @@ describe("the Ink King's phases", () => {
   it("has no start for a region that is not one of his phases", () => {
     const elsewhere = { ...forest, id: "elsewhere" };
     expect(() => phaseStartHp(elsewhere)).toThrow();
+  });
+});
+
+describe("the fight's lantern", () => {
+  const litPanes = (hpLeft: number) => fightLantern(hpLeft).filter((p) => p.lit).length;
+
+  it("finishes a phase after hits 2, 4, 6 and 8", () => {
+    expect(phaseEnds()).toEqual([6, 4, 2, 0]);
+  });
+
+  it("has a pane for each phase, in order, all dark at the start of a full run", () => {
+    expect(fightLantern(8).map((p) => p.phase)).toEqual(finalPhases);
+    expect(litPanes(8)).toBe(0);
+  });
+
+  it("lights a pane as each phase is finished", () => {
+    expect([8, 7, 6, 5, 4, 3, 2, 1, 0].map(litPanes)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4]);
+    expect(fightLantern(4).map((p) => p.lit)).toEqual([true, true, false, false]);
+  });
+
+  it("starts a continued run with the finished phases lit", () => {
+    expect(finalPhases.map((phase) => litPanes(phaseStartHp(phase)))).toEqual([0, 1, 2, 3]);
   });
 });
 

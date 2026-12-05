@@ -11,6 +11,8 @@ export type CueName =
   | "hurt"
   | "swing"
   | "bossHit"
+  /** A pane of the Ink King fight's lantern lit up. */
+  | "paneLit"
   | "wave"
   | "clear"
   | "victory"
@@ -32,6 +34,9 @@ export interface CueContext {
   swordStreak: number;
   /** The player moved to another square in this step. */
   moved: boolean;
+  /** The boss's hits left at which a lantern pane lights, in the Ink King's
+   *  fight; none elsewhere. */
+  paneLitAt?: readonly number[];
 }
 
 export function cuesFor(events: readonly GameEvent[], ctx: CueContext): Cue[] {
@@ -55,6 +60,8 @@ export function cuesFor(events: readonly GameEvent[], ctx: CueContext): Cue[] {
         break;
       case "bossHit":
         if (e.hpLeft > 0) cues.push({ name: "bossHit" });
+        // Before the victory fanfare when the last hit lights the last pane.
+        if (ctx.paneLitAt?.includes(e.hpLeft)) cues.push({ name: "paneLit" });
         break;
       case "boardCleared":
         cues.push({ name: "wave" });

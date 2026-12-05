@@ -115,7 +115,7 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .lantern .pane.lit.new{animation:fresh-pane 1s ease-in-out 3}
 @keyframes fresh{50%{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 18px 8px #ffe45c}}
 @keyframes fresh-pane{50%{fill:#fff6a8;filter:drop-shadow(0 0 4px #ffe45c)}}
-@media (prefers-reduced-motion:reduce){.place.new,.lantern .pane.lit.new{animation:none}}
+@media (prefers-reduced-motion:reduce){.place.new,.lantern .pane.lit.new,.lamp .pane.lit.new{animation:none}}
 /* Stars: grey outlines that fill in gold. */
 .stars{color:#b9b09a;letter-spacing:2px}
 .stars .on{color:#f2b51d;text-shadow:0 0 6px #ffe45c}
@@ -154,6 +154,16 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .stat .label{font-size:13px;font-weight:400}
 .stat .count{font-size:24px;line-height:1;color:#ffe45c;min-width:1.2em;font-variant-numeric:tabular-nums}
 .stat.time{font-size:15px;gap:8px}
+/* The lantern lit during the Ink King's fight, a pane in each phase's colour. */
+.lamp{padding:0 8px}
+.lamp svg{width:24px;height:31px;display:block}
+.lamp .pane{fill:#2c3d33}
+.lamp .pane.lit{fill:#ffd23f}
+.lamp .pane.lit.forest{fill:#8fe06a}
+.lamp .pane.lit.volcano{fill:#ff8c2a}
+.lamp .pane.lit.sea{fill:#3fd0c8}
+.lamp .pane.lit.ice{fill:#bfe8ff}
+.lamp .pane.lit.new{animation:fresh-pane 1s ease-in-out 3}
 .stat .best{color:#ffe45c}
 .gauge i{width:20px;height:14px}
 .bump{animation:bump .45s ease-out}

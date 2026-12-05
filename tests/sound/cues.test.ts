@@ -35,6 +35,17 @@ describe("cuesFor", () => {
     ]);
   });
 
+  it("lights a lantern pane at the end of each of the Ink King's phases", () => {
+    const fight = { swordStreak: 3, moved: false, paneLitAt: [6, 4, 2, 0] };
+    const at = (hpLeft: number) => cuesFor([{ type: "swing" }, { type: "bossHit", hpLeft }], fight).map((c) => c.name);
+    expect(at(7)).toEqual(["swing", "bossHit"]);
+    expect(at(6)).toEqual(["swing", "bossHit", "paneLit"]);
+    const last = cuesFor([{ type: "swing" }, { type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" }], fight);
+    expect(last.map((c) => c.name)).toEqual(["swing", "paneLit", "victory"]);
+    // Other bosses have no lantern.
+    expect(names([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }])).toEqual(["swing", "bossHit"]);
+  });
+
   it("thuds on a boss hit and chimes a new wave", () => {
     expect(names([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }])).toEqual(["swing", "bossHit"]);
     expect(names([{ type: "munchGood", cell: "日", streak: 1 }, { type: "boardCleared" }])).toEqual(["yum", "wave"]);

@@ -54,6 +54,7 @@ import {
   canEnterPlace,
   finalBoss,
   finalPhase,
+  fightLantern,
   finalPhases,
   findRoom,
   forest,
@@ -61,6 +62,7 @@ import {
   heartsFor,
   mapNews,
   overworld,
+  phaseEnds,
   phaseStartHp,
   phaseTwist,
   pieceGained,
@@ -141,7 +143,7 @@ gradePicker.show(grades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const panel = createEndPanel($("panel"));
-const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg") }, tap);
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
 
 /** Draw the sound and music icons, crossed out when that sound is off. */
 function showSoundSettings() {
@@ -296,6 +298,8 @@ function start() {
   showTime();
   const id = roomId();
   view.showBest(id === null ? null : (progress.records[id]?.best ?? null));
+  // A continued fight starts with its finished phases' panes already lit.
+  showFightLantern(hpLeft, hpLeft);
   sound.music(trackFor(boss ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
@@ -321,9 +325,11 @@ function dispatch(action: Action) {
     sound.music(null);
     showEnd(won, won ? news : (message ?? []), score);
   }
+  if (state.bossHp !== previous.bossHp) showFightLantern(state.bossHp ?? 0, previous.bossHp ?? 0);
   const cues = cuesFor(result.events, {
     swordStreak: state.config.swordStreak,
     moved: state.player !== previous.player,
+    paneLitAt: route.kind === "final" ? phaseEnds() : undefined,
   });
   for (const cue of cues) sound.play(cue);
 }
@@ -335,6 +341,17 @@ function newQuestion(config: GameConfig): RoomContent {
   const content = newContent[subject](config, asked.get(world) ?? []);
   asked.set(world, remember(asked.get(world) ?? [], content.key));
   return content;
+}
+
+/** Show the lantern of the Ink King's fight with `hpLeft` hits left, a pane
+ *  in each finished phase's colour, celebrating the panes lit since
+ *  `hpBefore`. Other rooms have no lantern. */
+function showFightLantern(hpLeft: number, hpBefore: number) {
+  if (route.kind !== "final") return view.showLantern(null);
+  const before = fightLantern(hpBefore);
+  view.showLantern(
+    fightLantern(hpLeft).map(({ phase, lit }, i) => ({ lit, fresh: lit && !before[i].lit, tint: phase.id })),
+  );
 }
 
 /** A boss room ran out of correct answers or took a hit: put the next

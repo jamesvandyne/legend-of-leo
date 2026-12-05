@@ -4,6 +4,7 @@
 import { goodLeft, isDeep, isIce, sizeOf, swordReady, type Board, type GameEvent, type RoomState } from "../game";
 import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import { lanternSvg, type Pane } from "./lantern";
 import { plain } from "./marks";
 import type { Tone } from "./messages";
 import { bossSprite, MONSTER, PLAYER } from "./sprites";
@@ -36,6 +37,9 @@ export interface RoomView {
   /** Show the room's best time in whole seconds next to the clock, or
    *  nothing with null. */
   showBest(seconds: number | null): void;
+  /** Show the Ink King fight's lantern with these panes, or hide it with
+   *  null. Fresh panes are celebrated. */
+  showLantern(panes: readonly Pane[] | null): void;
 }
 
 export interface RoomViewElements {
@@ -46,6 +50,8 @@ export interface RoomViewElements {
   rule: HTMLElement;
   /** The speech bubble, inside a positioned box that also holds the grid. */
   message: HTMLElement;
+  /** A chip for the lantern lit during the Ink King's fight. */
+  lantern: HTMLElement;
 }
 
 export function createRoomView(el: RoomViewElements, onTap: (cell: number) => void): RoomView {
@@ -186,6 +192,12 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       if (seconds === shownSeconds) return;
       shownSeconds = seconds;
       el.clock.textContent = `⏱️ ${clockText(seconds)}`;
+    },
+    showLantern(panes) {
+      el.lantern.hidden = panes === null;
+      if (panes === null) return;
+      const lit = panes.filter((p) => p.lit).length;
+      el.lantern.innerHTML = lanternSvg(panes, `Lantern: ${lit} of ${panes.length} panes lit`);
     },
     showBest(seconds) {
       el.best.hidden = seconds === null;
