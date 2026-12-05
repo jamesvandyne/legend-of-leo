@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { frequency, parseVoice, trackFor, tracks, voiceLength } from "../../src/sound/music";
-import { regions } from "../../src/world";
+import { frequency, parseVoice, phaseTrackFor, trackFor, tracks, voiceLength } from "../../src/sound/music";
+import { finalPhases, regions } from "../../src/world";
 
 describe("music", () => {
   it("knows note frequencies", () => {
@@ -52,5 +52,12 @@ describe("music", () => {
   it("has music for every region", () => {
     for (const r of regions) for (const kind of ["room", "boss"] as const) expect(tracks[trackFor(kind, r.id)]).toBeDefined();
     expect(() => trackFor("room", "nowhere")).toThrow();
+  });
+
+  it("gives each phase of the Ink King's fight its own music", () => {
+    const names = finalPhases.map((p) => phaseTrackFor(p.id));
+    expect(names).toEqual(["inkForest", "inkVolcano", "inkSea", "inkIce"]);
+    for (const name of names) expect(tracks[name]).toBeDefined();
+    expect(() => phaseTrackFor("nowhere")).toThrow();
   });
 });

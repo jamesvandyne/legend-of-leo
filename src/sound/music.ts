@@ -3,7 +3,20 @@
 // the one before it and "." is a rest. "|" only marks bars for reading.
 // All tunes here are original.
 
-export type TrackName = "map" | "room" | "boss" | "volcanoRoom" | "volcanoBoss" | "seaRoom" | "seaBoss" | "iceRoom" | "iceBoss";
+export type TrackName =
+  | "map"
+  | "room"
+  | "boss"
+  | "volcanoRoom"
+  | "volcanoBoss"
+  | "seaRoom"
+  | "seaBoss"
+  | "iceRoom"
+  | "iceBoss"
+  | "inkForest"
+  | "inkVolcano"
+  | "inkSea"
+  | "inkIce";
 export type Wave = "square" | "triangle" | "sawtooth" | "sine";
 
 export interface Voice {
@@ -25,6 +38,9 @@ export interface Note {
   length: number;
   freq: number;
 }
+
+/** The Ink King's tune, which every phase of his fight plays its own way. */
+const INK_THEME = "E5 . G5 F#5 E5 . B4 . | C5 - E5 D#5 E5 - - . | A4 . C5 B4 A4 . E5 . | F#5 - D#5 - B4 - - .";
 
 export const tracks: Record<TrackName, Track> = {
   // Calm walk across the map.
@@ -192,6 +208,58 @@ export const tracks: Record<TrackName, Track> = {
       },
     ],
   },
+  // The Ink King's theme, sneaky in E minor, played four ways: one for
+  // each phase of his fight. The forest's is plain and bouncy.
+  inkForest: {
+    bpm: 150,
+    voices: [
+      { wave: "square", gain: 0.2, notes: INK_THEME },
+      {
+        wave: "triangle",
+        gain: 0.55,
+        notes: "E2 . E3 . E2 . E3 . | C2 . C3 . C2 . C3 . | A1 . A2 . A1 . A2 . | B1 . B2 . B1 . D#3 .",
+      },
+    ],
+  },
+  // The volcano's: faster, over a rumbling bass.
+  inkVolcano: {
+    bpm: 168,
+    voices: [
+      { wave: "square", gain: 0.2, notes: INK_THEME },
+      {
+        wave: "sawtooth",
+        gain: 0.16,
+        notes:
+          "E2 E2 E3 E2 E2 E2 E3 E2 | C2 C2 C3 C2 C2 C2 C3 C2 | A1 A1 A2 A1 A1 A1 A2 A1 | B1 B1 B2 B1 B1 B1 B2 B1",
+      },
+    ],
+  },
+  // The sea's: slower, over rolling arpeggios.
+  inkSea: {
+    bpm: 144,
+    voices: [
+      { wave: "square", gain: 0.18, notes: INK_THEME },
+      {
+        wave: "triangle",
+        gain: 0.5,
+        notes:
+          "E3 B3 E4 B3 G3 B3 E4 B3 | C3 G3 C4 G3 E3 G3 C4 G3 | A2 E3 A3 E3 C3 E3 A3 E3 | B2 F#3 B3 F#3 D#3 F#3 B3 F#3",
+      },
+    ],
+  },
+  // The ice's: an octave up on cold bells, over long low notes.
+  inkIce: {
+    bpm: 160,
+    voices: [
+      {
+        wave: "sine",
+        gain: 0.35,
+        notes: "E6 . G6 F#6 E6 . B5 . | C6 - E6 D#6 E6 - - . | A5 . C6 B5 A5 . E6 . | F#6 - D#6 - B5 - - .",
+      },
+      { wave: "triangle", gain: 0.55, notes: "E2 - - - E3 - - - | C2 - - - C3 - - - | A1 - - - A2 - - - | B1 - - - B2 - - -" },
+      { wave: "square", gain: 0.08, notes: "B4 . . . B4 . . . | G4 . . . G4 . . . | E4 . . . E4 . . . | D#4 . . . F#4 . . ." },
+    ],
+  },
 };
 
 /** Each region's room and boss music, by region id. */
@@ -242,4 +310,19 @@ export function parseVoice(voice: Voice): Note[] {
     }
   });
   return notes;
+}
+
+/** The music for each phase of the Ink King's fight, by the phase's region id. */
+const PHASE_MUSIC: Readonly<Record<string, TrackName>> = {
+  forest: "inkForest",
+  volcano: "inkVolcano",
+  sea: "inkSea",
+  ice: "inkIce",
+};
+
+/** The music for a phase of the Ink King's fight. */
+export function phaseTrackFor(phaseId: string): TrackName {
+  const name = PHASE_MUSIC[phaseId];
+  if (!name) throw new Error(`No music for the Ink King's "${phaseId}" phase`);
+  return name;
 }

@@ -33,7 +33,7 @@ import {
 } from "./game";
 import { bindKeyboard } from "./input/controls";
 import { cuesFor } from "./sound/cues";
-import { trackFor } from "./sound/music";
+import { phaseTrackFor, trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
 import type { Bilingual } from "./text";
@@ -300,7 +300,8 @@ function start() {
   view.showBest(id === null ? null : (progress.records[id]?.best ?? null));
   // A continued fight starts with its finished phases' panes already lit.
   showFightLantern(hpLeft, hpLeft);
-  sound.music(trackFor(boss ? "boss" : "room", regionId));
+  // Each phase of the Ink King's fight has its own music.
+  sound.music(phase ? phaseTrackFor(phase.id) : trackFor(boss ? "boss" : "room", regionId));
   sound.play({ name: "start" });
 }
 
@@ -376,6 +377,7 @@ function nextPhase(): Bilingual[] {
   if (next === phase) return [];
   setPhase(next);
   phaseReached = next;
+  sound.music(phaseTrackFor(next.id));
   state = changeTwist(state, phaseTwist(next, state, rng), clock.now());
   const hint = regionText(next.id).twistHint;
   return hint ? [hint] : [];
