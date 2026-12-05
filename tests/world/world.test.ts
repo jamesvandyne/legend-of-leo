@@ -80,7 +80,7 @@ describe("world map", () => {
   });
 
   it("cycles through the boss's waves", () => {
-    expect([0, 1, 2, 3].map((w) => bossWave(region, w))).toEqual(["kanji", "math", "kanji", "math"]);
+    expect([0, 1, 2, 3].map((w) => bossWave(region.boss, w))).toEqual(["kanji", "math", "kanji", "math"]);
   });
 
   it("has a forest boss that is ready to fight", () => {
@@ -96,7 +96,7 @@ describe("world map", () => {
       expect(bossStatus(r, ids.slice(0, 4))).toBe("locked");
       expect(bossStatus(r, ids)).toBe("open");
       expect(bossStatus(r, [...ids, r.boss.id])).toBe("cleared");
-      expect([0, 1, 2, 3].map((w) => bossWave(r, w))).toEqual(["kanji", "math", "kanji", "math"]);
+      expect([0, 1, 2, 3].map((w) => bossWave(r.boss, w))).toEqual(["kanji", "math", "kanji", "math"]);
     });
   }
 

@@ -220,7 +220,7 @@ function start() {
   const bossRegion = route.kind === "boss" ? route.region : null;
   if (bossRegion) {
     wave = 0;
-    subject = bossWave(bossRegion, wave);
+    subject = bossWave(bossRegion.boss, wave);
   }
   const region = route.kind === "free" ? null : route.region;
   const regionId = region?.id ?? null;
@@ -288,7 +288,7 @@ function newQuestion(config: GameConfig): RoomContent {
 function nextWave() {
   if (route.kind !== "boss") return;
   wave++;
-  subject = bossWave(route.region, wave);
+  subject = bossWave(route.region.boss, wave);
   room = newQuestion(state.config);
   answers = askQuestion(answers, room);
   state = refillBoard(state, room);

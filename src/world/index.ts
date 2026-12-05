@@ -176,9 +176,9 @@ export function withTwist(config: GameConfig, region: Region | null, rng: Rng): 
   };
 }
 
-/** The subject of a boss wave, counting from 0. */
-export function bossWave(region: Region, wave: number): Subject {
-  const { waves } = region.boss;
+/** The subject of a boss's wave, counting from 0. */
+export function bossWave(boss: { readonly waves: readonly Subject[] }, wave: number): Subject {
+  const { waves } = boss;
   return waves[wave % waves.length];
 }
 
