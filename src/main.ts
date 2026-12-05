@@ -73,7 +73,7 @@ import {
   type Region,
   type Subject,
 } from "./world";
-import { loadProgress, recordWin as recordWinIn, saveProgress } from "./world/progress";
+import { loadProgress, recordInkKingWin, recordWin as recordWinIn, saveProgress } from "./world/progress";
 
 type Scene = "title" | "world" | "map" | "room";
 
@@ -137,9 +137,9 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
   grades = next;
   progress = { ...progress, grades };
   saveProgress(storage, progress);
-  gradePicker.show(grades);
+  gradePicker.show(grades, progress.inkKingGrades);
 });
-gradePicker.show(grades);
+gradePicker.show(grades, progress.inkKingGrades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const panel = createEndPanel($("panel"));
@@ -199,6 +199,7 @@ function openWorld() {
   sound.music("map");
   sound.play({ name: "select" });
   overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom);
+  gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
 }
 
@@ -418,7 +419,8 @@ function recordWin(): { news: Bilingual[]; score?: Score } {
   // A fight continued from a later phase counts for no stars or time.
   const run = continued ? null : { stars: stars(state), seconds: wholeSeconds(roomTime(state, clock.now())) };
   const result = recordWinIn(progress, id, run);
-  progress = result.progress;
+  // Every grade selected for an Ink King win gets a lantern on the world map.
+  progress = route.kind === "final" ? recordInkKingWin(result.progress, grades) : result.progress;
   saveProgress(storage, progress);
   const firstClear = !before.cleared.includes(id);
   const news = firstClear ? clearNews(before.cleared) : [];

@@ -17,6 +17,8 @@ export const strings = {
   grades: { en: text`Grades`, ja: text`学年{がくねん}` },
   grade: (grade: number) => ({ en: text`Grade ${grade}`, ja: text`${grade}年生{ねんせい}` }),
   comingSoon: { en: text`coming soon`, ja: text`もうすぐ` },
+  /** Said of a grade the Ink King has been beaten with. */
+  inkKingBeaten: { en: text`Ink King beaten`, ja: text`墨{すみ}の王{おう}をたおした` },
   soundEffects: { en: text`Sound`, ja: text`音{おと}` },
   music: { en: text`Music`, ja: text`音楽{おんがく}` },
 

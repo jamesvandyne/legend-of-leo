@@ -11,6 +11,9 @@ export interface Progress {
   readonly grades: readonly number[];
   /** The best result in each map room and boss won since stars came in, by id. */
   readonly records: Readonly<Record<string, RoomRecord>>;
+  /** The grades the Ink King has been beaten with, in order: each was
+   *  selected for a win. The world map shows a lantern under each. */
+  readonly inkKingGrades: readonly number[];
 }
 
 /** The best a room has been played: the most stars, and the fastest win in
@@ -26,11 +29,12 @@ export type ProgressStorage = Pick<Storage, "getItem" | "setItem">;
 const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
-/** Version 2 added records. A version 1 save loads with none. */
-const VERSION = 2;
+/** Version 2 added records, and version 3 the grades the Ink King was
+ *  beaten with. Older saves load with none. */
+const VERSION = 3;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {} };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [] };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -54,13 +58,15 @@ export function loadProgress(
 function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
-  if (s.version !== 1 && s.version !== VERSION) return null;
+  if (s.version !== 1 && s.version !== 2 && s.version !== VERSION) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
   const records = s.version === 1 ? {} : s.records;
   if (!isRecords(records)) return null;
-  return { cleared: s.cleared as string[], grades: s.grades as number[], records };
+  const inkKingGrades = s.version === VERSION ? s.inkKingGrades : [];
+  if (!numbers(inkKingGrades)) return null;
+  return { cleared: s.cleared as string[], grades: s.grades as number[], records, inkKingGrades: inkKingGrades as number[] };
 }
 
 function isRecords(v: unknown): v is Record<string, RoomRecord> {
@@ -109,6 +115,14 @@ export function recordWin(
 ): { progress: Progress; newBest: boolean } {
   const cleared = markCleared(p, roomId);
   return run ? recordResult(cleared, roomId, run.stars, run.seconds) : { progress: cleared, newBest: false };
+}
+
+/** Progress after beating the Ink King with these grades selected: each
+ *  one joins the grades he has been beaten with. Returns the same object if
+ *  they all had already. */
+export function recordInkKingWin(p: Progress, grades: readonly number[]): Progress {
+  const added = grades.filter((g) => !p.inkKingGrades.includes(g));
+  return added.length ? { ...p, inkKingGrades: [...p.inkKingGrades, ...added].sort((a, b) => a - b) } : p;
 }
 
 /** Progress with a room marked cleared. Returns the same object if it already was. */

@@ -1,12 +1,21 @@
 import { inline, toPlain, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import { lanternSvg } from "./lantern";
 
 export interface GradePicker {
-  show(selected: readonly number[]): void;
+  /** Show which grades are selected, with a lit lantern under each grade
+   *  the Ink King has been beaten with. */
+  show(selected: readonly number[], inkKingGrades?: readonly number[]): void;
   setVisible(visible: boolean): void;
 }
 
 const plain = (b: Bilingual) => `${toPlain(b.en)} / ${toPlain(b.ja)}`;
+
+/** The lantern under a grade the Ink King was beaten with, every pane lit. */
+const WON_LANTERN = `<span class="won" aria-hidden="true">${lanternSvg(
+  [0, 1, 2, 3].map(() => ({ lit: true })),
+  "",
+)}</span>`;
 
 /** A row of grade buttons. Grades without data are shown but disabled. */
 export function createGradePicker(
@@ -28,6 +37,7 @@ export function createGradePicker(
       b.setAttribute("aria-label", `${label} (${plain(strings.comingSoon)})`);
     }
     b.title = b.getAttribute("aria-label")!;
+    b.dataset.label = b.title;
     b.onclick = () => {
       b.blur();
       onToggle(grade);
@@ -37,8 +47,17 @@ export function createGradePicker(
   });
 
   return {
-    show(selected) {
-      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(selected.includes(grades[i]))));
+    show(selected, inkKingGrades = []) {
+      container.classList.toggle("has-won", inkKingGrades.length > 0);
+      buttons.forEach((b, i) => {
+        b.setAttribute("aria-pressed", String(selected.includes(grades[i])));
+        const won = inkKingGrades.includes(grades[i]);
+        b.classList.toggle("won", won);
+        b.innerHTML = String(grades[i]) + (won ? WON_LANTERN : "");
+        const label = b.dataset.label! + (won ? `, ${plain(strings.inkKingBeaten)}` : "");
+        b.setAttribute("aria-label", label);
+        b.title = label;
+      });
     },
     setVisible(visible) {
       container.hidden = !visible;
