@@ -159,10 +159,10 @@ function toggleSound(key: keyof SoundSettings) {
   showSoundSettings();
 }
 
-/** Give the page a region's look (styles.css keys on data-area), or the
- *  usual look with null. */
-function setArea(regionId: string | null) {
-  document.body.dataset.area = regionId ?? "";
+/** Give the page a place's look (styles.css keys on data-area; a region's
+ *  place shares its id), or the usual look with null. */
+function setArea(placeId: string | null) {
+  document.body.dataset.area = placeId ?? "";
 }
 
 /** Tint the Ink King for a phase of his fight (styles.css keys on
@@ -285,8 +285,8 @@ function start() {
   const config = withTwist({ ...base, hearts }, phase ?? region, rng);
   room = newQuestion(config);
   answers = askQuestion([], room);
-  // The final area borrows the usual look and the forest's boss music for now.
-  setArea(regionId);
+  // The final area has its own look: an ink-stained library.
+  setArea(route.kind === "final" ? "final" : regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], route.kind === "final" ? "final" : regionId, config.board);
   state = { ...createRoom(room, clock.now(), config), bossHp: boss ? hpLeft : null };
   // A boss room skips the region's hint, as its rooms have already given

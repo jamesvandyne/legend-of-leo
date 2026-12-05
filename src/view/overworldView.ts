@@ -19,7 +19,8 @@ const SPOTS: Record<string, { x: number; y: number }> = {
 
 // The landscape, drawn on a 100 × 75 grid: ice mountains (top left), the
 // volcano (top right), the forest (bottom left), the sea (bottom right) and
-// a walled hill in the middle for the final area, joined by sand paths.
+// an ink-stained library on a hill in the middle for the final area, joined
+// by sand paths.
 const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <rect width="100" height="75" fill="#6fae4f"/>
 <path d="M54 75Q58 50 76 48T100 44V75Z" fill="#3f8fd2"/>
@@ -37,8 +38,13 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <g fill="#2f6b3a"><path d="M4 69L8 57L12 69Z"/><path d="M12 73L16.5 59L21 73Z"/><path d="M26 71L30 60L34 71Z"/><path d="M33 75L36.5 64L40 75Z"/><path d="M2 75L5 66L8 75Z"/></g>
 <g fill="#5b3a24"><rect x="7.4" y="69" width="1.2" height="2"/><rect x="15.9" y="73" width="1.2" height="2"/><rect x="29.4" y="71" width="1.2" height="2"/></g>
 <ellipse cx="50" cy="41" rx="12" ry="5" fill="#5d9142"/>
-<path d="M42 40V32H44V33.5H46V32H48V33.5H50V32H52V33.5H54V32H56V33.5H58V32V40Z" fill="#8b8f99"/>
-<path d="M48.3 40V36Q50 34 51.7 36V40Z" fill="#3b3e46"/>
+<path d="M41.5 32.5L50 27.5L58.5 32.5Z" fill="#6b5a8a"/>
+<rect x="42" y="32.5" width="16" height="1.3" fill="#d8d0b8"/>
+<path d="M43 33.8h1.6v6.2H43ZM46.2 33.8h1.6v6.2h-1.6ZM52.2 33.8h1.6v6.2h-1.6ZM55.4 33.8h1.6v6.2h-1.6Z" fill="#e8e0c8"/>
+<path d="M48.3 40V36.2Q50 34.6 51.7 36.2V40Z" fill="#2a2238"/>
+<rect x="41.5" y="40" width="17" height="1.2" fill="#d8d0b8"/>
+<path d="M49 28.6Q51.5 27.4 53.6 29.6Q55.5 31 54.4 33.6Q54 35.6 54.6 37.2Q53.4 37.4 53.2 35.2Q52.4 33.4 50.6 33.6Q48.6 34 47.6 32Q47 30 49 28.6Z" fill="#14121f"/>
+<circle cx="56.6" cy="30.2" r=".6" fill="#14121f"/><circle cx="46.2" cy="29.8" r=".45" fill="#14121f"/>
 </svg>`;
 
 export interface OverworldView {

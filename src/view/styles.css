@@ -83,6 +83,13 @@ body[data-area=ice] #grid button{border-color:#a9c6dc;background:#fbfdff;color:#
 body[data-area=ice] #grid button.ice{border-color:#3f8fc0;background:#a8dcfa linear-gradient(135deg,transparent 30%,#fff 36%,transparent 42%,transparent 58%,#fff 62%,transparent 66%);color:#0f2a3d}
 body[data-area=ice] .path li+li::before{background:#9fe0ff}
 body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
+/* The Last Place: an ink-stained library. Parchment answer squares, splashed
+   with ink, in a frame of bookshelves. Twist squares keep their own look. */
+body[data-area=final]{background:#1c1626}
+body[data-area=final] #grid{padding:6px;border-radius:10px;background:repeating-linear-gradient(90deg,#6b2f2f 0 9px,#2f4a5e 9px 15px,#7a6331 15px 22px,#3d2a21 22px 25px,#4a3a6b 25px 32px,#3d2a21 32px 35px);box-shadow:0 0 0 4px #5b3a24,0 0 0 7px #2a1a12,0 0 20px 4px #4a4668}
+body[data-area=final] #grid button:not(.deep):not(.ice):not(.burn){border-color:#8a7350;color:#1f1a2b;background:radial-gradient(circle at 82% 18%,#14121f 0 3px,transparent 4px),radial-gradient(circle at 88% 30%,#14121f 0 1.5px,transparent 2.5px),radial-gradient(circle at 12% 86%,#14121f55 0 6px,transparent 7px),#f2e6c8}
+body[data-area=final] #grid button:nth-child(3n):not(.deep):not(.ice):not(.burn){background:radial-gradient(circle at 20% 22%,#14121f 0 4px,transparent 5px),radial-gradient(circle at 30% 12%,#14121f 0 1.5px,transparent 2.5px),#efe0bd}
+body[data-area=final] #grid button:nth-child(4n+1):not(.deep):not(.ice):not(.burn){background:radial-gradient(ellipse at 75% 85%,#14121f44 0 7px,transparent 8px),#f5ebd3}
 /* The Ink King: his rim and glow take the colour of his fight's phase. */
 #grid .ink .rim{stroke:var(--ink-tint,#d8d4f0)}
 #grid .ink{filter:drop-shadow(0 0 2px var(--ink-tint,transparent))}
