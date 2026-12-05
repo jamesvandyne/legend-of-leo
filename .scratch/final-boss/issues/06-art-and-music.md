@@ -9,8 +9,14 @@
 
 **Blocked by:** 01
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 Design: `../spec.md`
 
-- [ ] The questions above are answered and written into the spec.
+- [x] The questions above are answered and written into the spec.
+- [ ] The Last Place looks like an ink-stained library on the overworld and in the fight.
+- [ ] Each phase of the fight has its own music, switching at the phase change.
+
+## Comments
+
+**2026-12-05, user (via Claude):** The Last Place is an ink-stained library. The music should change with each phase.

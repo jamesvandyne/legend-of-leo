@@ -48,11 +48,17 @@ First sketch (`viewBox="0 0 10 10"`):
 - A run continued from a later phase can win and plays the ending, but saves no stars or time.
 - The phase reached is remembered until the page is closed, and is not saved.
 
+## Answered on 2026-12-05
+
+- The Last Place is an ink-stained library.
+- The music changes with each phase.
+- After a win, a lit lantern shows under each grade button (the world map's 1–6 picker) that was selected for that win, so a child can collect one per grade. This needs the grades of each win saved.
+
+- The ending is part of the win panel, and what it says is "You did it!". It plays on every win, and can be skipped after the first time.
+
 ## Still to design
 
-- Look and music of The Last Place.
-- The wording of the intro, the phase changes and the ending.
-- How the ending is shown, and what the map looks like afterwards.
+- The wording of the intro and the phase changes (the twist hints are used for now).
 
 ## Tickets
 
