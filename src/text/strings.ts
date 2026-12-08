@@ -128,7 +128,30 @@ export const strings = {
     ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
   }),
 
-  // The Dojo
+  // The Kanji Book and the Dojo
+  kanjiBook: { en: text`Kanji Book`, ja: text`漢字{かんじ}ずかん` },
+  dojo: { en: text`Dojo`, ja: text`どうじょう` },
+  practiceTen: { en: text`Practice 10`, ja: text`10こ れんしゅう` },
+  practiceOne: (kanji: string) => ({ en: text`Practice ${kanji}`, ja: text`「${kanji}」をれんしゅう` }),
+  backToBook: { en: text`Back to the book`, ja: text`ずかんにもどる` },
+  bookStars: (earned: number, total: number) => ({
+    en: text`${earned} of ${total} stars`,
+    ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
+  }),
+  mastered: (done: number, total: number) => ({
+    en: text`${done} of ${total} mastered`,
+    ja: text`${total}字{じ}中{ちゅう}${done}字{じ}マスター`,
+  }),
+  gradeSeal: (grade: number) => ({
+    en: text`Grade ${grade} mastered!`,
+    ja: text`${grade}年生{ねんせい}の漢字{かんじ}をマスター！`,
+  }),
+  foundIt: { en: text`Found it: munch it right once`, ja: text`見{み}つけた：1回{かい}正{ただ}しく食{た}べる` },
+  knowIt: { en: text`Know it: one reading right in the Dojo`, ja: text`わかった：どうじょうで読{よ}み方{かた}を1つ当{あ}てる` },
+  masterIt: {
+    en: text`Mastered: every reading right on a later day`,
+    ja: text`マスター：べつの日{ひ}に読{よ}み方{かた}を全部{ぜんぶ}当{あ}てる`,
+  },
   dojoRule: (kanji: string) => ({
     en: text`Munch the readings of 「${kanji}」`,
     ja: text`「${kanji}」の読{よ}み方{かた}を食{た}べよう！`,
@@ -137,6 +160,13 @@ export const strings = {
     en: text`Oops! ${kanji} is not read ${reading}.`,
     ja: text`ざんねん！「${kanji}」は「${reading}」と読{よ}まないよ。`,
   }),
+  dojoCount: (n: number, total: number) => ({ en: text`Kanji ${n} of ${total}`, ja: text`${total}こ中{ちゅう}${n}こ目{め}` }),
+  dojoDone: { en: text`Practice done!`, ja: text`れんしゅうおわり！` },
+  newStars: (stars: number) => ({ en: text`New stars: ${stars}`, ja: text`新{あたら}しいほし：${stars}こ` }),
+  comeBack: {
+    en: text`Come back another day for more stars.`,
+    ja: text`べつの日{ひ}にまた来{く}ると、ほしがもらえるよ。`,
+  },
 
   // Kanji reading rooms
   kanjiRule: (reading: string) => ({

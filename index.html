@@ -19,6 +19,7 @@
 <div id="places" class="overworld"></div>
 <p id="lantern" class="lantern"></p>
 <div id="grades" class="grades"></div>
+<div><button class="b" id="tobook" data-text="kanjiBook"></button></div>
 <div class="free"><span data-text="freePlay"></span><button class="b" id="mk" data-text="modeKanji"></button><button class="b" id="mm" data-text="modeMath"></button></div>
 </section>
 <section id="map" hidden>
@@ -27,7 +28,12 @@
 <ol id="path" class="path"></ol>
 <div><button class="b" id="toworld" data-text="world"></button></div>
 </section>
+<section id="book" hidden>
+<h2 data-text="kanjiBook"></h2>
+<div id="bookpage"></div>
+</section>
 <section id="room" hidden>
+<p id="dojo-count" hidden></p>
 <div class="status"><span id="hud" class="hud"></span><span id="fight-lantern" class="stat lamp" hidden></span><span class="stat time"><span id="clock" class="clock"></span><span id="best" class="clock best"></span></span></div>
 <div id="rule"></div>
 <div class="board"><div id="grid"></div><p id="msg" class="bubble" aria-live="polite"></p><div id="paused" class="paused" hidden><p data-text="paused"></p><button class="b" id="resume" data-text="resume"></button></div></div>
