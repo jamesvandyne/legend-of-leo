@@ -11,6 +11,9 @@ export interface GameConfig {
    *  Mountain room. Starting values, to tune with kids. */
   twistSquares: { deepWater: number; ice: number };
   hearts: number;
+  /** False in the Dojo: no monster, no sword, and a wrong munch costs no
+   *  heart. */
+  monster: boolean;
   /** Correct munches in a row needed to fill the sword gauge. */
   swordStreak: number;
   /** How long a sword swing stuns the monster. */
@@ -74,6 +77,7 @@ export const defaultConfig: GameConfig = {
   correctSquares: 6,
   twistSquares: { deepWater: 5, ice: 4 },
   hearts: 3,
+  monster: true,
   swordStreak: 3,
   stunMs: 3000,
   invulnerableMs: 2000,
@@ -95,3 +99,6 @@ export const bossConfig: GameConfig = {
   twistSquares: { deepWater: 8, ice: 6 },
   bossHp: 3,
 };
+
+/** A Dojo board: one kanji's readings, with nothing chasing Leo. */
+export const dojoConfig: GameConfig = { ...defaultConfig, board: { cols: 3, rows: 4 }, monster: false };

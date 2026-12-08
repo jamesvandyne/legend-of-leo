@@ -24,7 +24,7 @@ import { defaultConfig, type GameConfig, type TwistRules } from "./config";
 export type { Board, Dir } from "./board";
 export { sizeOf, startSquares } from "./board";
 export type { BurnConfig, GameConfig, TwistRules, WaterConfig } from "./config";
-export { bossBoard, bossConfig, burningTwist, deepWaterTwist, defaultConfig, roomBoard } from "./config";
+export { bossBoard, bossConfig, burningTwist, deepWaterTwist, defaultConfig, dojoConfig, roomBoard } from "./config";
 
 /** What the game needs to know about a room's question. */
 export interface RoomRules {
@@ -120,7 +120,7 @@ export function createRoom(
     isCorrect: rules.isCorrect,
     cells: [...rules.cells],
     player: start.player,
-    monster: start.monster,
+    monster: config.monster ? start.monster : -1,
     hearts: config.hearts,
     streak: 0,
     over: false,
@@ -129,7 +129,7 @@ export function createRoom(
     stunnedUntil: 0,
     walkTarget: null,
     nextWalkAt: now,
-    nextMonsterAt: now + config.monsterStepMs,
+    nextMonsterAt: config.monster ? now + config.monsterStepMs : Infinity,
     glow: null,
     nextBurnAt: config.burn ? now + config.burn.everyMs : Infinity,
     wadeUntil: 0,
@@ -353,7 +353,7 @@ function walkStep(s: Draft, now: number, events: GameEvent[]) {
  *  meeting it can't hurt: it is stunned, or the sword is ready to swing. */
 function walkNext(s: RoomState, target: number, now: number): number | null {
   const { board } = s.config;
-  if (swordReady(s) || now < s.stunnedUntil) return stepToward(board, s.player, target);
+  if (!s.config.monster || swordReady(s) || now < s.stunnedUntil) return stepToward(board, s.player, target);
   return stepAround(board, s.player, target, s.monster, isIce(s, s.player));
 }
 
@@ -376,7 +376,7 @@ function munch(s: Draft, events: GameEvent[]) {
     s.streak = 0;
     s.wrongMunches++;
     events.push({ type: "munchBad", cell });
-    loseHeart(s, events);
+    if (s.config.monster) loseHeart(s, events);
   }
 }
 

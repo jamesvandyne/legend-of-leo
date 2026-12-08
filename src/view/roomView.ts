@@ -106,9 +106,12 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
     const bump = (now: number, before: number | undefined) => (before !== undefined && now < before ? " bump" : "");
     const pips = (on: number, all: number, cls: string) =>
       `<i class="pips ${cls}">${HEART.repeat(on)}${HEART.replace("<svg", '<svg class="off"').repeat(all - on)}</i>`;
+    const danger = !config.monster
+      ? ""
+      : `<span class="stat hearts${bump(hearts, shown?.hearts)}" role="img" aria-label="${hearts} of ${config.hearts} hearts">${pips(hearts, config.hearts, "life")}</span>` +
+      `<span class="stat sword"><span aria-hidden="true">⚔️</span><span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span></span>`;
     el.hud.innerHTML =
-      `<span class="stat hearts${bump(hearts, shown?.hearts)}" role="img" aria-label="${hearts} of ${config.hearts} hearts">${pips(hearts, config.hearts, "life")}</span>` +
-      `<span class="stat sword"><span aria-hidden="true">⚔️</span><span class="gauge${full ? " full" : ""}" role="meter" aria-label="Sword power" aria-valuemin="0" aria-valuemax="${config.swordStreak}" aria-valuenow="${streak}">${gauge}</span></span>` +
+      danger +
       (isBoss
         ? `<span class="stat boss${bump(bossHp, shown?.bossHp ?? undefined)}"><span class="label">${inline(strings.boss)}</span><span role="img" aria-label="${bossHp} of ${config.bossHp}">${pips(bossHp, config.bossHp!, "boss-hp")}</span></span>`
         : `<span class="stat left${bump(left, shown?.left)}"><span class="label">${inline(strings.left)}</span><span class="count">${left}</span></span>`);
