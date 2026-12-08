@@ -168,6 +168,16 @@ export const strings = {
     ja: text`ざんねん！${difference}は ${actual}だよ。`,
   }),
 
+  // Multiplication rooms
+  timesRule: (total: number) => ({
+    en: text`Munch every multiplication that makes ${total}`,
+    ja: text`答{こた}えが${total}になるかけ算{ざん}を全部{ぜんぶ}食{た}べよう！`,
+  }),
+  wrongProduct: (multiplication: string, actual: number, total: number) => ({
+    en: text`Oops! ${multiplication} = ${actual}, not ${total}.`,
+    ja: text`ざんねん！${multiplication}は ${actual}だよ。`,
+  }),
+
   // Division rooms
   divisionRule: (total: number) => ({
     en: text`Munch every division that makes ${total}`,

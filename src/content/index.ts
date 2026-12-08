@@ -12,7 +12,8 @@ export { division } from "./kinds/division";
 export { math, type MathOptions } from "./kinds/math";
 export { multiples } from "./kinds/multiples";
 export { subtraction, type SubtractionOptions } from "./kinds/subtraction";
-export { sums } from "./kinds/sums";
+export { sums, type SumsOptions } from "./kinds/sums";
+export { times } from "./kinds/times";
 
 /** Wrong answers redrawn before deciding a kind is broken. */
 const MAX_REDRAWS = 100;
