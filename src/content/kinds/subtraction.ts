@@ -10,21 +10,24 @@ export interface SubtractionOptions {
 /** The minus sign shown on the squares. */
 const MINUS = "−";
 
+/** A single digit is always taken away, from 1 to this. */
+const MOST_TAKEN = 9;
+
 interface Level {
-  /** The answers asked for, from least to most. */
+  /** The answers asked for, from least to most. Wrong answers stay in this
+   *  range too, so every square is a subtraction taught by then. */
   least: number;
   most: number;
-  /** How much is taken away, from fewest to most. */
-  fewestTaken: number;
-  mostTaken: number;
-  /** The biggest number taken away from. */
+  /** The smallest and biggest numbers taken away from. */
+  smallest: number;
   largest: number;
 }
 
-/** Grade 1 takes a single digit away from a number up to 18 (13−5 = 8). */
-const GRADE_1: Level = { least: 1, most: 9, fewestTaken: 1, mostTaken: 9, largest: 18 };
-/** Grade 2 and up also take two-digit numbers away (34−16 = 18). */
-const GRADE_2: Level = { least: 10, most: 20, fewestTaken: 3, mostTaken: 29, largest: 49 };
+/** Grade 1 takes away from a number up to 10 (8−3 = 5). */
+const GRADE_1: Level = { least: 1, most: 6, smallest: 2, largest: 10 };
+/** Grade 2 and up borrow: a single digit taken from 11 to 18, leaving a
+ *  single digit (13−5 = 8). */
+const GRADE_2: Level = { least: 3, most: 9, smallest: 11, largest: 18 };
 
 const difference = (c: string) => {
   const [a, b] = c.split(MINUS);
@@ -33,7 +36,7 @@ const difference = (c: string) => {
 
 /** A subtraction that makes v, such as "13−5" for 8. */
 const differenceMaking = (rng: Rng, v: number, level: Level) => {
-  const b = randomInt(rng, level.fewestTaken, Math.min(level.mostTaken, level.largest - v));
+  const b = randomInt(rng, Math.max(1, level.smallest - v), Math.min(MOST_TAKEN, level.largest - v));
   return v + b + MINUS + b;
 };
 
@@ -52,8 +55,8 @@ export const subtraction: RoomKind<SubtractionOptions> = {
       correctAnswer: (r) => differenceMaking(r, t, level),
       wrongAnswer: (r) => {
         let v;
-        do v = randomInt(r, t - 3, t + 3);
-        while (v === t || v < 0);
+        do v = randomInt(r, Math.max(level.least, t - 3), Math.min(level.most, t + 3));
+        while (v === t);
         return differenceMaking(r, v, level);
       },
     };

@@ -91,6 +91,16 @@ describe("strings render as before", () => {
       inline(strings.wrongSum("2+5", 7, 9), strings.gameOver),
       "Oops! 2+5 = 7, not 9. / ざんねん！2+5は 7だよ。 Game over. / ゲームオーバー",
     ],
+    [
+      "timesRule",
+      stacked(strings.timesRule(24)),
+      "Munch every multiplication that makes 24<br><ruby>答<rt>こた</rt></ruby>えが24になるかけ<ruby>算<rt>ざん</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>食<rt>た</rt></ruby>べよう！",
+    ],
+    [
+      "wrongProduct",
+      inline(strings.wrongProduct("3×6", 18, 24)),
+      "Oops! 3×6 = 18, not 24. / ざんねん！3×6は 18だよ。",
+    ],
     ["forest name", inline(placeName("forest")), "The Forest / <ruby>森<rt>もり</rt></ruby>"],
     [
       "forest bossWaiting",
