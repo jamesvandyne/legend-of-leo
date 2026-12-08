@@ -105,3 +105,9 @@ export function readingRooms(grades: readonly number[]): ReadingRoom[] {
       wrong: pool.map(([k]) => k).filter((k) => !forms.get(k)!.has(reading)),
     }));
 }
+
+/** The kanji of a grade that can earn stars in the Kanji Book: those with a
+ *  taught reading. A few, such as 岐 (in 岐阜), have none. */
+export function bookKanji(grade: number): string[] {
+  return Object.keys(kanjiByGrade[grade] ?? {}).filter((k) => taughtReadings(k).length > 0);
+}

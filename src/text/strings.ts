@@ -128,6 +128,16 @@ export const strings = {
     ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
   }),
 
+  // The Dojo
+  dojoRule: (kanji: string) => ({
+    en: text`Munch the readings of 「${kanji}」`,
+    ja: text`「${kanji}」の読{よ}み方{かた}を食{た}べよう！`,
+  }),
+  notReadingOf: (kanji: string, reading: string) => ({
+    en: text`Oops! ${kanji} is not read ${reading}.`,
+    ja: text`ざんねん！「${kanji}」は「${reading}」と読{よ}まないよ。`,
+  }),
+
   // Kanji reading rooms
   kanjiRule: (reading: string) => ({
     en: text`Munch every kanji read 「${reading}」`,
