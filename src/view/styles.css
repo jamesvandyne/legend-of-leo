@@ -256,3 +256,6 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .status>*{margin:3px 4px}
 .paused>*+*{margin-top:8px}
 }
+/* A chip's own display would otherwise show it while hidden, such as the
+   Ink King's lantern in other rooms. */
+.stat[hidden]{display:none}
