@@ -6,6 +6,7 @@
 import type { Answer, AnswerGroup } from "../app/answers";
 import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
+import { bookStarsHtml } from "./bookStars";
 import { plain } from "./marks";
 import { BLOT, bossSprite, MONSTER, PLAYER } from "./sprites";
 
@@ -38,6 +39,8 @@ export interface PanelContent {
   /** The first button is the one to press: it gets focus once the panel is ready. */
   buttons: PanelButton[];
   score?: Score;
+  /** Kanji that gained stars in a Dojo round, with the stars each has now. */
+  cards?: { kanji: string; stars: number }[];
   /** What was munched under each question, and after a loss what was left:
    *  shown as a table to go over the answers. Groups with nothing are left out. */
   answers?: AnswerGroup[];
@@ -66,6 +69,13 @@ function scoreHtml({ stars, seconds, newBest }: Score): string {
     (newBest ? ` <strong class="record">${inline(strings.newBest)}</strong>` : "") +
     `</p>`
   );
+}
+
+/** A small card for each kanji that gained stars. */
+function cardsHtml(cards: NonNullable<PanelContent["cards"]>): string {
+  if (!cards.length) return "";
+  const card = (c: (typeof cards)[number]) => `<span class="kcard"><b>${escapeHtml(c.kanji)}</b>${bookStarsHtml(c.stars)}</span>`;
+  return `<div class="kcards">${cards.map(card).join("")}</div>`;
 }
 
 /** The ending: the ink washes off the Ink King and leaves a tiny, shy blot,
@@ -170,6 +180,7 @@ export function createEndPanel(el: HTMLElement): EndPanel {
         (ending ? endingHtml() : `<div class="hero" aria-hidden="true">${content.won ? PLAYER : MONSTER}</div>`) +
         `<h2>${stacked(content.title)}</h2>` +
         (content.score ? scoreHtml(content.score) : "") +
+        cardsHtml(content.cards ?? []) +
         (content.lines.length ? `<p class="news">${lines(...content.lines)}</p>` : "") +
         answersHtml(content.answers ?? []);
       const row = document.createElement("div");

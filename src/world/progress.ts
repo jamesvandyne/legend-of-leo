@@ -4,6 +4,8 @@
 // VERSION and convert older saves in parse(); anything unreadable falls
 // back to a fresh start rather than breaking the game.
 
+import type { KanjiBook } from "./kanjiBook";
+
 export interface Progress {
   /** Ids of the map rooms the player has cleared. */
   readonly cleared: readonly string[];
@@ -14,6 +16,8 @@ export interface Progress {
   /** The grades the Ink King has been beaten with, in order: each was
    *  selected for a win. The world map shows a lantern under each. */
   readonly inkKingGrades: readonly number[];
+  /** The Kanji Book's stars, by kanji. */
+  readonly kanji: KanjiBook;
 }
 
 /** The best a room has been played: the most stars, and the fastest win in
@@ -29,12 +33,12 @@ export type ProgressStorage = Pick<Storage, "getItem" | "setItem">;
 const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
-/** Version 2 added records, and version 3 the grades the Ink King was
- *  beaten with. Older saves load with none. */
-const VERSION = 3;
+/** Version 2 added records, version 3 the grades the Ink King was beaten
+ *  with, and version 4 the Kanji Book. Older saves load with none. */
+const VERSION = 4;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [] };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {} };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -58,21 +62,36 @@ export function loadProgress(
 function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
-  if (s.version !== 1 && s.version !== 2 && s.version !== VERSION) return null;
+  const version = s.version as number;
+  if (version !== 1 && version !== 2 && version !== 3 && version !== VERSION) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
-  const records = s.version === 1 ? {} : s.records;
+  const records = version === 1 ? {} : s.records;
   if (!isRecords(records)) return null;
-  const inkKingGrades = s.version === VERSION ? s.inkKingGrades : [];
+  const inkKingGrades = version >= 3 ? s.inkKingGrades : [];
   if (!numbers(inkKingGrades)) return null;
-  return { cleared: s.cleared as string[], grades: s.grades as number[], records, inkKingGrades: inkKingGrades as number[] };
+  const kanji = version === VERSION ? s.kanji : {};
+  if (!isBook(kanji)) return null;
+  return { cleared: s.cleared as string[], grades: s.grades as number[], records, inkKingGrades: inkKingGrades as number[], kanji };
 }
 
 function isRecords(v: unknown): v is Record<string, RoomRecord> {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
   return Object.values(v).every(
     (r) => typeof r === "object" && r !== null && typeof r.stars === "number" && typeof r.best === "number",
+  );
+}
+
+function isBook(v: unknown): v is KanjiBook {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  return Object.values(v).every(
+    (r) =>
+      typeof r === "object" &&
+      r !== null &&
+      (r.knownOn === null || typeof r.knownOn === "string") &&
+      Array.isArray(r.lit) &&
+      r.lit.every((x: unknown) => typeof x === "string"),
   );
 }
 

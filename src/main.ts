@@ -5,6 +5,7 @@
 import "./polyfills";
 import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
+import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
 import {
@@ -15,11 +16,14 @@ import {
   remember,
   type RoomContent,
 } from "./content";
+import { dojoRoom } from "./content/dojo";
+import { bookKanji, taughtReadings } from "./content/kanji";
 import {
   bossConfig,
   changeTwist,
   createRoom,
   defaultConfig,
+  dojoConfig,
   needsNewQuestion,
   refillBoard,
   roomTime,
@@ -36,8 +40,9 @@ import { cuesFor } from "./sound/cues";
 import { phaseTrackFor, trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
-import type { Bilingual } from "./text";
+import { inline, type Bilingual } from "./text";
 import { regionText, strings } from "./text/strings";
+import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
 import { createMapView } from "./view/mapView";
@@ -73,9 +78,10 @@ import {
   type Region,
   type Subject,
 } from "./world";
+import { dayOf, kanjiStars, markFound, weakest } from "./world/kanjiBook";
 import { loadProgress, recordInkKingWin, recordWin as recordWinIn, saveProgress } from "./world/progress";
 
-type Scene = "title" | "world" | "map" | "room";
+type Scene = "title" | "world" | "map" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -87,6 +93,10 @@ const newContent: Record<Subject, (config: GameConfig, asked: readonly string[])
 };
 /** CSS class for the grid: math answers use a smaller font. */
 const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
+/** How many kanji a Dojo round from the book practises. */
+const DOJO_ROUND = 10;
+/** How long a cleared Dojo board stays up before the next kanji. */
+const DOJO_NEXT_MS = 900;
 
 const storage = (() => {
   try {
@@ -121,6 +131,9 @@ let continued = false;
 const asked = new Map<string, string[]>();
 let room: RoomContent;
 let state: RoomState;
+/** The Dojo round being played, or null outside the Dojo. */
+let dojo: DojoRound | null = null;
+let dojoTimer: ReturnType<typeof setTimeout> | undefined;
 /** Whether free play is paused: the clock stops and the room takes no input. */
 let paused = false;
 /** The answers munched this room, by question, for the end panel. */
@@ -143,6 +156,12 @@ gradePicker.show(grades, progress.inkKingGrades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const panel = createEndPanel($("panel"));
+const bookView = createBookView($("bookpage"), {
+  practiceTen: (grade) =>
+    startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
+  practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
+  world: openWorld,
+});
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
 
 /** Draw the sound and music icons, crossed out when that sound is off. */
@@ -175,7 +194,10 @@ function setPhase(next: Region | null) {
 function showScene(next: Scene) {
   scene = next;
   panel.hide();
+  clearTimeout(dojoTimer);
+  $("book").hidden = next !== "book";
   if (next !== "room") {
+    dojo = null;
     setArea(null);
     setPhase(null);
   }
@@ -184,7 +206,9 @@ function showScene(next: Scene) {
   setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
-  $("pause").hidden = !(next === "room" && route.kind === "free");
+  $("pause").hidden = !(next === "room" && !dojo && route.kind === "free");
+  $("dojo-count").hidden = !(next === "room" && dojo);
+  $("clock").parentElement!.hidden = dojo !== null;
   $("room").hidden = next !== "room";
 }
 
@@ -201,6 +225,91 @@ function openWorld() {
   overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
+}
+
+function openBook() {
+  showScene("book");
+  sound.music("map");
+  sound.play({ name: "select" });
+  bookView.render(progress.kanji, Math.min(...grades));
+}
+
+/** Back to the book from the Dojo, on the grade and kanji being practised. */
+function closeDojo() {
+  if (!dojo) return;
+  const { grade, kanji } = dojo;
+  showScene("book");
+  sound.music("map");
+  bookView.render(progress.kanji, grade, kanji.length === 1 ? kanji[0] : undefined);
+}
+
+function startDojo(grade: number, kanji: readonly string[]) {
+  dojo = newDojoRound(grade, kanji, progress.kanji);
+  route = { kind: "free" };
+  subject = "kanji";
+  showScene("room");
+  setArea(null);
+  view.showLantern(null);
+  view.showBest(null);
+  showDojoBoard();
+  sound.music(trackFor("room", null));
+  sound.play({ name: "start" });
+}
+
+/** Put up the board for the round's current kanji. */
+function showDojoBoard() {
+  if (!dojo) return;
+  const kanji = dojo.kanji[dojo.index];
+  room = dojoRoom(dojo.grade, kanji, progress.kanji[kanji]?.lit ?? [], sizeOf(dojoConfig.board), rng);
+  view.showRoom(room.rule, "d", null, dojoConfig.board);
+  state = createRoom(room, clock.now(), dojoConfig);
+  view.render(state);
+  $("dojo-count").innerHTML = inline(strings.dojoCount(dojo.index + 1, dojo.kanji.length));
+}
+
+/** A Dojo step: credit right readings, and go on once the board is clear. */
+function dojoStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
+  const round = dojo!;
+  const result = creditDojo(round, progress.kanji, events, dayOf(new Date()));
+  dojo = result.round;
+  if (result.book !== progress.kanji) {
+    progress = { ...progress, kanji: result.book };
+    saveProgress(storage, progress);
+  }
+  const message = messageFor(events, { explainWrong: room.explainWrong, bossDefeated: undefined });
+  if (message?.length) view.say(toneFor(events) ?? "news", ...message);
+  view.update(previous, state, events);
+  const cues = cuesFor(events, { swordStreak: state.config.swordStreak, moved: state.player !== previous.player });
+  for (const cue of cues) sound.play(cue);
+  if (state.over && !previous.over) dojoTimer = setTimeout(nextDojoBoard, DOJO_NEXT_MS);
+}
+
+function nextDojoBoard() {
+  if (!dojo) return;
+  if (dojo.index + 1 < dojo.kanji.length) {
+    dojo = { ...dojo, index: dojo.index + 1, missed: false };
+    return showDojoBoard();
+  }
+  const { grade, kanji, before } = dojo;
+  const now = kanji.map((k) => ({ kanji: k, stars: kanjiStars(progress.kanji, k, taughtReadings(k)) }));
+  const cards = now.filter((c, i) => c.stars > before[i]);
+  const gained = now.reduce((sum, c, i) => sum + c.stars - before[i], 0);
+  const again =
+    kanji.length === 1
+      ? { label: strings.playAgain, onPress: () => startDojo(grade, kanji) }
+      : {
+          label: strings.practiceTen,
+          onPress: () =>
+            startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
+        };
+  sound.music(null);
+  panel.show({
+    won: true,
+    title: strings.dojoDone,
+    lines: [strings.newStars(gained), ...(now.some((c) => c.stars === 2) ? [strings.comeBack] : [])],
+    cards,
+    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: openWorld }],
+  });
 }
 
 function enterPlace(place: Place) {
@@ -312,6 +421,8 @@ function dispatch(action: Action) {
   if (result.state === state) return;
   const previous = state;
   state = result.state;
+  if (dojo) return dojoStep(previous, result.events);
+  if (subject === "kanji") findKanji(result.events);
   // Before a new wave replaces the question these munches answered.
   answers = recordMunches(answers, result.events, room);
   const phaseNews = needsNewQuestion(result.events) ? nextWave() : [];
@@ -334,6 +445,14 @@ function dispatch(action: Action) {
     paneLitAt: route.kind === "final" ? phaseEnds() : undefined,
   });
   for (const cue of cues) sound.play(cue);
+}
+
+/** A kanji munched correctly in any room is found in the Kanji Book. */
+function findKanji(events: Parameters<typeof cuesFor>[0]) {
+  const book = events.reduce((b, e) => (e.type === "munchGood" ? markFound(b, e.cell) : b), progress.kanji);
+  if (book === progress.kanji) return;
+  progress = { ...progress, kanji: book };
+  saveProgress(storage, progress);
 }
 
 /** A new question of the current subject, laid out for a room with this
@@ -522,7 +641,8 @@ onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("quit", () => (route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
+onButton("tobook", openBook);
+onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", openWorld);
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
@@ -536,7 +656,7 @@ openTitle();
  *  focused so Space or Enter resumes. */
 function setPaused(on: boolean) {
   if (on === paused) return;
-  if (on && (scene !== "room" || route.kind !== "free" || state.over)) return;
+  if (on && (scene !== "room" || dojo || route.kind !== "free" || state.over)) return;
   paused = on;
   if (on) clock.stop();
   else clock.start(onFrame);
@@ -553,5 +673,5 @@ clock.start(onFrame);
 function onFrame() {
   if (scene !== "room") return;
   dispatch({ type: "tick" });
-  showTime();
+  if (!dojo) showTime();
 }
