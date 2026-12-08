@@ -75,7 +75,7 @@ describe("progress", () => {
   });
 
   it("marks a room cleared once", () => {
-    const p = markCleared({ cleared: [], grades: [1], records: {}, inkKingGrades: [] }, "forest-1");
+    const p = markCleared({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} }, "forest-1");
     expect(p.cleared).toEqual(["forest-1"]);
     expect(markCleared(p, "forest-1")).toBe(p);
   });
@@ -106,13 +106,13 @@ describe("progress", () => {
   });
 
   it("starts fresh from Ink King grades of the wrong shape", () => {
-    const bad = JSON.stringify({ version: 3, cleared: ["a"], grades: [1], records: {}, inkKingGrades: ["2"], kanji: {} });
+    const bad = JSON.stringify({ version: 3, cleared: ["a"], grades: [1], records: {}, inkKingGrades: ["2"] });
     expect(loadProgress(memoryStorage({ [KEY]: bad }), [1]).cleared).toEqual([]);
   });
 });
 
 describe("recordInkKingWin", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [] };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
 
   it("adds each grade selected for the win, in order", () => {
     expect(recordInkKingWin(fresh, [3, 1]).inkKingGrades).toEqual([1, 3]);
@@ -127,7 +127,7 @@ describe("recordInkKingWin", () => {
 });
 
 describe("recordResult", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [] };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
 
   it("saves the first result without calling it a new best", () => {
     const r = recordResult(fresh, "forest-1", 2, 40);
@@ -165,12 +165,13 @@ describe("recordResult", () => {
 });
 
 describe("recordWin", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [] };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
   const beaten: Progress = {
     cleared: ["final-boss"],
     grades: [1],
     records: { "final-boss": { stars: 2, best: 300 } },
     inkKingGrades: [1],
+    kanji: {},
   };
 
   it("saves a full run as cleared with its stars and time", () => {
