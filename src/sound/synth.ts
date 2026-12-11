@@ -129,6 +129,14 @@ function effect(cue: Cue): Sfx {
         ],
       };
     }
+    case "newInBook":
+      // A temple bell answered by a rising sparkle.
+      return {
+        tones: [
+          ...run("triangle", [[G5, 0.5]], 0.8),
+          ...run("square", [[D5 * 2, 0.07], [G6, 0.07], [B5 * 2, 0.07], [D5 * 4, 0.3]], 0.3, 0.12),
+        ],
+      };
     case "newBest":
       return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
   }

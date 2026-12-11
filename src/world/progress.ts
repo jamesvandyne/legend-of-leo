@@ -4,7 +4,8 @@
 // VERSION and convert older saves in parse(); anything unreadable falls
 // back to a fresh start rather than breaking the game.
 
-import type { KanjiBook } from "./kanjiBook";
+import type { GameEvent } from "../game";
+import { markFound, type KanjiBook } from "./kanjiBook";
 
 export interface Progress {
   /** Ids of the map rooms the player has cleared. */
@@ -18,6 +19,11 @@ export interface Progress {
   readonly inkKingGrades: readonly number[];
   /** The Kanji Book's stars, by kanji. */
   readonly kanji: KanjiBook;
+  /** Kanji found or mastered but not looked at in the Kanji Book since.
+   *  They leave the list when their grade's page is opened. */
+  readonly newKanji: readonly string[];
+  /** Whether the book has gained one since the dojo was last entered. */
+  readonly dojoNews: boolean;
 }
 
 /** The best a room has been played: the most stars, and the fastest win in
@@ -34,11 +40,12 @@ const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
 /** Version 2 added records, version 3 the grades the Ink King was beaten
- *  with, and version 4 the Kanji Book. Older saves load with none. */
-const VERSION = 4;
+ *  with, version 4 the Kanji Book, and version 5 what is new in it. Older
+ *  saves load with none. */
+const VERSION = 5;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {} };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -63,7 +70,7 @@ function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
   const version = s.version as number;
-  if (version !== 1 && version !== 2 && version !== 3 && version !== VERSION) return null;
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== VERSION) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
@@ -71,9 +78,20 @@ function parse(saved: unknown): Progress | null {
   if (!isRecords(records)) return null;
   const inkKingGrades = version >= 3 ? s.inkKingGrades : [];
   if (!numbers(inkKingGrades)) return null;
-  const kanji = version === VERSION ? s.kanji : {};
+  const kanji = version >= 4 ? s.kanji : {};
   if (!isBook(kanji)) return null;
-  return { cleared: s.cleared as string[], grades: s.grades as number[], records, inkKingGrades: inkKingGrades as number[], kanji };
+  const newKanji = version >= 5 ? s.newKanji : [];
+  const dojoNews = version >= 5 ? s.dojoNews : false;
+  if (!strings(newKanji) || typeof dojoNews !== "boolean") return null;
+  return {
+    cleared: s.cleared as string[],
+    grades: s.grades as number[],
+    records,
+    inkKingGrades: inkKingGrades as number[],
+    kanji,
+    newKanji: newKanji as string[],
+    dojoNews,
+  };
 }
 
 function isRecords(v: unknown): v is Record<string, RoomRecord> {
@@ -142,6 +160,38 @@ export function recordWin(
 export function recordInkKingWin(p: Progress, grades: readonly number[]): Progress {
   const added = grades.filter((g) => !p.inkKingGrades.includes(g));
   return added.length ? { ...p, inkKingGrades: [...p.inkKingGrades, ...added].sort((a, b) => a - b) } : p;
+}
+
+/** Progress with news for the dojo and its book: these kanji were just found
+ *  or mastered. */
+export function addBookNews(p: Progress, kanji: readonly string[]): Progress {
+  if (!kanji.length) return p;
+  return { ...p, newKanji: [...p.newKanji, ...kanji.filter((k) => !p.newKanji.includes(k))], dojoNews: true };
+}
+
+/** Progress after a game step in a kanji question, and the kanji it found:
+ *  munching one correctly the first time, anywhere, puts it in the book.
+ *  The same progress if it found none. */
+export function recordFound(p: Progress, events: readonly GameEvent[]): { progress: Progress; found: string[] } {
+  let book = p.kanji;
+  const found: string[] = [];
+  for (const e of events) {
+    if (e.type !== "munchGood" || book[e.cell]) continue;
+    book = markFound(book, e.cell);
+    found.push(e.cell);
+  }
+  return { progress: found.length ? addBookNews({ ...p, kanji: book }, found) : p, found };
+}
+
+/** Progress after entering the dojo: it has no more news. */
+export function enterDojo(p: Progress): Progress {
+  return p.dojoNews ? { ...p, dojoNews: false } : p;
+}
+
+/** Progress after the book showed these kanji: none of them is new now. */
+export function seeKanji(p: Progress, shown: readonly string[]): Progress {
+  const newKanji = p.newKanji.filter((k) => !shown.includes(k));
+  return newKanji.length === p.newKanji.length ? p : { ...p, newKanji };
 }
 
 /** Progress with a room marked cleared. Returns the same object if it already was. */

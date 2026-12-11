@@ -17,6 +17,8 @@ export const ENDING_MS = 3400;
 /** When the first star fills in, and the time between stars. */
 const STAR_START_MS = 250;
 const STAR_GAP_MS = 300;
+/** How long the "New best!" sound in synth.ts lasts. */
+const NEW_BEST_MS = 700;
 
 /** How a won map room or boss went. Free play has none. */
 export interface Score {
@@ -48,6 +50,9 @@ export interface PanelContent {
   onStar?(star: number): void;
   /** Called when "New best!" shows, after the last star. */
   onNewBest?(): void;
+  /** A sound to play once `afterMs` has passed since the panel opened and the
+   *  stars and any new best are in. Leaving the panel first drops it. */
+  chime?: { afterMs: number; play(): void };
   /** Play the Ink King's ending in place of Leo cheering, before the score
    *  and buttons. `skippable` adds a Skip button. */
   ending?: { skippable: boolean };
@@ -171,6 +176,7 @@ export function createEndPanel(el: HTMLElement): EndPanel {
   return {
     show(content) {
       hide();
+      const opened = Date.now();
       const card = document.createElement("div");
       card.className = `card ${content.won ? "win" : "lose"}`;
       card.setAttribute("role", "dialog");
@@ -232,7 +238,15 @@ export function createEndPanel(el: HTMLElement): EndPanel {
         card.querySelector(".ending")?.classList.add("done");
         skip?.remove();
         if (ready) buttons[0]?.focus();
+        showScore();
+      }
+
+      function showScore() {
         fillStars();
+        const { score, chime } = content;
+        if (!chime) return;
+        const scoreMs = score ? STAR_START_MS + score.stars * STAR_GAP_MS + (score.newBest ? NEW_BEST_MS : 0) : 0;
+        later(Math.max(scoreMs, chime.afterMs - (Date.now() - opened)), () => chime.play());
       }
 
       function fillStars() {
@@ -254,7 +268,7 @@ export function createEndPanel(el: HTMLElement): EndPanel {
         }
       }
 
-      if (!ending) return fillStars();
+      if (!ending) return showScore();
       const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       later(still ? 0 : ENDING_MS, finishScene);
     },

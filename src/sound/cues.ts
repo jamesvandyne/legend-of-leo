@@ -21,14 +21,22 @@ export type CueName =
   | "select"
   /** A star filling in on the win panel; `level` is which star, from 1. */
   | "star"
-  | "newBest";
+  | "newBest"
+  /** New kanji went into the Kanji Book in the room that just ended. */
+  | "newInBook";
 
 export interface Cue {
   readonly name: CueName;
   /** For "yum": the streak so far, so each munch in a row sounds a little
    *  higher. For "star": which star, so each one chimes higher. */
   readonly level?: number;
+  /** For "newInBook": how long to hold it back, so it rings after the tune
+   *  the room ends with. */
+  readonly afterMs?: number;
 }
+
+/** How long the tune at the end of a room lasts, as synth.ts plays it. */
+const END_TUNE_MS: Partial<Record<GameEvent["type"], number>> = { roomClear: 1200, bossDefeated: 2900, gameOver: 2100 };
 
 export interface CueContext {
   swordStreak: number;
@@ -37,6 +45,8 @@ export interface CueContext {
   /** The boss's hits left at which a lantern pane lights, in the Ink King's
    *  fight; none elsewhere. */
   paneLitAt?: readonly number[];
+  /** Whether a kanji has gone into the Kanji Book in this room. */
+  newInBook?: boolean;
 }
 
 export function cuesFor(events: readonly GameEvent[], ctx: CueContext): Cue[] {
@@ -77,5 +87,7 @@ export function cuesFor(events: readonly GameEvent[], ctx: CueContext): Cue[] {
         break;
     }
   }
+  const end = events.map((e) => END_TUNE_MS[e.type]).find((ms) => ms !== undefined);
+  if (ctx.newInBook && end !== undefined) cues.push({ name: "newInBook", afterMs: end });
   return cues;
 }

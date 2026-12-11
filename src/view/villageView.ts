@@ -3,7 +3,7 @@
 import { stacked } from "../text";
 import { strings } from "../text/strings";
 import { canEnterBuilding, type Building, type BuildingKind } from "../world/village";
-import { markHtml, plain } from "./marks";
+import { DOT, markHtml, plain } from "./marks";
 import { PLAYER } from "./sprites";
 
 // The village, drawn on a 100 × 75 grid like the overworld: hills behind,
@@ -47,27 +47,29 @@ const picture = (buildings: readonly Building[]) =>
     .join("")}${TORII}</svg><div class="visitor" aria-hidden="true">${PLAYER}</div>`;
 
 export interface VillageView {
-  /** Draw the buildings, and put keyboard focus on the first that can be entered. */
-  render(buildings: readonly Building[]): void;
+  /** Draw the buildings, and put keyboard focus on the first that can be entered.
+   *  With `dojoNews`, the dojo pulses: its book has new kanji to show. */
+  render(buildings: readonly Building[], dojoNews: boolean): void;
 }
 
 export function createVillageView(el: HTMLElement, onPick: (building: Building) => void): VillageView {
   return {
-    render(buildings) {
+    render(buildings, dojoNews) {
       el.innerHTML = picture(buildings);
       let first: HTMLButtonElement | undefined;
       for (const building of buildings) {
         const open = canEnterBuilding(building);
         const status = open ? "open" : "comingSoon";
         const label = building.kind === "dojo" ? strings.dojo : strings.buildingSoon;
+        const news = building.kind === "dojo" && dojoNews;
         const b = document.createElement("button");
-        b.className = `place ${status}`;
+        b.className = `place ${status}${news ? " new" : ""}`;
         b.style.left = `${building.spot.x}%`;
         b.style.top = `${building.spot.y}%`;
         // Not `disabled`, so every building can still be reached and read with Tab.
         b.setAttribute("aria-disabled", String(!open));
-        b.innerHTML = `${stacked(label)}${markHtml(status)}`;
-        b.setAttribute("aria-label", plain(label));
+        b.innerHTML = `${stacked(label)}${markHtml(status)}${news ? DOT : ""}`;
+        b.setAttribute("aria-label", plain(label, ...(news ? [strings.bookNews] : [])));
         if (open) b.onclick = () => onPick(building);
         el.append(b);
         if (open) first ??= b;

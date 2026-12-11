@@ -46,6 +46,22 @@ describe("cuesFor", () => {
     expect(names([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }])).toEqual(["swing", "bossHit"]);
   });
 
+  it("chimes for new kanji in the book once the room ends, after the end's tune", () => {
+    const ctx = { swordStreak: 3, moved: false, newInBook: true };
+    const last = (events: GameEvent[]) => cuesFor(events, ctx).at(-1)!;
+    const clear = last([{ type: "munchGood", cell: "日", streak: 1 }, { type: "roomClear" }]);
+    const victory = last([{ type: "bossHit", hpLeft: 0 }, { type: "bossDefeated" }]);
+    const lost = last([{ type: "caught" }, { type: "gameOver" }]);
+    for (const cue of [clear, victory, lost]) {
+      expect(cue.name).toBe("newInBook");
+      expect(cue.afterMs).toBeGreaterThan(1000);
+    }
+    expect(victory.afterMs).toBeGreaterThan(clear.afterMs!);
+    // Nothing interrupts the room itself, and no new kanji means no chime.
+    expect(cuesFor([{ type: "munchGood", cell: "日", streak: 1 }], ctx).map((c) => c.name)).toEqual(["yum"]);
+    expect(names([{ type: "roomClear" }])).toEqual(["clear"]);
+  });
+
   it("thuds on a boss hit and chimes a new wave", () => {
     expect(names([{ type: "swing" }, { type: "bossHit", hpLeft: 2 }])).toEqual(["swing", "bossHit"]);
     expect(names([{ type: "munchGood", cell: "日", streak: 1 }, { type: "boardCleared" }])).toEqual(["yum", "wave"]);

@@ -99,9 +99,18 @@ body[data-area=dojo]{background:#6b4426 repeating-linear-gradient(90deg,#0000 0 
 .scroll{position:relative;background:#fdf6dc;color:#2b2b2b;padding:8px 22px;line-height:1.8;border:solid #c9a86a;border-width:2px 0}
 .scroll::before,.scroll::after{content:"";position:absolute;top:-6px;bottom:-6px;width:9px;border-radius:4px;background:#8a3b2b}
 .scroll::before{left:-4px}.scroll::after{right:-4px}
-body[data-area=dojo] .bookfoot{background:#4a2d17}
+body[data-area=dojo] .bookfoot{background:#4a2d17;z-index:2}
 body[data-area=dojo] .tile:not(.found):not(.done){border-color:#8a6846;background:#543419;color:#e3d3b4}
 body[data-area=dojo] .steps li{background:#4a2d17}
+/* New in the Kanji Book: the dojo pulses until it is entered, a dot waits on
+   the grade's tab, and the kanji glows once. */
+.dot{position:absolute;right:-7px;top:-7px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:#e0303f}
+.tabs .b{position:relative}
+.tabs .dot{right:2px;top:2px}
+#buildings .place.new{animation:fresh 1.4s ease-in-out infinite}
+.tile.new{position:relative;z-index:1;animation:glow-once 1.8s ease-out .3s}
+@keyframes glow-once{0%,to{box-shadow:0 0 0 0 #ffb000}35%,60%{transform:scale(1.15);box-shadow:0 0 14px 7px #ffb000}}
+@media (prefers-reduced-motion:reduce){#buildings .place.new{animation:none;box-shadow:0 0 18px 8px #ffe45c}.tile.new{animation:none;box-shadow:0 0 8px 4px #ffb000}}
 /* The Last Place: an ink-stained library. Parchment answer squares, splashed
    with ink, in a frame of bookshelves. Twist squares keep their own look. */
 body[data-area=final]{background:#1c1626}

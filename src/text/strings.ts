@@ -169,6 +169,17 @@ export const strings = {
   dojoCount: (n: number, total: number) => ({ en: text`Kanji ${n} of ${total}`, ja: text`${total}こ中{ちゅう}${n}こ目{め}` }),
   dojoDone: { en: text`Practice done!`, ja: text`れんしゅうおわり！` },
   newStars: (stars: number) => ({ en: text`New stars: ${stars}`, ja: text`新{あたら}しいほし：${stars}こ` }),
+  /** On the end panel: the kanji the room put in the book. */
+  newInBook: (kanji: string) => ({
+    en: text`New in the Kanji Book: ${kanji}`,
+    ja: text`漢字{かんじ}ずかんに入{はい}ったよ：${kanji}`,
+  }),
+  newMastered: (kanji: string) => ({
+    en: text`New kanji mastered: ${kanji}`,
+    ja: text`新{あたら}しくマスターした漢字{かんじ}：${kanji}`,
+  }),
+  /** Said of the dojo and a grade's tab while they have new kanji to show. */
+  bookNews: { en: text`new kanji`, ja: text`新{あたら}しい漢字{かんじ}があるよ` },
   comeBack: {
     en: text`Come back another day for more stars.`,
     ja: text`べつの日{ひ}にまた来{く}ると、ほしがもらえるよ。`,
