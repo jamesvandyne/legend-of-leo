@@ -116,18 +116,19 @@ export const finalBoss: { readonly id: string; readonly hp: number; readonly wav
 };
 
 /** A place on the overworld picture: a region to play, a region not built
- *  yet, or the final area. A region's place may open only once the region it
+ *  yet, the final area, or the village. A region's place may open only once the region it
  *  `opensAfter` has its boss beaten. */
 export type Place =
   | { id: string; kind: "region"; region: Region; opensAfter?: Region }
   | { id: string; kind: "comingSoon" }
-  | { id: string; kind: "final" };
+  | { id: string; kind: "final" }
+  | { id: string; kind: "village" };
 
 export type PlaceStatus = "open" | "cleared" | "comingSoon" | "locked";
 
 /** The overworld's places, in order. A region's place names it by id in overworld.json. */
 export const overworld: readonly Place[] = overworldData.places.map((p): Place => {
-  if (p.kind === "comingSoon" || p.kind === "final") return { id: p.id, kind: p.kind };
+  if (p.kind === "comingSoon" || p.kind === "final" || p.kind === "village") return { id: p.id, kind: p.kind };
   const place: Place = { id: p.id, kind: "region", region: regionNamed(p.region, `place "${p.id}"`) };
   if ("opensAfter" in p) place.opensAfter = regionNamed(p.opensAfter, `place "${p.id}"`);
   return place;
@@ -135,7 +136,8 @@ export const overworld: readonly Place[] = overworldData.places.map((p): Place =
 
 /** A region's place is locked until the region it `opensAfter` has its boss
  *  beaten, and cleared once its own boss is beaten. The final area opens once
- *  every region's boss is beaten, and is cleared once the Ink King is. */
+ *  every region's boss is beaten, and is cleared once the Ink King is. The
+ *  village is always open: it has nothing to clear. */
 export function placeStatus(place: Place, cleared: readonly string[]): PlaceStatus {
   switch (place.kind) {
     case "final":
@@ -143,6 +145,8 @@ export function placeStatus(place: Place, cleared: readonly string[]): PlaceStat
       return regions.every((r) => cleared.includes(r.boss.id)) ? "open" : "locked";
     case "comingSoon":
       return "comingSoon";
+    case "village":
+      return "open";
     case "region":
       if (cleared.includes(place.region.boss.id)) return "cleared";
       return place.opensAfter && !cleared.includes(place.opensAfter.boss.id) ? "locked" : "open";
@@ -299,9 +303,9 @@ export function heartGained(
 }
 
 /** The places that each hold a lantern piece: every boss place on the
- *  overworld, which is every place but the final area. */
+ *  overworld, which is every place but the final area and the village. */
 function piecePlaces(places: readonly Place[]): Place[] {
-  return places.filter((p) => p.kind !== "final");
+  return places.filter((p) => p.kind !== "final" && p.kind !== "village");
 }
 
 /** Which lantern pieces are collected, one per boss place in overworld order.

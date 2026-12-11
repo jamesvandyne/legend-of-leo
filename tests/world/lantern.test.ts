@@ -11,6 +11,7 @@ const region = (id: string): Region => ({
 const built: Place[] = [
   ...["a", "b", "c", "d"].map((id): Place => ({ id, kind: "region", region: region(id) })),
   { id: "final", kind: "final" },
+  { id: "village", kind: "village" },
 ];
 const allBosses = ["a-boss", "b-boss", "c-boss", "d-boss"];
 
@@ -39,7 +40,7 @@ describe("lantern pieces", () => {
     expect(foundPieces(built, ["c-boss", "a-boss"]).map((p) => p.id)).toEqual(["a", "c"]);
   });
 
-  it("has no piece in the final area, even once the Ink King is beaten", () => {
+  it("has no piece in the final area or the village, even once the Ink King is beaten", () => {
     const every = ["forest-boss", "volcano-boss", "sea-boss", "ice-boss", finalBoss.id];
     expect(lanternPieces(overworld, every)).toEqual([true, true, true, true]);
     expect(placeStatus(overworld[4], every)).toBe("cleared");

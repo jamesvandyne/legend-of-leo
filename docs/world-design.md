@@ -4,6 +4,7 @@
 - A picture overworld: pick a region, then follow its room path.
 - The Forest comes first. After it, Volcano, Sea and Ice can be played in any order.
 - Each of the four bosses gives one piece of a lantern. The final area, The Last Place, opens once all four are beaten: a fight with the Ink King (see `.scratch/final-boss/spec.md`).
+- The Village is a calm place between the Forest and the Sea, open from the start, with the Kanji Book Dojo (see `.scratch/village/spec.md`). It has no rooms, stars or lantern piece.
 
 ## Every area
 - 5 rooms (kanji, math, kanji, math, kanji), then a boss.

@@ -1,0 +1,7 @@
+{
+  "buildings": [
+    { "id": "left", "kind": "comingSoon", "spot": { "x": 17, "y": 58 } },
+    { "id": "dojo", "kind": "dojo", "spot": { "x": 50, "y": 58 } },
+    { "id": "right", "kind": "comingSoon", "spot": { "x": 83, "y": 58 } }
+  ]
+}

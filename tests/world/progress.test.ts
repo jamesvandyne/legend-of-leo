@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  addBookNews,
+  enterDojo,
   loadProgress,
   markCleared,
+  recordFound,
   recordInkKingWin,
   recordResult,
   recordWin,
   saveProgress,
+  seeKanji,
   type Progress,
   type ProgressStorage,
 } from "../../src/world/progress";
@@ -19,8 +23,8 @@ const KEY = "legend-of-leo/progress";
 
 describe("progress", () => {
   it("starts fresh with the first available grade", () => {
-    expect(loadProgress(memoryStorage(), [1, 2])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} });
-    expect(loadProgress(undefined, [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} });
+    expect(loadProgress(memoryStorage(), [1, 2])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
+    expect(loadProgress(undefined, [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
   });
 
   it("saves and loads", () => {
@@ -31,23 +35,25 @@ describe("progress", () => {
       records: { "forest-1": { stars: 2, best: 41 } },
       inkKingGrades: [2],
       kanji: { 火: { knownOn: "2026-12-08", lit: ["ひ"] } },
+      newKanji: ["火"],
+      dojoNews: true,
     };
     saveProgress(storage, p);
-    expect(JSON.parse(storage.data[KEY]).version).toBe(4);
+    expect(JSON.parse(storage.data[KEY]).version).toBe(5);
     expect(loadProgress(storage, [1, 2])).toEqual(p);
   });
 
   it("carries over a save from before the rename", () => {
     const old = JSON.stringify({ version: 1, cleared: ["forest-1"], grades: [2] });
     const storage = memoryStorage({ "kanji-muncher/progress": old });
-    expect(loadProgress(storage, [1, 2])).toEqual({ cleared: ["forest-1"], grades: [2], records: {}, inkKingGrades: [], kanji: {} });
-    saveProgress(storage, { cleared: ["forest-1", "forest-2"], grades: [2], records: {}, inkKingGrades: [], kanji: {} });
+    expect(loadProgress(storage, [1, 2])).toEqual({ cleared: ["forest-1"], grades: [2], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
+    saveProgress(storage, { cleared: ["forest-1", "forest-2"], grades: [2], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
     expect(loadProgress(storage, [1, 2]).cleared).toEqual(["forest-1", "forest-2"]);
   });
 
   it("drops saved grades that no longer have data", () => {
     const storage = memoryStorage();
-    saveProgress(storage, { cleared: [], grades: [2, 3], records: {}, inkKingGrades: [], kanji: {} });
+    saveProgress(storage, { cleared: [], grades: [2, 3], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
     expect(loadProgress(storage, [1, 2]).grades).toEqual([2]);
     expect(loadProgress(storage, [1]).grades).toEqual([1]);
   });
@@ -58,7 +64,7 @@ describe("progress", () => {
     ["the wrong shape", JSON.stringify({ version: 1, cleared: "forest-1", grades: [1] })],
     ["records of the wrong shape", JSON.stringify({ version: 2, cleared: [], grades: [1], records: { a: { stars: "3" } } })],
   ])("starts fresh when the save is %s", (_, raw) => {
-    expect(loadProgress(memoryStorage({ [KEY]: raw }), [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} });
+    expect(loadProgress(memoryStorage({ [KEY]: raw }), [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
   });
 
   it("keeps working when storage throws", () => {
@@ -70,12 +76,12 @@ describe("progress", () => {
         throw new Error("full");
       },
     };
-    expect(() => saveProgress(broken, { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} })).not.toThrow();
-    expect(loadProgress(broken, [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} });
+    expect(() => saveProgress(broken, { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false })).not.toThrow();
+    expect(loadProgress(broken, [1])).toEqual({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false });
   });
 
   it("marks a room cleared once", () => {
-    const p = markCleared({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} }, "forest-1");
+    const p = markCleared({ cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false }, "forest-1");
     expect(p.cleared).toEqual(["forest-1"]);
     expect(markCleared(p, "forest-1")).toBe(p);
   });
@@ -86,7 +92,10 @@ describe("progress", () => {
       cleared: ["forest-1", "forest-boss"],
       grades: [1],
       records: {},
-      inkKingGrades: [], kanji: {},
+      inkKingGrades: [],
+      kanji: {},
+      newKanji: [],
+      dojoNews: false,
     });
   });
 
@@ -101,7 +110,10 @@ describe("progress", () => {
       cleared: ["ice-boss", "final-boss"],
       grades: [3],
       records: { "final-boss": { stars: 3, best: 200 } },
-      inkKingGrades: [], kanji: {},
+      inkKingGrades: [],
+      kanji: {},
+      newKanji: [],
+      dojoNews: false,
     });
   });
 
@@ -111,8 +123,52 @@ describe("progress", () => {
   });
 });
 
+describe("news in the Kanji Book", () => {
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
+  const munch = (cell: string) => ({ type: "munchGood", cell, streak: 1 }) as const;
+
+  it("has each kanji the first time it is munched correctly, and the dojo too", () => {
+    const { progress, found } = recordFound(fresh, [munch("森"), munch("森"), { type: "munchBad", cell: "林" }]);
+    expect(found).toEqual(["森"]);
+    expect(progress).toMatchObject({ kanji: { 森: { knownOn: null, lit: [] } }, newKanji: ["森"], dojoNews: true });
+    const again = recordFound(progress, [munch("森")]);
+    expect(again).toEqual({ progress, found: [] });
+    expect(again.progress).toBe(progress);
+  });
+
+  it("leaves the dojo when it is entered, and the book when the grade's page is shown", () => {
+    const p = enterDojo(recordFound(fresh, [munch("森"), munch("林")]).progress);
+    expect(p).toMatchObject({ newKanji: ["森", "林"], dojoNews: false });
+    const seen = seeKanji(p, ["林", "日"]);
+    expect(seen.newKanji).toEqual(["森"]);
+    expect(seeKanji(seen, ["林"])).toBe(seen);
+    expect(enterDojo(seen)).toBe(seen);
+  });
+
+  it("has a mastered kanji once, even if it was not seen since it was found", () => {
+    const p = addBookNews(fresh, ["森"]);
+    expect(addBookNews(p, ["森"]).newKanji).toEqual(["森"]);
+    expect(addBookNews(p, [])).toBe(p);
+  });
+
+  it("starts empty from a version 4 save, keeping its stars", () => {
+    const { newKanji: _, dojoNews: __, ...rest } = fresh;
+    const v4 = { version: 4, ...rest, cleared: ["a"], kanji: { 火: { knownOn: "2026-12-08", lit: ["ひ"] } } };
+    expect(loadProgress(memoryStorage({ [KEY]: JSON.stringify(v4) }), [1])).toEqual({
+      ...fresh,
+      cleared: ["a"],
+      kanji: v4.kanji,
+    });
+  });
+
+  it.each([{ newKanji: "森" }, { dojoNews: 1 }])("starts fresh from news of the wrong shape: %j", (news) => {
+    const raw = JSON.stringify({ version: 5, ...fresh, cleared: ["a"], ...news });
+    expect(loadProgress(memoryStorage({ [KEY]: raw }), [1]).cleared).toEqual([]);
+  });
+});
+
 describe("recordInkKingWin", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
 
   it("adds each grade selected for the win, in order", () => {
     expect(recordInkKingWin(fresh, [3, 1]).inkKingGrades).toEqual([1, 3]);
@@ -127,7 +183,7 @@ describe("recordInkKingWin", () => {
 });
 
 describe("recordResult", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
 
   it("saves the first result without calling it a new best", () => {
     const r = recordResult(fresh, "forest-1", 2, 40);
@@ -165,13 +221,15 @@ describe("recordResult", () => {
 });
 
 describe("recordWin", () => {
-  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {} };
+  const fresh: Progress = { cleared: [], grades: [1], records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
   const beaten: Progress = {
     cleared: ["final-boss"],
     grades: [1],
     records: { "final-boss": { stars: 2, best: 300 } },
     inkKingGrades: [1],
     kanji: {},
+    newKanji: [],
+    dojoNews: false,
   };
 
   it("saves a full run as cleared with its stars and time", () => {

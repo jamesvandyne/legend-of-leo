@@ -4,6 +4,7 @@
     { "id": "volcano", "kind": "region", "region": "volcano", "opensAfter": "forest" },
     { "id": "sea", "kind": "region", "region": "sea", "opensAfter": "forest" },
     { "id": "ice", "kind": "region", "region": "ice", "opensAfter": "forest" },
-    { "id": "final", "kind": "final" }
+    { "id": "final", "kind": "final" },
+    { "id": "village", "kind": "village" }
   ]
 }

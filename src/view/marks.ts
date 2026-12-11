@@ -20,6 +20,9 @@ export const NOTE: Record<MapStatus, Bilingual[]> = {
 
 const MARK: Record<MapStatus, string> = { open: "", cleared: "✅", comingSoon: "🔒", locked: "🔒" };
 
+/** A dot on something that has news to see. */
+export const DOT = `<span class="dot" aria-hidden="true"></span>`;
+
 /** The corner mark for a status, or nothing for an open place. */
 export function markHtml(status: MapStatus): string {
   return MARK[status] ? `<span class="mark" aria-hidden="true">${MARK[status]}</span>` : "";

@@ -5,7 +5,7 @@ import { inline, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { kanjiStars, MAX_STARS, type KanjiBook } from "../world/kanjiBook";
 import { bookStarsHtml } from "./bookStars";
-import { plain } from "./marks";
+import { DOT, plain } from "./marks";
 
 export interface BookView {
   /** Show a grade's kanji, or one kanji's card. */
@@ -13,9 +13,12 @@ export interface BookView {
 }
 
 export interface BookActions {
+  /** A grade's page is about to be shown. Returns every kanji that is new in
+   *  the book; those of this grade then count as seen. */
+  openPage(grade: number): readonly string[];
   practiceTen(grade: number): void;
   practiceOne(grade: number, kanji: string): void;
-  world(): void;
+  village(): void;
 }
 
 function button(label: Bilingual | string, onPress: () => void, cls = "b"): HTMLButtonElement {
@@ -41,10 +44,26 @@ function readingsHtml(kanji: string, readings: readonly string[], lit: readonly 
   return shown.map((r) => `<span${lit.includes(r) ? ' class="on"' : ""}>${r}</span>`).join("");
 }
 
+/** Glow each of these tiles once, as it comes into view: a grade's page is
+ *  longer than the screen. */
+function glow(tiles: HTMLElement[]) {
+  if (!window.IntersectionObserver) return tiles.forEach((t) => t.classList.add("new"));
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("new");
+      seen.unobserve(e.target);
+    }
+    // Not while still under the buttons at the bottom of the screen.
+  }, { rootMargin: "0px 0px -15% 0px" });
+  tiles.forEach((t) => seen.observe(t));
+}
+
 export function createBookView(el: HTMLElement, actions: BookActions): BookView {
   function render(book: KanjiBook, grade: number, kanji?: string) {
     if (kanji) return card(book, grade, kanji);
     const all = bookKanji(grade);
+    const fresh = actions.openPage(grade);
     const stars = all.map((k) => kanjiStars(book, k, taughtReadings(k)));
     const earned = stars.reduce((a, b) => a + b, 0);
     const total = all.length * MAX_STARS;
@@ -53,9 +72,12 @@ export function createBookView(el: HTMLElement, actions: BookActions): BookView 
       "tabs",
       "",
       ...availableGrades.map((g) => {
-        const tab = button(String(g), () => render(book, g));
+        const news = g !== grade && bookKanji(g).some((k) => fresh.includes(k));
+        const tab = button(`${g}${news ? DOT : ""}`, () => {
+          if (g !== grade) render(book, g);
+        });
         tab.setAttribute("aria-pressed", String(g === grade));
-        tab.setAttribute("aria-label", plain(strings.grade(g)));
+        tab.setAttribute("aria-label", plain(strings.grade(g), ...(news ? [strings.bookNews] : [])));
         return tab;
       }),
     );
@@ -77,9 +99,10 @@ export function createBookView(el: HTMLElement, actions: BookActions): BookView 
       "bookfoot",
       "",
       button(strings.practiceTen, () => actions.practiceTen(grade)),
-      button(strings.world, actions.world),
+      button(strings.village, actions.village),
     );
     el.replaceChildren(tabs, summary, tiles, foot);
+    glow(([...tiles.children] as HTMLElement[]).filter((_, i) => fresh.includes(all[i])));
   }
 
   function card(book: KanjiBook, grade: number, kanji: string) {

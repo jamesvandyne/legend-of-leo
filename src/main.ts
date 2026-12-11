@@ -36,12 +36,12 @@ import {
   wholeSeconds,
 } from "./game";
 import { bindKeyboard } from "./input/controls";
-import { cuesFor } from "./sound/cues";
+import { cuesFor, type Cue } from "./sound/cues";
 import { phaseTrackFor, trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
 import { inline, type Bilingual } from "./text";
-import { regionText, strings } from "./text/strings";
+import { placeName, regionText, strings } from "./text/strings";
 import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
@@ -52,6 +52,7 @@ import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { NOTE_ICON, showSoundIcon, SPEAKER_ICON } from "./view/soundIcons";
 import { drawTitleArt } from "./view/titleView";
+import { createVillageView } from "./view/villageView";
 import {
   bossHpFor,
   bossWave,
@@ -78,10 +79,21 @@ import {
   type Region,
   type Subject,
 } from "./world";
-import { dayOf, kanjiStars, markFound, weakest } from "./world/kanjiBook";
-import { loadProgress, recordInkKingWin, recordWin as recordWinIn, saveProgress } from "./world/progress";
+import { dayOf, kanjiStars, MAX_STARS, weakest } from "./world/kanjiBook";
+import {
+  addBookNews,
+  enterDojo,
+  loadProgress,
+  recordFound,
+  recordInkKingWin,
+  recordWin as recordWinIn,
+  saveProgress,
+  seeKanji,
+  type Progress,
+} from "./world/progress";
+import { village, type Building } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -138,6 +150,8 @@ let dojoTimer: ReturnType<typeof setTimeout> | undefined;
 let paused = false;
 /** The answers munched this room, by question, for the end panel. */
 let answers: AnswerGroup[] = [];
+/** The kanji this room put in the Kanji Book, for the end panel. */
+let found: string[] = [];
 /** What was cleared before a boss win that earned something, so the world
  *  map can celebrate what opened. Used by going straight on to the world,
  *  and dropped by going anywhere else. */
@@ -155,12 +169,19 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
 gradePicker.show(grades, progress.inkKingGrades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
+const villageView = createVillageView($("buildings"), enterBuilding);
+$("village-name").innerHTML = inline(placeName("village"));
 const panel = createEndPanel($("panel"));
 const bookView = createBookView($("bookpage"), {
+  openPage(grade) {
+    const news = progress.newKanji;
+    keep(seeKanji(progress, bookKanji(grade)));
+    return news;
+  },
   practiceTen: (grade) =>
     startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
-  world: openWorld,
+  village: openVillage,
 });
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
 
@@ -206,6 +227,7 @@ function showScene(next: Scene) {
   setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
+  $("village").hidden = next !== "village";
   $("pause").hidden = !(next === "room" && !dojo && route.kind === "free");
   $("dojo-count").hidden = !(next === "room" && dojo);
   $("clock").parentElement!.hidden = dojo !== null;
@@ -218,20 +240,25 @@ function openTitle() {
   sound.music("map");
 }
 
-function openWorld() {
+/** Open the world map, with keyboard focus on a place to start from. */
+function openWorld(focus?: string) {
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
-  overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom);
+  overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom, focus);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
 }
 
+/** Open the dojo, where the Kanji Book is, at the lowest selected grade. */
 function openBook() {
   showScene("book");
+  setArea("dojo");
   sound.music("map");
   sound.play({ name: "select" });
+  keep(enterDojo(progress));
   bookView.render(progress.kanji, Math.min(...grades));
+  $("bookpage").querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
 }
 
 /** Back to the book from the Dojo, on the grade and kanji being practised. */
@@ -239,7 +266,9 @@ function closeDojo() {
   if (!dojo) return;
   const { grade, kanji } = dojo;
   showScene("book");
+  setArea("dojo");
   sound.music("map");
+  keep(enterDojo(progress));
   bookView.render(progress.kanji, grade, kanji.length === 1 ? kanji[0] : undefined);
 }
 
@@ -273,8 +302,12 @@ function dojoStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
   const result = creditDojo(round, progress.kanji, events, dayOf(new Date()));
   dojo = result.round;
   if (result.book !== progress.kanji) {
-    progress = { ...progress, kanji: result.book };
-    saveProgress(storage, progress);
+    const kanji = round.kanji[round.index];
+    const readings = taughtReadings(kanji);
+    const mastered =
+      kanjiStars(progress.kanji, kanji, readings) < MAX_STARS && kanjiStars(result.book, kanji, readings) === MAX_STARS;
+    // A mastered kanji glows in the book, like one just found.
+    keep(addBookNews({ ...progress, kanji: result.book }, mastered ? [kanji] : []));
   }
   const message = messageFor(events, { explainWrong: room.explainWrong, bossDefeated: undefined });
   if (message?.length) view.say(toneFor(events) ?? "news", ...message);
@@ -293,6 +326,7 @@ function nextDojoBoard() {
   const { grade, kanji, before } = dojo;
   const now = kanji.map((k) => ({ kanji: k, stars: kanjiStars(progress.kanji, k, taughtReadings(k)) }));
   const cards = now.filter((c, i) => c.stars > before[i]);
+  const mastered = cards.filter((c) => c.stars === MAX_STARS).map((c) => c.kanji);
   const gained = now.reduce((sum, c, i) => sum + c.stars - before[i], 0);
   const again =
     kanji.length === 1
@@ -306,9 +340,14 @@ function nextDojoBoard() {
   panel.show({
     won: true,
     title: strings.dojoDone,
-    lines: [strings.newStars(gained), ...(now.some((c) => c.stars === 2) ? [strings.comeBack] : [])],
+    lines: [
+      strings.newStars(gained),
+      ...(mastered.length ? [strings.newMastered(mastered.join(" "))] : []),
+      ...(now.some((c) => c.stars === 2) ? [strings.comeBack] : []),
+    ],
     cards,
-    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: openWorld }],
+    chime: mastered.length ? { afterMs: 600, play: () => sound.play({ name: "newInBook" }) } : undefined,
+    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: () => openWorld() }],
   });
 }
 
@@ -321,9 +360,22 @@ function enterPlace(place: Place) {
     start();
     return;
   }
+  if (place.kind === "village") return openVillage();
   if (place.kind !== "region") return;
   mapRegion = place.region;
   openMap();
+}
+
+function openVillage() {
+  celebrateFrom = undefined;
+  showScene("village");
+  sound.music("map");
+  sound.play({ name: "select" });
+  villageView.render(village, progress.dojoNews);
+}
+
+function enterBuilding(building: Building) {
+  if (building.kind === "dojo") openBook();
 }
 
 function openMap() {
@@ -395,6 +447,7 @@ function start() {
   const config = withTwist({ ...base, hearts }, phase ?? region, rng);
   room = newQuestion(config);
   answers = askQuestion([], room);
+  found = [];
   // The final area has its own look: an ink-stained library.
   setArea(route.kind === "final" ? "final" : regionId);
   view.showRoom(room.rule, GRID_STYLE[subject], route.kind === "final" ? "final" : regionId, config.board);
@@ -434,24 +487,34 @@ function dispatch(action: Action) {
   const said = [...(message ?? []), ...phaseNews];
   if (said.length) view.say(phaseNews.length ? "news" : (toneFor(result.events) ?? "news"), ...said);
   view.update(previous, state, result.events);
-  if (state.over) {
-    sound.music(null);
-    showEnd(won, won ? news : (message ?? []), score, firstClear);
-  }
   if (state.bossHp !== previous.bossHp) showFightLantern(state.bossHp ?? 0, previous.bossHp ?? 0);
   const cues = cuesFor(result.events, {
     swordStreak: state.config.swordStreak,
     moved: state.player !== previous.player,
     paneLitAt: route.kind === "final" ? phaseEnds() : undefined,
+    newInBook: found.length > 0,
   });
-  for (const cue of cues) sound.play(cue);
+  // The panel rings the Kanji Book's chime, after its stars and the end's tune.
+  const chime = cues.find((c) => c.name === "newInBook");
+  if (state.over) {
+    sound.music(null);
+    showEnd(won, won ? news : (message ?? []), score, firstClear, chime);
+  }
+  for (const cue of cues) if (cue !== chime) sound.play(cue);
 }
 
-/** A kanji munched correctly in any room is found in the Kanji Book. */
+/** A kanji munched correctly in any room is found in the Kanji Book. Saved
+ *  at once, so quitting the room keeps it. */
 function findKanji(events: Parameters<typeof cuesFor>[0]) {
-  const book = events.reduce((b, e) => (e.type === "munchGood" ? markFound(b, e.cell) : b), progress.kanji);
-  if (book === progress.kanji) return;
-  progress = { ...progress, kanji: book };
+  const result = recordFound(progress, events);
+  keep(result.progress);
+  found.push(...result.found);
+}
+
+/** Save the progress if it changed. */
+function keep(next: Progress) {
+  if (next === progress) return;
+  progress = next;
   saveProgress(storage, progress);
 }
 
@@ -565,8 +628,9 @@ function clearNews(before: readonly string[]): Bilingual[] {
 }
 
 /** Open the panel over a room that has just ended. `lines` say what the win
- *  earned, or what went wrong. */
-function showEnd(won: boolean, lines: Bilingual[], score?: Score, firstClear = false) {
+ *  earned, or what went wrong; any kanji new in the Kanji Book are named
+ *  after them, with their `chime`. */
+function showEnd(won: boolean, lines: Bilingual[], score?: Score, firstClear = false, chime?: Cue) {
   // Beating the Ink King plays his ending in the panel, which can be skipped
   // once it has been seen.
   const ending = won && route.kind === "final" ? { skippable: !firstClear } : undefined;
@@ -580,18 +644,19 @@ function showEnd(won: boolean, lines: Bilingual[], score?: Score, firstClear = f
     next: { label: nextLabel, onPress: goNext },
     again: { label: won ? strings.playAgain : strings.tryAgain, onPress: start },
     map: { label: strings.map, onPress: openMap },
-    world: { label: strings.world, onPress: openWorld },
+    world: { label: strings.world, onPress: () => openWorld() },
   };
   panel.show({
     won,
     title,
-    lines,
+    lines: [...lines, ...(found.length ? [strings.newInBook(found.join(" "))] : [])],
     buttons: endChoices(route, won).map((c) => buttons[c]),
     score,
     // After a loss, also show the right answers still on the board.
     answers: won ? answers : withLeft(answers, state.cells, room),
     onStar: (n) => sound.play({ name: "star", level: n }),
     onNewBest: () => sound.play({ name: "newBest" }),
+    chime: chime && { afterMs: chime.afterMs ?? 0, play: () => sound.play(chime) },
     ending,
   });
 }
@@ -636,14 +701,14 @@ window.addEventListener("keydown", (e) => {
   e.preventDefault();
   openWorld();
 });
-onButton("start", openWorld);
+onButton("start", () => openWorld());
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("tobook", openBook);
 onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
-onButton("toworld", openWorld);
+onButton("toworld", () => openWorld());
+onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));
