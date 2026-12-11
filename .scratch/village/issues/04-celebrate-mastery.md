@@ -14,12 +14,16 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** done
 
 Design: `../spec.md`
 
-- [ ] The end panel names the kanji mastered in that room, with a chime through `cuesFor`. Tests cover the cue.
-- [ ] The dojo pulses until it's entered, and the pulse survives a reload.
-- [ ] New masteries glow once in the book, and the tab dot clears when the tab is opened.
-- [ ] New text is in `strings.ts` in English and Japanese.
-- [ ] The project notes (CLAUDE.md) describe the celebration.
+- [x] The end panel names the kanji mastered in that room, with a chime through `cuesFor`. Tests cover the cue.
+- [x] The dojo pulses until it's entered, and the pulse survives a reload.
+- [x] New masteries glow once in the book, and the tab dot clears when the tab is opened.
+- [x] New text is in `strings.ts` in English and Japanese.
+- [x] The project notes (CLAUDE.md) describe the celebration.
+
+## Comments
+
+**2026-12-12, Claude:** Built for the published book's stars. A room names the kanji it **found** for the first time, as that is the only star a room can give, and a Dojo round names the kanji it **mastered**. `newKanji` and `dojoNews` are saved as progress version 5, and version 4 saves keep their stars. `cuesFor` adds a `newInBook` cue at the end of a room, held back with `afterMs`, and the end panel plays it, so leaving the panel early drops it. A kanji further down the page glows when it scrolls into view; leaving before then loses the glow.

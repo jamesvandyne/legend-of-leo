@@ -19,7 +19,7 @@ The marks mustn't rely on colour alone (use a symbol or fill too), and each squa
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 Design: `../spec.md`
 
@@ -29,3 +29,7 @@ Design: `../spec.md`
 - [ ] It fits a phone screen and the old-iPad styles.
 - [ ] New text is in `strings.ts` in English and Japanese.
 - [ ] The project notes (CLAUDE.md) describe the book.
+
+## Comments
+
+**2026-12-12, user:** Keep the published Kanji Book (merged to `origin/main` on 2026-12-08) instead. The dojo opens that one. The version built to this ticket is on the local branch `village-own-book`.

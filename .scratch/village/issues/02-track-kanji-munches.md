@@ -16,7 +16,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** wontfix
 
 Design: `../spec.md`
 
@@ -24,3 +24,7 @@ Design: `../spec.md`
 - [ ] Progress version 4 saves and loads the records. Tests cover loading versions 1–3 (empty records) and unreadable records (fresh start, as now).
 - [ ] Munches are recorded in map rooms, bosses, the Ink King and Free play, and math munches aren't. Checked in the browser by reading localStorage after a few munches.
 - [ ] The project notes (CLAUDE.md) describe the tracking and the save version.
+
+## Comments
+
+**2026-12-12, user:** Keep the published Kanji Book (merged to `origin/main` on 2026-12-08) instead. Its stars already track each kanji. The version built to this ticket is on the local branch `village-own-book`.

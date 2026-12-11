@@ -14,13 +14,17 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 Design: `../spec.md`
 
-- [ ] The Village shows on the world picture from a fresh save and from old saves, with its name only. Tests cover its status and that it doesn't change stars or the lantern count.
-- [ ] Picking it shows the village map with the dojo and two "Coming soon" buildings. World goes back to the overworld, and focus lands sensibly in both directions.
-- [ ] The dojo opens its page, and Village goes back. The "Coming soon" buildings don't open anything.
-- [ ] It works on a phone-sized screen and on the old-iPad styles (`@supports not (aspect-ratio:1)`).
-- [ ] New text is in `strings.ts` in English and Japanese (村 むら, 漢字の本, Coming soon).
-- [ ] The project notes (CLAUDE.md) describe the village.
+- [x] The Village shows on the world picture from a fresh save and from old saves, with its name only. Tests cover its status and that it doesn't change stars or the lantern count.
+- [x] Picking it shows the village map with the dojo and two "Coming soon" buildings. World goes back to the overworld, and focus lands sensibly in both directions.
+- [x] The dojo opens its page, and Village goes back. The "Coming soon" buildings don't open anything.
+- [x] It works on a phone-sized screen and on the old-iPad styles (`@supports not (aspect-ratio:1)`).
+- [x] New text is in `strings.ts` in English and Japanese (村 むら, 漢字の本, Coming soon).
+- [x] The project notes (CLAUDE.md) describe the village.
+
+## Comments
+
+**2026-12-12, Claude:** Built. The village is a `village` place in `overworld.json`, always open, and left out of the stars and the lantern. Its buildings are in `src/world/village.json`, and `villageView.ts` draws each one by kind at its spot. The dojo opens the published Kanji Book on a wood floor instead of an empty page, so its title stays 漢字ずかん. Checked in the browser at 375px wide. The old-iPad styles reuse the world picture's fallback and were not run on an iOS 12 device.

@@ -2,7 +2,13 @@
 
 A calm hub on the world map, with no fighting and no quest progress. Its first building is the Kanji Book Dojo, where a child sees every grade's kanji and how well Leo knows each one.
 
-Designed with the user on 2026-12-12. Nothing is built or playtested.
+Designed with the user on 2026-12-12, without knowing that `origin/main` already had a Kanji Book and Dojo (merged 2026-12-08). The user then chose to keep **the published book**, so:
+
+- The Village is built as below, and its dojo opens the published book and its practice boards. The book's button on the world map is gone.
+- "Tracking kanji" and the marks, tabs and card under "The Kanji Book Dojo" are **not used**. The published stars (found, known, mastered) take their place.
+- "Celebrating mastery" works with the stars: a room announces kanji newly **found**, and a practice round announces kanji **mastered**.
+
+The rest of this file is the original design. Not playtested.
 
 ## The Village
 
