@@ -41,7 +41,7 @@ import { phaseTrackFor, trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
 import { inline, type Bilingual } from "./text";
-import { regionText, strings } from "./text/strings";
+import { placeName, regionText, strings } from "./text/strings";
 import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
@@ -52,6 +52,7 @@ import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
 import { NOTE_ICON, showSoundIcon, SPEAKER_ICON } from "./view/soundIcons";
 import { drawTitleArt } from "./view/titleView";
+import { createVillageView } from "./view/villageView";
 import {
   bossHpFor,
   bossWave,
@@ -80,8 +81,9 @@ import {
 } from "./world";
 import { dayOf, kanjiStars, markFound, weakest } from "./world/kanjiBook";
 import { loadProgress, recordInkKingWin, recordWin as recordWinIn, saveProgress } from "./world/progress";
+import { village, type Building } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -155,12 +157,14 @@ const gradePicker = createGradePicker($("grades"), ALL_GRADES, availableGrades, 
 gradePicker.show(grades, progress.inkKingGrades);
 const overworldView = createOverworldView({ picture: $("places"), lantern: $("lantern") }, enterPlace);
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
+const villageView = createVillageView($("buildings"), enterBuilding);
+$("village-name").innerHTML = inline(placeName("village"));
 const panel = createEndPanel($("panel"));
 const bookView = createBookView($("bookpage"), {
   practiceTen: (grade) =>
     startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
-  world: openWorld,
+  village: openVillage,
 });
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
 
@@ -206,6 +210,7 @@ function showScene(next: Scene) {
   setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
+  $("village").hidden = next !== "village";
   $("pause").hidden = !(next === "room" && !dojo && route.kind === "free");
   $("dojo-count").hidden = !(next === "room" && dojo);
   $("clock").parentElement!.hidden = dojo !== null;
@@ -218,20 +223,24 @@ function openTitle() {
   sound.music("map");
 }
 
-function openWorld() {
+/** Open the world map, with keyboard focus on a place to start from. */
+function openWorld(focus?: string) {
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
-  overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom);
+  overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom, focus);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
 }
 
+/** Open the dojo, where the Kanji Book is, at the lowest selected grade. */
 function openBook() {
   showScene("book");
+  setArea("dojo");
   sound.music("map");
   sound.play({ name: "select" });
   bookView.render(progress.kanji, Math.min(...grades));
+  $("bookpage").querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
 }
 
 /** Back to the book from the Dojo, on the grade and kanji being practised. */
@@ -239,6 +248,7 @@ function closeDojo() {
   if (!dojo) return;
   const { grade, kanji } = dojo;
   showScene("book");
+  setArea("dojo");
   sound.music("map");
   bookView.render(progress.kanji, grade, kanji.length === 1 ? kanji[0] : undefined);
 }
@@ -308,7 +318,7 @@ function nextDojoBoard() {
     title: strings.dojoDone,
     lines: [strings.newStars(gained), ...(now.some((c) => c.stars === 2) ? [strings.comeBack] : [])],
     cards,
-    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: openWorld }],
+    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: () => openWorld() }],
   });
 }
 
@@ -321,9 +331,22 @@ function enterPlace(place: Place) {
     start();
     return;
   }
+  if (place.kind === "village") return openVillage();
   if (place.kind !== "region") return;
   mapRegion = place.region;
   openMap();
+}
+
+function openVillage() {
+  celebrateFrom = undefined;
+  showScene("village");
+  sound.music("map");
+  sound.play({ name: "select" });
+  villageView.render(village);
+}
+
+function enterBuilding(building: Building) {
+  if (building.kind === "dojo") openBook();
 }
 
 function openMap() {
@@ -580,7 +603,7 @@ function showEnd(won: boolean, lines: Bilingual[], score?: Score, firstClear = f
     next: { label: nextLabel, onPress: goNext },
     again: { label: won ? strings.playAgain : strings.tryAgain, onPress: start },
     map: { label: strings.map, onPress: openMap },
-    world: { label: strings.world, onPress: openWorld },
+    world: { label: strings.world, onPress: () => openWorld() },
   };
   panel.show({
     won,
@@ -636,14 +659,14 @@ window.addEventListener("keydown", (e) => {
   e.preventDefault();
   openWorld();
 });
-onButton("start", openWorld);
+onButton("start", () => openWorld());
 onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("tobook", openBook);
 onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
-onButton("toworld", openWorld);
+onButton("toworld", () => openWorld());
+onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));

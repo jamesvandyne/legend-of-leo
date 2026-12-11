@@ -102,6 +102,13 @@ export const strings = {
     ja: text`新{あたら}しいこたえ！`,
   },
 
+  // The village
+  village: { en: text`Village`, ja: text`村{むら}` },
+  pickBuilding: { en: text`Pick a building to visit.`, ja: text`行{い}きたいたてものをえらんでね。` },
+  dojo: { en: text`Kanji Book Dojo`, ja: text`漢字{かんじ}どうじょう` },
+  /** The sign on a building not built yet. */
+  buildingSoon: { en: text`Coming soon`, ja: text`もうすぐ` },
+
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
   roomClear: { en: text`Room clear!`, ja: text`クリア！` },
@@ -130,7 +137,6 @@ export const strings = {
 
   // The Kanji Book and the Dojo
   kanjiBook: { en: text`Kanji Book`, ja: text`漢字{かんじ}ずかん` },
-  dojo: { en: text`Dojo`, ja: text`どうじょう` },
   practiceTen: { en: text`Practice 10`, ja: text`10こ れんしゅう` },
   practiceOne: (kanji: string) => ({ en: text`Practice ${kanji}`, ja: text`「${kanji}」をれんしゅう` }),
   backToBook: { en: text`Back to the book`, ja: text`ずかんにもどる` },
@@ -241,6 +247,7 @@ export const placeNames: Readonly<Record<string, Bilingual>> = {
   sea: { en: text`The Sea`, ja: text`海{うみ}` },
   ice: { en: text`The Ice Mountain`, ja: text`氷{こおり}の山{やま}` },
   final: { en: text`The Last Place`, ja: text`さいごの場所{ばしょ}` },
+  village: { en: text`The Village`, ja: text`村{むら}` },
 };
 
 /** A place's name. Every place on the overworld must have one. */

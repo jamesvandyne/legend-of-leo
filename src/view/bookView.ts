@@ -15,7 +15,7 @@ export interface BookView {
 export interface BookActions {
   practiceTen(grade: number): void;
   practiceOne(grade: number, kanji: string): void;
-  world(): void;
+  village(): void;
 }
 
 function button(label: Bilingual | string, onPress: () => void, cls = "b"): HTMLButtonElement {
@@ -77,7 +77,7 @@ export function createBookView(el: HTMLElement, actions: BookActions): BookView 
       "bookfoot",
       "",
       button(strings.practiceTen, () => actions.practiceTen(grade)),
-      button(strings.world, actions.world),
+      button(strings.village, actions.village),
     );
     el.replaceChildren(tabs, summary, tiles, foot);
   }

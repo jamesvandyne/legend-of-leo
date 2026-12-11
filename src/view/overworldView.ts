@@ -15,12 +15,13 @@ const SPOTS: Record<string, { x: number; y: number }> = {
   sea: { x: 78, y: 76 },
   ice: { x: 22, y: 41 },
   final: { x: 50, y: 61 },
+  village: { x: 46, y: 91.5 },
 };
 
 // The landscape, drawn on a 100 × 75 grid: ice mountains (top left), the
 // volcano (top right), the forest (bottom left), the sea (bottom right) and
 // an ink-stained library on a hill in the middle for the final area, joined
-// by sand paths.
+// by sand paths, with the village's houses and torii gate at the bottom.
 const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <rect width="100" height="75" fill="#6fae4f"/>
 <path d="M54 75Q58 50 76 48T100 44V75Z" fill="#3f8fd2"/>
@@ -45,11 +46,17 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <rect x="41.5" y="40" width="17" height="1.2" fill="#d8d0b8"/>
 <path d="M49 28.6Q51.5 27.4 53.6 29.6Q55.5 31 54.4 33.6Q54 35.6 54.6 37.2Q53.4 37.4 53.2 35.2Q52.4 33.4 50.6 33.6Q48.6 34 47.6 32Q47 30 49 28.6Z" fill="#14121f"/>
 <circle cx="56.6" cy="30.2" r=".6" fill="#14121f"/><circle cx="46.2" cy="29.8" r=".45" fill="#14121f"/>
+<path d="M36 48Q42 52 46 64" stroke="#e8c879" stroke-width="2.4" fill="none" stroke-dasharray="3 1.2"/>
+<g fill="#f5ecd2"><rect x="38.6" y="59.6" width="5.6" height="4.6"/><rect x="48.4" y="60.2" width="5" height="4"/></g>
+<path d="M37.2 60L39.4 56.4H43.4L45.6 60Z" fill="#3b4a6b"/><path d="M47.2 60.6L49.2 57.4H52.6L54.6 60.6Z" fill="#8a4a35"/>
+<path d="M40.6 61.4h1.6v2.8h-1.6ZM50.2 61.6h1.4v2.6h-1.4Z" fill="#6b3f22"/>
+<path d="M44.2 60.2Q46.3 60.8 48.4 60.2M44.8 61.8H47.8M45.1 60.4V65M47.5 60.4V65" stroke="#d0432f" stroke-width=".7" fill="none"/>
 </svg>`;
 
 export interface OverworldView {
   /** Draw the places, each region with its stars, and put keyboard focus on
-   *  the first one that can be entered. With `before`, what was cleared until
+   *  the place with the id `focus`, or else the first one that can be
+   *  entered. With `before`, what was cleared until
    *  just now, places that have opened and lantern panes that have lit since
    *  then are celebrated. */
   render(
@@ -57,6 +64,7 @@ export interface OverworldView {
     cleared: readonly string[],
     records: Readonly<Record<string, RoomRecord>>,
     before?: readonly string[],
+    focus?: string,
   ): void;
 }
 
@@ -65,8 +73,9 @@ export function createOverworldView(
   onPick: (place: Place) => void,
 ): OverworldView {
   return {
-    render(places, cleared, records, before = cleared) {
+    render(places, cleared, records, before = cleared, focus) {
       picture.innerHTML = PICTURE;
+      let target: HTMLButtonElement | undefined;
       let first: HTMLButtonElement | undefined;
       for (const place of places) {
         const status = placeStatus(place, cleared);
@@ -90,8 +99,9 @@ export function createOverworldView(
         if (playable) b.onclick = () => onPick(place);
         picture.append(b);
         if (playable) first ??= b;
+        if (place.id === focus) target = b;
       }
-      first?.focus();
+      (target ?? first)?.focus();
       const { found, total } = lanternCount(places, cleared);
       const foundNames = plain(...foundPieces(places, cleared).map((p) => placeName(p.id)));
       const lit = lanternPieces(places, cleared);

@@ -89,6 +89,19 @@ body[data-area=ice] #grid button{border-color:#a9c6dc;background:#fbfdff;color:#
 body[data-area=ice] #grid button.ice{border-color:#3f8fc0;background:#a8dcfa linear-gradient(135deg,transparent 30%,#fff 36%,transparent 42%,transparent 58%,#fff 62%,transparent 66%);color:#0f2a3d}
 body[data-area=ice] .path li+li::before{background:#9fe0ff}
 body[data-area=ice] .node.cleared{background:#fbfdff;border-color:#a9c6dc}
+/* The Village: a heading with a button back beside it, and Leo at the gate. */
+.headed{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.headed h2{margin:8px}
+.overworld .visitor{position:absolute;left:43%;bottom:2%;width:14%}
+.overworld .visitor svg{display:block;width:100%}
+/* The Kanji Book Dojo: a wooden floor, and the heading on a paper scroll. */
+body[data-area=dojo]{background:#6b4426 repeating-linear-gradient(90deg,#0000 0 78px,#4a2d17 78px 80px)}
+.scroll{position:relative;background:#fdf6dc;color:#2b2b2b;padding:8px 22px;line-height:1.8;border:solid #c9a86a;border-width:2px 0}
+.scroll::before,.scroll::after{content:"";position:absolute;top:-6px;bottom:-6px;width:9px;border-radius:4px;background:#8a3b2b}
+.scroll::before{left:-4px}.scroll::after{right:-4px}
+body[data-area=dojo] .bookfoot{background:#4a2d17}
+body[data-area=dojo] .tile:not(.found):not(.done){border-color:#8a6846;background:#543419;color:#e3d3b4}
+body[data-area=dojo] .steps li{background:#4a2d17}
 /* The Last Place: an ink-stained library. Parchment answer squares, splashed
    with ink, in a frame of bookshelves. Twist squares keep their own look. */
 body[data-area=final]{background:#1c1626}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEnterPlace, finalBoss, forest, overworld, placesOpened, placeStatus, ice, sea, volcano, type Place, type Region } from "../../src/world";
+import { canEnterPlace, finalBoss, forest, overworld, placesOpened, placeStars, placeStatus, ice, sea, volcano, type Place, type Region } from "../../src/world";
 
 const allBosses = ["forest-boss", "volcano-boss", "sea-boss", "ice-boss"];
 
@@ -10,9 +10,9 @@ const second: Region = {
 };
 
 describe("overworld", () => {
-  it("lists the forest, volcano, sea, ice mountain and final area", () => {
-    expect(overworld.map((p) => p.id)).toEqual(["forest", "volcano", "sea", "ice", "final"]);
-    expect(overworld.map((p) => p.kind)).toEqual(["region", "region", "region", "region", "final"]);
+  it("lists the forest, volcano, sea, ice mountain, final area and village", () => {
+    expect(overworld.map((p) => p.id)).toEqual(["forest", "volcano", "sea", "ice", "final", "village"]);
+    expect(overworld.map((p) => p.kind)).toEqual(["region", "region", "region", "region", "final", "village"]);
     expect(overworld[0]).toEqual({ id: "forest", kind: "region", region: forest });
     expect(overworld[1]).toEqual({ id: "volcano", kind: "region", region: volcano, opensAfter: forest });
     expect(overworld[2]).toEqual({ id: "sea", kind: "region", region: sea, opensAfter: forest });
@@ -80,6 +80,19 @@ describe("overworld", () => {
   it("says the final area opened when the last region's boss is beaten", () => {
     const before = ["forest-boss", "volcano-boss", "sea-boss"];
     expect(placesOpened(overworld, before, [...before, "ice-boss"])).toEqual([overworld[4]]);
+  });
+
+  it("has the village open from the start and for older saves, and never cleared", () => {
+    const place = overworld[5];
+    for (const saved of [[], ["forest-1"], ["forest-boss"], [...allBosses, finalBoss.id]]) {
+      expect(placeStatus(place, saved)).toBe("open");
+      expect(canEnterPlace(place, saved)).toBe(true);
+    }
+    expect(placesOpened([place], [], allBosses)).toEqual([]);
+  });
+
+  it("gives the village no stars", () => {
+    expect(placeStars(overworld[5], { "forest-1": { stars: 3, best: 20 } })).toBeNull();
   });
 
   it("judges any region's place by that region's boss", () => {
