@@ -5,6 +5,7 @@
 // back to a fresh start rather than breaking the game.
 
 import type { GameEvent } from "../game";
+import { parseGear, STARTING_GEAR, type Gear } from "./gear";
 import { markFound, type KanjiBook } from "./kanjiBook";
 
 export interface Progress {
@@ -24,6 +25,8 @@ export interface Progress {
   readonly newKanji: readonly string[];
   /** Whether the book has gained one since the dojo was last entered. */
   readonly dojoNews: boolean;
+  /** The gear Leo has traded for, and what he is using. */
+  readonly gear: Gear;
 }
 
 /** The best a room has been played: the most stars, and the fastest win in
@@ -40,12 +43,12 @@ const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
 /** Version 2 added records, version 3 the grades the Ink King was beaten
- *  with, version 4 the Kanji Book, and version 5 what is new in it. Older
- *  saves load with none. */
-const VERSION = 5;
+ *  with, version 4 the Kanji Book, version 5 what is new in it, and version 6
+ *  Leo's gear. Older saves load with none. */
+const VERSION = 6;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -70,7 +73,7 @@ function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
   const version = s.version as number;
-  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== VERSION) return null;
+  if (![1, 2, 3, 4, 5, VERSION].includes(version)) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
@@ -83,6 +86,8 @@ function parse(saved: unknown): Progress | null {
   const newKanji = version >= 5 ? s.newKanji : [];
   const dojoNews = version >= 5 ? s.dojoNews : false;
   if (!strings(newKanji) || typeof dojoNews !== "boolean") return null;
+  const gear = version >= 6 ? parseGear(s.gear) : STARTING_GEAR;
+  if (!gear) return null;
   return {
     cleared: s.cleared as string[],
     grades: s.grades as number[],
@@ -91,6 +96,7 @@ function parse(saved: unknown): Progress | null {
     kanji,
     newKanji: newKanji as string[],
     dojoNews,
+    gear,
   };
 }
 

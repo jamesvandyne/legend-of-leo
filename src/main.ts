@@ -45,11 +45,13 @@ import { placeName, regionText, strings } from "./text/strings";
 import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
+import { leoSvg } from "./view/leo";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
 import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
+import { createShopView } from "./view/shopView";
 import { NOTE_ICON, showSoundIcon, SPEAKER_ICON } from "./view/soundIcons";
 import { drawTitleArt } from "./view/titleView";
 import { createVillageView } from "./view/villageView";
@@ -79,7 +81,8 @@ import {
   type Region,
   type Subject,
 } from "./world";
-import { dayOf, kanjiStars, MAX_STARS, weakest } from "./world/kanjiBook";
+import { trade, usePiece } from "./world/gear";
+import { dayOf, kanjiStars, masteredCount, MAX_STARS, weakest } from "./world/kanjiBook";
 import {
   addBookNews,
   enterDojo,
@@ -91,9 +94,9 @@ import {
   seeKanji,
   type Progress,
 } from "./world/progress";
-import { village, type Building } from "./world/village";
+import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -171,7 +174,7 @@ const overworldView = createOverworldView({ picture: $("places"), lantern: $("la
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const villageView = createVillageView($("buildings"), enterBuilding);
 $("village-name").innerHTML = inline(placeName("village"));
-const panel = createEndPanel($("panel"));
+const panel = createEndPanel($("panel"), drawLeo);
 const bookView = createBookView($("bookpage"), {
   openPage(grade) {
     const news = progress.newKanji;
@@ -181,9 +184,34 @@ const bookView = createBookView($("bookpage"), {
   practiceTen: (grade) =>
     startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
-  village: openVillage,
+  village: () => openVillage(),
 });
-const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
+const shopView = createShopView($("shoppage"), {
+  trade(piece) {
+    const gear = trade(progress.gear, piece, coinsEarned());
+    if (gear === progress.gear) return progress.gear;
+    keep({ ...progress, gear });
+    sound.play({ name: "trade" });
+    return gear;
+  },
+  use(piece) {
+    const gear = usePiece(progress.gear, piece);
+    if (gear !== progress.gear) keep({ ...progress, gear });
+    sound.play({ name: "select" });
+    return gear;
+  },
+});
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
+
+/** Leo in the gear he uses, as an SVG string. */
+function drawLeo(): string {
+  return leoSvg(progress.gear.using);
+}
+
+/** The kanji coins earned so far, spent ones included: one for each mastered kanji. */
+function coinsEarned(): number {
+  return masteredCount(progress.kanji, taughtReadings);
+}
 
 /** Draw the sound and music icons, crossed out when that sound is off. */
 function showSoundSettings() {
@@ -217,6 +245,7 @@ function showScene(next: Scene) {
   panel.hide();
   clearTimeout(dojoTimer);
   $("book").hidden = next !== "book";
+  $("shop").hidden = next !== "shop";
   if (next !== "room") {
     dojo = null;
     setArea(null);
@@ -342,7 +371,7 @@ function nextDojoBoard() {
     title: strings.dojoDone,
     lines: [
       strings.newStars(gained),
-      ...(mastered.length ? [strings.newMastered(mastered.join(" "))] : []),
+      ...(mastered.length ? [strings.newMastered(mastered.join(" ")), strings.coinsEarned(mastered.length)] : []),
       ...(now.some((c) => c.stars === 2) ? [strings.comeBack] : []),
     ],
     cards,
@@ -366,16 +395,27 @@ function enterPlace(place: Place) {
   openMap();
 }
 
-function openVillage() {
+/** Open the village, with keyboard focus on one of its buildings. */
+function openVillage(focus: BuildingKind = "dojo") {
   celebrateFrom = undefined;
   showScene("village");
   sound.music("map");
   sound.play({ name: "select" });
-  villageView.render(village, progress.dojoNews);
+  villageView.render(village, drawLeo(), focus, progress.dojoNews);
 }
 
 function enterBuilding(building: Building) {
   if (building.kind === "dojo") openBook();
+  if (building.kind === "shop") openShop();
+}
+
+/** Open the village's gear shop. */
+function openShop() {
+  showScene("shop");
+  setArea("shop");
+  sound.music("map");
+  sound.play({ name: "select" });
+  shopView.render(progress.gear, coinsEarned());
 }
 
 function openMap() {
@@ -708,13 +748,14 @@ onButton("mm", () => freePlay("math"));
 // back to the overworld.
 onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
+onButton("shop-village", () => openVillage("shop"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));
 showSoundSettings();
 
-drawTitleArt($("title-art"));
+drawTitleArt($("title-art"), drawLeo());
 openTitle();
 /** Pause or resume free play. Pausing stops the game clock, so nothing in
  *  the room moves or counts, and covers the board with a Resume button,

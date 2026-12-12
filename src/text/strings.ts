@@ -1,6 +1,7 @@
 // Every player-facing string, in English and Japanese. Japanese uses
 // simple kanji with furigana (漢字{かんじ}); harder words stay in kana.
 
+import type { GearKind, LookId } from "../world/gear";
 import { concat, text, type Bilingual, type Text } from "./index";
 
 export const strings = {
@@ -108,6 +109,36 @@ export const strings = {
   school: { en: text`Kanji School`, ja: text`漢字{かんじ}の学校{がっこう}` },
   /** The sign on a building not built yet. */
   buildingSoon: { en: text`Coming soon`, ja: text`もうすぐ` },
+
+  // The gear shop, in the village
+  shop: { en: text`Gear Shop`, ja: text`そうびの店{みせ}` },
+  hat: { en: text`Hats`, ja: text`ぼうし` },
+  clothes: { en: text`Clothes`, ja: text`服{ふく}` },
+  sword: { en: text`Swords`, ja: text`けん` },
+  shield: { en: text`Shields`, ja: text`たて` },
+  coins: (n: number) => ({ en: text`Kanji coins: ${n}`, ja: text`漢字{かんじ}コイン：${n}まい` }),
+  /** How to get coins, under the number of them. */
+  coinHelp: {
+    en: text`Master a kanji at the school to get a coin.`,
+    ja: text`学校{がっこう}で漢字{かんじ}をマスターすると、コインが1まいもらえるよ。`,
+  },
+  price: (n: number) => ({ en: text`${n} coins`, ja: text`コイン${n}まい` }),
+  /** On a piece Leo owns, and the one he is using. */
+  owned: { en: text`Yours`, ja: text`もってる` },
+  inUse: { en: text`Using`, ja: text`いまこれ` },
+  tradeFor: (n: number) => ({ en: text`Trade ${n} coins`, ja: text`コイン${n}まいとこうかん` }),
+  coinsShort: (n: number) => ({
+    en: text`Master ${n} more kanji to get it.`,
+    ja: text`あと${n}字{じ}マスターすると、もらえるよ。`,
+  }),
+  tradeDone: { en: text`It’s yours! Will Leo use it?`, ja: text`もらったよ！レオがつかう？` },
+  useIt: { en: text`Use it`, ja: text`つかう` },
+  using: { en: text`Leo is using it`, ja: text`つかっているよ` },
+  /** On the practice panel, after mastering kanji. */
+  coinsEarned: (n: number) => ({
+    en: text`Kanji coins for the Gear Shop: +${n}`,
+    ja: text`そうびの店{みせ}のコイン：＋${n}まい`,
+  }),
 
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
@@ -259,6 +290,76 @@ export const placeNames: Readonly<Record<string, Bilingual>> = {
   ice: { en: text`The Ice Mountain`, ja: text`氷{こおり}の山{やま}` },
   final: { en: text`The Last Place`, ja: text`さいごの場所{ばしょ}` },
   village: { en: text`The Village`, ja: text`村{むら}` },
+};
+
+/** Each piece of gear's name, by look and kind. */
+export const gearNames: Readonly<Record<LookId, Readonly<Record<GearKind, Bilingual>>>> = {
+  plain: {
+    hat: { en: text`No hat`, ja: text`ぼうしなし` },
+    clothes: { en: text`Blue cloak`, ja: text`青{あお}いマント` },
+    sword: { en: text`First sword`, ja: text`はじめのけん` },
+    shield: { en: text`Round shield`, ja: text`丸{まる}いたて` },
+  },
+  acorn: {
+    hat: { en: text`Acorn cap`, ja: text`どんぐりのぼうし` },
+    clothes: { en: text`Autumn-leaf cape`, ja: text`おちばのマント` },
+    sword: { en: text`Leaf blade`, ja: text`はっぱのけん` },
+    shield: { en: text`Acorn shield`, ja: text`どんぐりのたて` },
+  },
+  knight: {
+    hat: { en: text`Plumed helmet`, ja: text`赤{あか}い羽{はね}のかぶと` },
+    clothes: { en: text`Steel armour`, ja: text`はがねのよろい` },
+    sword: { en: text`Broadsword`, ja: text`大{おお}きなけん` },
+    shield: { en: text`Castle shield`, ja: text`おしろのたて` },
+  },
+  ninja: {
+    hat: { en: text`Night hood`, ja: text`夜{よる}のずきん` },
+    clothes: { en: text`Ninja suit`, ja: text`にんじゃの服{ふく}` },
+    sword: { en: text`Shadow blade`, ja: text`かげのけん` },
+    shield: { en: text`Throwing-star shield`, ja: text`しゅりけんのたて` },
+  },
+  captain: {
+    hat: { en: text`Captain’s hat`, ja: text`せんちょうのぼうし` },
+    clothes: { en: text`Captain’s coat`, ja: text`せんちょうのコート` },
+    sword: { en: text`Cutlass`, ja: text`海{うみ}のけん` },
+    shield: { en: text`Ship’s-wheel shield`, ja: text`船{ふね}のかじのたて` },
+  },
+  snow: {
+    hat: { en: text`Fur hood`, ja: text`ふわふわのフード` },
+    clothes: { en: text`Snow coat`, ja: text`雪{ゆき}のコート` },
+    sword: { en: text`Icicle sword`, ja: text`つららのけん` },
+    shield: { en: text`Snowflake shield`, ja: text`雪{ゆき}のけっしょうのたて` },
+  },
+  dragon: {
+    hat: { en: text`Dragon hood`, ja: text`ドラゴンのフード` },
+    clothes: { en: text`Dragon suit`, ja: text`ドラゴンの服{ふく}` },
+    sword: { en: text`Ember sword`, ja: text`ほのおのけん` },
+    shield: { en: text`Dragon-scale shield`, ja: text`うろこのたて` },
+  },
+  samurai: {
+    hat: { en: text`Moon helmet`, ja: text`三日月{みかづき}のかぶと` },
+    clothes: { en: text`Red armour`, ja: text`赤{あか}いよろい` },
+    sword: { en: text`Katana`, ja: text`かたな` },
+    shield: { en: text`Plum-blossom shield`, ja: text`うめの花{はな}のたて` },
+  },
+  wizard: {
+    hat: { en: text`Star circlet`, ja: text`星{ほし}のかんむり` },
+    clothes: { en: text`Starry cape`, ja: text`星{ほし}のマント` },
+    sword: { en: text`Comet sword`, ja: text`ほうきぼしのけん` },
+    shield: { en: text`Moon shield`, ja: text`月{つき}のたて` },
+  },
+  brush: {
+    hat: { en: text`Headband`, ja: text`はちまき` },
+    clothes: { en: text`White haori`, ja: text`白{しろ}いはおり` },
+    sword: { en: text`Giant brush`, ja: text`大{おお}きなふで` },
+    shield: { en: text`Red-seal shield`, ja: text`はんこのたて` },
+  },
+  lion: {
+    hat: { en: text`Lion mane`, ja: text`ライオンのたてがみ` },
+    clothes: { en: text`Royal cape`, ja: text`王{おう}さまのマント` },
+    sword: { en: text`Sunrise sword`, ja: text`朝日{あさひ}のけん` },
+    shield: { en: text`Lion shield`, ja: text`ライオンのたて` },
+  },
 };
 
 /** A place's name. Every place on the overworld must have one. */

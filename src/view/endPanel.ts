@@ -8,7 +8,7 @@ import { clockText, inline, lines, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { bookStarsHtml } from "./bookStars";
 import { plain } from "./marks";
-import { BLOT, bossSprite, MONSTER, PLAYER } from "./sprites";
+import { BLOT, bossSprite, MONSTER } from "./sprites";
 
 /** How long the panel ignores input after it opens. */
 export const PANEL_WAIT_MS = 1000;
@@ -85,14 +85,14 @@ function cardsHtml(cards: NonNullable<PanelContent["cards"]>): string {
 
 /** The ending: the ink washes off the Ink King and leaves a tiny, shy blot,
  *  and Leo comes over with an open book to teach it to read. */
-function endingHtml(): string {
+function endingHtml(leo: string): string {
   const book =
     `<svg viewBox="0 0 12 8"><path d="M6 1.4Q3.4 0 .6 .8V7.2Q3.4 6.4 6 7.8Q8.6 6.4 11.4 7.2V.8Q8.6 0 6 1.4Z" fill="#fdf6dc" stroke="#8a5a2b" stroke-width=".5"/>` +
     `<path d="M6 1.4V7.8M2 2.4h2.6M2 3.6h2.6M2 4.8h2M7.4 2.4H10M7.4 3.6H10M7.4 4.8h2" stroke="#8a86b0" stroke-width=".4"/></svg>`;
   return (
     `<div class="ending" role="img" aria-label="${plain(strings.inkEnding)}">` +
     `<div class="ink">${bossSprite("final")}</div><div class="wash"></div>` +
-    `<div class="blot">${BLOT}</div><div class="leo">${PLAYER}</div><div class="book">${book}</div></div>`
+    `<div class="blot">${BLOT}</div><div class="leo">${leo}</div><div class="book">${book}</div></div>`
   );
 }
 
@@ -125,7 +125,8 @@ function answersHtml(groups: readonly AnswerGroup[]): string {
   return `<section class="answers"><h3>${inline(strings.yourAnswers)}</h3>${tables}</section>`;
 }
 
-export function createEndPanel(el: HTMLElement): EndPanel {
+/** `drawLeo` gives Leo as an SVG string, in the gear he uses. */
+export function createEndPanel(el: HTMLElement, drawLeo: () => string): EndPanel {
   let timers: ReturnType<typeof setTimeout>[] = [];
   const later = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
   let ready = false;
@@ -183,7 +184,7 @@ export function createEndPanel(el: HTMLElement): EndPanel {
       card.setAttribute("aria-modal", "true");
       const ending = content.ending;
       card.innerHTML =
-        (ending ? endingHtml() : `<div class="hero" aria-hidden="true">${content.won ? PLAYER : MONSTER}</div>`) +
+        (ending ? endingHtml(drawLeo()) : `<div class="hero" aria-hidden="true">${content.won ? drawLeo() : MONSTER}</div>`) +
         `<h2>${stacked(content.title)}</h2>` +
         (content.score ? scoreHtml(content.score) : "") +
         cardsHtml(content.cards ?? []) +

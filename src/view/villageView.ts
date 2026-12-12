@@ -1,10 +1,9 @@
 // Draws the village: a picture with a button for each building.
 
-import { stacked } from "../text";
+import { stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { canEnterBuilding, type Building, type BuildingKind } from "../world/village";
 import { DOT, markHtml, plain } from "./marks";
-import { PLAYER } from "./sprites";
 
 // The village green, drawn on a 100 × 75 grid like the overworld: sheep on the
 // hills behind, a duck pond and a well, and sand paths from the rose arch at
@@ -34,35 +33,54 @@ const SCHOOL = `<rect x="-15.5" y="-1.4" width="31" height="1.6" fill="#9a8f82"/
 <path d="M-7 -10.6L0 -18.6L7 -10.6Z" fill="#f7eed8" stroke="#4a2f1c" stroke-width="1.1"/><g transform="translate(0 -12.9) scale(0.8)"><path d="M0 -1.5Q-2.2 -2.8 -4.4 -2V1.6Q-2.2 .8 0 2Q2.2 .8 4.4 1.6V-2Q2.2 -2.8 0 -1.5ZM0 -1.5V2" fill="#fdf6dc" stroke="#8a5a2b" stroke-width=".5"/></g>
 <rect x="-2.4" y="-27" width="4.8" height="5" fill="#f7eed8" stroke="#4a2f1c" stroke-width=".7"/><path d="M-1 -23.4Q-1 -26 0 -26Q1 -26 1 -23.4Z" fill="#e0b030"/><path d="M-3.6 -26.8L0 -31L3.6 -26.8Z" fill="#8a4a2e"/>`;
 
+/** The gear shop: a cottage like the others, open for trade, with a striped
+ *  awning, a hat and a shield in the window and a sword on its sign. */
+const SHOP = `<rect x="5" y="-19.5" width="2.8" height="7" fill="#9a8f82"/><rect x="4.6" y="-20" width="3.6" height="1.2" fill="#7d7368"/>
+<rect x="-10" y="-10" width="20" height="10" fill="#f4ead2"/><path d="M-9.5 -10V0M9.5 -10V0M3 -10V0" stroke="#4a2f1c" stroke-width="1"/>
+<rect x="4.2" y="-6.8" width="4.4" height="6.8" fill="#4a2f1c"/><rect x="4.8" y="-6.2" width="3.2" height="6.2" fill="#ffd977"/>
+<rect x="-8.4" y="-6.4" width="10" height="4.8" fill="#ffd977" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8.8 -1.5H2" stroke="#7a4a24" stroke-width="1.1"/>
+<path d="M-7.4 -2.3Q-7.2 -4.8 -5.4 -4.8Q-3.6 -4.8 -3.4 -2.3Z" fill="#2d3557"/><path d="M-7.2 -3.2Q-5.4 -4 -3.6 -3.2" stroke="#e0413a" stroke-width=".7" fill="none"/><path d="M-1.8 -5.2H1V-3.6Q.8 -2.4 -.4 -1.9Q-1.6 -2.4 -1.8 -3.6Z" fill="#b3202c" stroke="#fff" stroke-width=".4"/>
+<path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>
+<path d="M-9.4 -9.8H9.4L10.4 -6.8H-10.4Z" fill="#fff"/><path d="M-9.4 -9.8H-6.7L-7.4 -6.8H-10.4ZM-4 -9.8H-1.3L-1.5 -6.8H-4.5ZM1.3 -9.8H4L4.5 -6.8H1.5ZM6.7 -9.8H9.4L10.4 -6.8H7.4Z" fill="#d8323e"/>
+<circle cy="-13.6" r="2.7" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M0 -15.6V-12.6" stroke="#7d8a97" stroke-width=".9"/><path d="M-1.1 -12.7H1.1M0 -12.6V-11.5" stroke="#7a4a24" stroke-width=".7"/>`;
+
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
   dojo: SCHOOL,
+  shop: SHOP,
   comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
 /** How far the buildings stand above the middle of their labels, on the grid. */
 const ABOVE_LABEL = 4.4;
 
-const picture = (buildings: readonly Building[]) =>
+const LABELS: Record<BuildingKind, Bilingual> = {
+  dojo: strings.school,
+  shop: strings.shop,
+  comingSoon: strings.buildingSoon,
+};
+
+const picture = (buildings: readonly Building[], leo: string) =>
   `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">${LAND}${buildings
     .map(({ kind, spot }) => `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL})">${BUILDINGS[kind]}</g>`)
-    .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${PLAYER}</div>`;
+    .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${leo}</div>`;
 
 export interface VillageView {
-  /** Draw the buildings, and put keyboard focus on the first that can be entered.
-   *  With `dojoNews`, the school pulses: its book has new kanji to show. */
-  render(buildings: readonly Building[], dojoNews: boolean): void;
+  /** Draw the buildings, and `leo` (an SVG string) at the arch, with keyboard
+   *  focus on the open building of kind `focus`. With `dojoNews`, the school
+   *  pulses: its book has new kanji to show. */
+  render(buildings: readonly Building[], leo: string, focus: BuildingKind, dojoNews: boolean): void;
 }
 
 export function createVillageView(el: HTMLElement, onPick: (building: Building) => void): VillageView {
   return {
-    render(buildings, dojoNews) {
-      el.innerHTML = picture(buildings);
-      let first: HTMLButtonElement | undefined;
+    render(buildings, leo, focus, dojoNews) {
+      el.innerHTML = picture(buildings, leo);
+      let start: HTMLButtonElement | undefined;
       for (const building of buildings) {
         const open = canEnterBuilding(building);
         const status = open ? "open" : "comingSoon";
-        const label = building.kind === "dojo" ? strings.school : strings.buildingSoon;
+        const label = LABELS[building.kind];
         const news = building.kind === "dojo" && dojoNews;
         const b = document.createElement("button");
         b.className = `place ${status}${news ? " new" : ""}`;
@@ -74,9 +92,9 @@ export function createVillageView(el: HTMLElement, onPick: (building: Building) 
         b.setAttribute("aria-label", plain(label, ...(news ? [strings.bookNews] : [])));
         if (open) b.onclick = () => onPick(building);
         el.append(b);
-        if (open) first ??= b;
+        if (open && building.kind === focus) start = b;
       }
-      first?.focus();
+      start?.focus();
     },
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clockText, inline, lines, stacked, text, toHtml, toPlain, type Bilingual } from "../../src/text";
-import { placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
+import { gearNames, placeName, placeNames, regionStrings, regionText, strings } from "../../src/text/strings";
 import { overworld, regions } from "../../src/world";
 
 describe("text", () => {
@@ -162,6 +162,9 @@ describe("string catalog", () => {
           : s,
     ]),
     ...Object.entries(placeNames).map(([id, s]): [string, Bilingual] => [`place ${id}`, s]),
+    ...Object.entries(gearNames).flatMap(([look, names]) =>
+      Object.entries(names).map(([kind, s]): [string, Bilingual] => [`${look} ${kind}`, s]),
+    ),
     ...Object.entries(regionStrings).flatMap(([id, r]) =>
       Object.entries(r).map(([key, s]): [string, Bilingual] => [`${id}.${key}`, s]),
     ),
