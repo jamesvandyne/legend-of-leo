@@ -250,7 +250,7 @@ function openWorld(focus?: string) {
   celebrateFrom = undefined;
 }
 
-/** Open the dojo, where the Kanji Book is, at the lowest selected grade. */
+/** Open the Kanji School, where the Kanji Book is, at the lowest selected grade. */
 function openBook() {
   showScene("book");
   setArea("dojo");
