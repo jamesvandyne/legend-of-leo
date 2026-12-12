@@ -21,7 +21,7 @@ const SPOTS: Record<string, { x: number; y: number }> = {
 // The landscape, drawn on a 100 × 75 grid: ice mountains (top left), the
 // volcano (top right), the forest (bottom left), the sea (bottom right) and
 // an ink-stained library on a hill in the middle for the final area, joined
-// by sand paths, with the village's houses and torii gate at the bottom.
+// by sand paths, with the village's school and cottage at the bottom.
 const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <rect width="100" height="75" fill="#6fae4f"/>
 <path d="M54 75Q58 50 76 48T100 44V75Z" fill="#3f8fd2"/>
@@ -48,9 +48,10 @@ const PICTURE = `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">
 <circle cx="56.6" cy="30.2" r=".6" fill="#14121f"/><circle cx="46.2" cy="29.8" r=".45" fill="#14121f"/>
 <path d="M36 48Q42 52 46 64" stroke="#e8c879" stroke-width="2.4" fill="none" stroke-dasharray="3 1.2"/>
 <g fill="#f5ecd2"><rect x="38.6" y="59.6" width="5.6" height="4.6"/><rect x="48.4" y="60.2" width="5" height="4"/></g>
-<path d="M37.2 60L39.4 56.4H43.4L45.6 60Z" fill="#3b4a6b"/><path d="M47.2 60.6L49.2 57.4H52.6L54.6 60.6Z" fill="#8a4a35"/>
+<path d="M39 59.6V64.2M43.8 59.6V64.2M39 62H40.4M42.4 62H43.8M48.8 60.2V64.2M53 60.2V64.2M48.8 62.2H50M51.8 62.2H53" stroke="#4a2f1c" stroke-width=".5"/>
+<rect x="40.5" y="54.2" width="1.8" height="2.4" fill="#f5ecd2"/><path d="M39.9 54.4L41.4 52.4L42.9 54.4Z" fill="#8a4a2e"/>
+<path d="M37 60.4Q38.6 58.8 39.2 56.2Q41.4 55.6 43.6 56.2Q44.2 58.8 45.8 60.4Q41.4 59.4 37 60.4ZM47 61Q48.4 59.4 49 57.2Q50.9 56.6 52.8 57.2Q53.4 59.4 54.8 61Q50.9 60 47 61Z" fill="#c9a24e"/>
 <path d="M40.6 61.4h1.6v2.8h-1.6ZM50.2 61.6h1.4v2.6h-1.4Z" fill="#6b3f22"/>
-<path d="M44.2 60.2Q46.3 60.8 48.4 60.2M44.8 61.8H47.8M45.1 60.4V65M47.5 60.4V65" stroke="#d0432f" stroke-width=".7" fill="none"/>
 </svg>`;
 
 export interface OverworldView {

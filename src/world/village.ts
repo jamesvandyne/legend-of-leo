@@ -3,7 +3,8 @@
 
 import villageData from "./village.json";
 
-/** What a building is: the Kanji Book Dojo, or one not built yet. */
+/** What a building is: the Kanji School, or one not built yet. The school and
+ *  its practice are called the dojo in code and saves, after their first look. */
 export type BuildingKind = "dojo" | "comingSoon";
 
 export interface Building {

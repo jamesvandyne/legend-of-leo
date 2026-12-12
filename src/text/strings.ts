@@ -105,7 +105,7 @@ export const strings = {
   // The village
   village: { en: text`Village`, ja: text`村{むら}` },
   pickBuilding: { en: text`Pick a building to visit.`, ja: text`行{い}きたいたてものをえらんでね。` },
-  dojo: { en: text`Kanji Book Dojo`, ja: text`漢字{かんじ}どうじょう` },
+  school: { en: text`Kanji School`, ja: text`漢字{かんじ}の学校{がっこう}` },
   /** The sign on a building not built yet. */
   buildingSoon: { en: text`Coming soon`, ja: text`もうすぐ` },
 
@@ -135,7 +135,7 @@ export const strings = {
     ja: text`ほし${total}こ中{ちゅう}${earned}こ`,
   }),
 
-  // The Kanji Book and the Dojo
+  // The Kanji Book and its practice, in the Kanji School
   kanjiBook: { en: text`Kanji Book`, ja: text`漢字{かんじ}ずかん` },
   practiceTen: { en: text`Practice 10`, ja: text`10こ れんしゅう` },
   practiceOne: (kanji: string) => ({ en: text`Practice ${kanji}`, ja: text`「${kanji}」をれんしゅう` }),
@@ -153,7 +153,7 @@ export const strings = {
     ja: text`${grade}年生{ねんせい}の漢字{かんじ}をマスター！`,
   }),
   foundIt: { en: text`Found it: munch it right once`, ja: text`見{み}つけた：1回{かい}正{ただ}しく食{た}べる` },
-  knowIt: { en: text`Know it: one reading right in the Dojo`, ja: text`わかった：どうじょうで読{よ}み方{かた}を1つ当{あ}てる` },
+  knowIt: { en: text`Know it: one reading right at the school`, ja: text`わかった：学校{がっこう}で読{よ}み方{かた}を1つ当{あ}てる` },
   masterIt: {
     en: text`Mastered: every reading right on a later day`,
     ja: text`マスター：べつの日{ひ}に読{よ}み方{かた}を全部{ぜんぶ}当{あ}てる`,
@@ -178,7 +178,7 @@ export const strings = {
     en: text`New kanji mastered: ${kanji}`,
     ja: text`新{あたら}しくマスターした漢字{かんじ}：${kanji}`,
   }),
-  /** Said of the dojo and a grade's tab while they have new kanji to show. */
+  /** Said of the school and a grade's tab while they have new kanji to show. */
   bookNews: { en: text`new kanji`, ja: text`新{あたら}しい漢字{かんじ}があるよ` },
   comeBack: {
     en: text`Come back another day for more stars.`,

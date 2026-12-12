@@ -6,36 +6,38 @@ import { canEnterBuilding, type Building, type BuildingKind } from "../world/vil
 import { DOT, markHtml, plain } from "./marks";
 import { PLAYER } from "./sprites";
 
-// The village, drawn on a 100 × 75 grid like the overworld: hills behind,
-// and sand paths from the torii gate at the bottom to the buildings.
-const LAND = `<rect width="100" height="75" fill="#6fae4f"/>
-<rect width="100" height="17" fill="#a9dcf2"/>
-<path d="M0 17Q14 5 30 14Q46 3 62 13Q80 4 100 15V22H0Z" fill="#4d8a45"/>
-<path d="M50 75V40M17 48Q30 60 50 58Q70 60 83 48" stroke="#e8c879" stroke-width="6" fill="none" stroke-linecap="round"/>
-<g fill="#2f6b3a"><path d="M2 73L6.5 60L11 73Z"/><path d="M11 75L15 65L19 75Z"/><path d="M89 73L93.5 60L98 73Z"/><path d="M81 75L85 65L89 75Z"/></g>
-<g fill="#f7b7cf"><circle cx="33" cy="66" r="1"/><circle cx="36" cy="69" r="1"/><circle cx="30" cy="70" r="1"/><circle cx="66" cy="67" r="1"/><circle cx="70" cy="70" r="1"/><circle cx="63" cy="71" r="1"/></g>`;
+// The village green, drawn on a 100 × 75 grid like the overworld: sheep on the
+// hills behind, a duck pond and a well, and sand paths from the rose arch at
+// the bottom to the buildings.
+const LAND = `<rect width="100" height="75" fill="#74b253"/><rect width="100" height="20" fill="#a9dcf2"/><g fill="#fff" opacity=".85"><ellipse cx="17" cy="6" rx="6" ry="1.7"/><ellipse cx="21" cy="4.8" rx="4" ry="1.8"/><ellipse cx="82" cy="5" rx="6" ry="1.6"/></g><path d="M0 17Q14 8 30 15Q46 7 62 15Q80 7 100 16V24H0Z" fill="#8cc068"/><path d="M0 21Q25 13 48 20Q75 14 100 20V26H0Z" fill="#74b253"/><g transform="translate(27 18.6)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(73 18.4)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(79 20)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(3 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(97 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(33 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(68 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g>
+<path d="M50 75Q47 62 50 41M17 42Q28 58 49 56Q72 58 83 42" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/>
+<g transform="translate(83 64)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
+<circle cx="30" cy="64" r=".8" fill="#ffe173"/><circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="90" cy="71" r=".8" fill="#ffe173"/><circle cx="94" cy="69" r=".8" fill="#ffe173"/><circle cx="69" cy="61" r=".8" fill="#ffe173"/>`;
 
-const TORII = `<g fill="#d0432f"><rect x="40.5" y="59" width="2.4" height="14"/><rect x="57.1" y="59" width="2.4" height="14"/><rect x="39" y="61.6" width="22" height="1.7"/><path d="M36 55.6Q50 58.4 64 55.6L63 59Q50 60.6 37 59Z"/></g>
-<path d="M36 55.6Q50 58.4 64 55.6L63.7 56.7Q50 59.3 36.3 56.7Z" fill="#2a2238"/>
-<g fill="#2a2238"><rect x="40" y="71.6" width="3.4" height="1.6"/><rect x="56.6" y="71.6" width="3.4" height="1.6"/></g>`;
+const ROSE_ARCH = `<g fill="none" stroke="#f1e6cd" stroke-width="1.2"><path d="M24 66H39M24 69.4H39M61 66H76M61 69.4H76"/><path d="M26 64V72M30 64V72M34 64V72M66 64V72M70 64V72M74 64V72"/></g>
+<path d="M40.5 73V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V73" fill="none" stroke="#7a5230" stroke-width="2"/><path d="M40.5 69V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V69" fill="none" stroke="#3c8048" stroke-width="2.8" stroke-dasharray="2.4 1.3" stroke-linecap="round"/>
+<circle cx="40.2" cy="66" r=".8" fill="#e8567a"/><circle cx="41" cy="61" r=".8" fill="#e8567a"/><circle cx="44" cy="57.6" r=".8" fill="#e8567a"/><circle cx="48" cy="56" r=".8" fill="#e8567a"/><circle cx="52.5" cy="56.6" r=".8" fill="#e8567a"/><circle cx="56.6" cy="57.2" r=".8" fill="#e8567a"/><circle cx="59.2" cy="61.6" r=".8" fill="#e8567a"/><circle cx="59.8" cy="66.4" r=".8" fill="#e8567a"/>`;
 
-const SHUT = `<rect x="-7.5" y="-9" width="15" height="9" fill="#b9a98a"/>
-<path d="M-10 -9L-6 -15.5H6L10 -9Z" fill="#77706a"/>
-<rect x="-2.6" y="-6.4" width="5.2" height="6.4" fill="#6b5844"/>
-<path d="M-3.4 -5.6L3.4 -1.2M3.4 -5.6L-3.4 -1.2" stroke="#8f7a5e" stroke-width="1.1"/>`;
+/** A thatched cottage with its door boarded up. */
+const cottage = (thatch: string, ridge: string) => `<rect x="5" y="-19.5" width="2.8" height="7" fill="#9a8f82"/><rect x="4.6" y="-20" width="3.6" height="1.2" fill="#7d7368"/>
+<rect x="-8.5" y="-9.5" width="17" height="9.5" fill="#f4ead2"/><g stroke="#4a2f1c" stroke-width="1" fill="none"><path d="M-8 -9.5V0M8 -9.5V0M-4 -9.5V0M4 -9.5V0M-8 -5H-4M4 -5H8M-8 -5L-4 -9M8 -5L4 -9"/></g>
+<rect x="-2.6" y="-6.6" width="5.2" height="6.6" fill="#6b4526"/><path d="M-3.2 -5.6L3.2 -1.4M3.2 -5.6L-3.2 -1.4" stroke="#b08a58" stroke-width="1.2"/>
+<path d="M-11.5 -7.6Q-9 -11 -6.5 -17.2Q0 -18.8 6.5 -17.2Q9 -11 11.5 -7.6Q8 -8.8 5.5 -8.2Q0 -9.6 -5.5 -8.2Q-8 -8.8 -11.5 -7.6Z" fill="${thatch}"/><path d="M-6.5 -17.2Q0 -18.8 6.5 -17.2L7.2 -15.4L5 -16.2L3 -15.2L1 -16.2L-1 -15.2L-3 -16.2L-5 -15.2L-7.2 -15.4Z" fill="${ridge}"/>`;
+
+const SCHOOL = `<rect x="-15.5" y="-1.4" width="31" height="1.6" fill="#9a8f82"/><rect x="-14" y="-12" width="28" height="10.8" fill="#f7eed8"/>
+<g stroke="#4a2f1c" stroke-width="1.1" fill="none"><path d="M-13.5 -12V-1.4M13.5 -12V-1.4M-5.2 -12V-1.4M5.2 -12V-1.4M-13.5 -4.4H-5.2M5.2 -4.4H13.5M-13.5 -1.6L-11 -4.2M13.5 -1.6L11 -4.2"/></g>
+<g fill="#ffd977" stroke="#4a2f1c" stroke-width=".6"><rect x="-11.6" y="-10" width="4.6" height="4.4"/><rect x="7" y="-10" width="4.6" height="4.4"/><path d="M-9.3 -10V-5.6M-11.6 -7.8H-7M9.3 -10V-5.6M7 -7.8H11.6"/></g>
+<path d="M-3.2 -1.3V-6.2Q-3.2 -9 0 -9Q3.2 -9 3.2 -6.2V-1.3Z" fill="#7a4a24" stroke="#4a2f1c" stroke-width=".6"/><path d="M0 -9V-1.4" stroke="#4a2f1c" stroke-width=".4"/><circle cx="1" cy="-4.8" r=".4" fill="#e0b030"/>
+<path d="M-18 -9.8Q-14.5 -14 -12 -21.4Q0 -23.4 12 -21.4Q14.5 -14 18 -9.8Q13 -11.4 9 -10.6Q0 -12 -9 -10.6Q-13 -11.4 -18 -9.8Z" fill="#cfa650"/>
+<path d="M-12 -21.4Q0 -23.4 12 -21.4L12.9 -19L10 -20.2L7 -18.8L4 -20.2L1.5 -18.8L-1.5 -20.2L-4 -18.8L-7 -20.2L-10 -18.8L-12.9 -19Z" fill="#a98136"/>
+<path d="M-7 -10.6L0 -18.6L7 -10.6Z" fill="#f7eed8" stroke="#4a2f1c" stroke-width="1.1"/><g transform="translate(0 -12.9) scale(0.8)"><path d="M0 -1.5Q-2.2 -2.8 -4.4 -2V1.6Q-2.2 .8 0 2Q2.2 .8 4.4 1.6V-2Q2.2 -2.8 0 -1.5ZM0 -1.5V2" fill="#fdf6dc" stroke="#8a5a2b" stroke-width=".5"/></g>
+<rect x="-2.4" y="-27" width="4.8" height="5" fill="#f7eed8" stroke="#4a2f1c" stroke-width=".7"/><path d="M-1 -23.4Q-1 -26 0 -26Q1 -26 1 -23.4Z" fill="#e0b030"/><path d="M-3.6 -26.8L0 -31L3.6 -26.8Z" fill="#8a4a2e"/>`;
 
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
-  dojo: `<rect x="-15.5" y="-1.6" width="31" height="1.8" fill="#8f8a80"/>
-<rect x="-13.5" y="-12" width="27" height="10.6" fill="#f5ecd2"/>
-<g fill="#6b3f22"><rect x="-14" y="-12" width="1.6" height="10.6"/><rect x="-6.2" y="-12" width="1.2" height="10.6"/><rect x="5" y="-12" width="1.2" height="10.6"/><rect x="12.4" y="-12" width="1.6" height="10.6"/><rect x="-14" y="-12.4" width="28" height="1.4"/></g>
-<rect x="-4.6" y="-9.6" width="9.2" height="8.2" fill="#fffaf0"/>
-<path d="M0 -9.6V-1.4M-4.6 -6.9H4.6M-4.6 -4.2H4.6M-2.3 -9.6V-1.4M2.3 -9.6V-1.4" stroke="#8a5a2b" stroke-width=".4"/>
-<path d="M-19 -11.6Q-13 -14 -10.5 -19H10.5Q13 -14 19 -11.6Z" fill="#3b4a6b"/>
-<path d="M-10 -18.6Q-6 -20.6 -5 -24.6H5Q6 -20.6 10 -18.6Z" fill="#4a5c85"/>
-<rect x="-6.4" y="-25.6" width="12.8" height="1.4" rx=".6" fill="#2a2238"/>
-<path d="M0 -15.3Q-2.2 -16.6 -4.4 -15.8V-12.4Q-2.2 -13.2 0 -12Q2.2 -13.2 4.4 -12.4V-15.8Q2.2 -16.6 0 -15.3ZM0 -15.3V-12" fill="#fdf6dc" stroke="#8a5a2b" stroke-width=".4"/>`,
-  comingSoon: SHUT,
+  dojo: SCHOOL,
+  comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
 /** How far the buildings stand above the middle of their labels, on the grid. */
@@ -44,11 +46,11 @@ const ABOVE_LABEL = 4.4;
 const picture = (buildings: readonly Building[]) =>
   `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">${LAND}${buildings
     .map(({ kind, spot }) => `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL})">${BUILDINGS[kind]}</g>`)
-    .join("")}${TORII}</svg><div class="visitor" aria-hidden="true">${PLAYER}</div>`;
+    .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${PLAYER}</div>`;
 
 export interface VillageView {
   /** Draw the buildings, and put keyboard focus on the first that can be entered.
-   *  With `dojoNews`, the dojo pulses: its book has new kanji to show. */
+   *  With `dojoNews`, the school pulses: its book has new kanji to show. */
   render(buildings: readonly Building[], dojoNews: boolean): void;
 }
 
@@ -60,7 +62,7 @@ export function createVillageView(el: HTMLElement, onPick: (building: Building) 
       for (const building of buildings) {
         const open = canEnterBuilding(building);
         const status = open ? "open" : "comingSoon";
-        const label = building.kind === "dojo" ? strings.dojo : strings.buildingSoon;
+        const label = building.kind === "dojo" ? strings.school : strings.buildingSoon;
         const news = building.kind === "dojo" && dojoNews;
         const b = document.createElement("button");
         b.className = `place ${status}${news ? " new" : ""}`;
