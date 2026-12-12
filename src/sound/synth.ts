@@ -137,6 +137,14 @@ function effect(cue: Cue): Sfx {
           ...run("square", [[D5 * 2, 0.07], [G6, 0.07], [B5 * 2, 0.07], [D5 * 4, 0.3]], 0.3, 0.12),
         ],
       };
+    case "trade":
+      // Two coins down, then a little flourish.
+      return {
+        tones: [
+          ...run("square", [[B5, 0.06], [E6, 0.18]], 0.4),
+          ...run("square", [[G5, 0.07], [C6, 0.07], [E6, 0.07], [G6, 0.25]], 0.4, 0.3),
+        ],
+      };
     case "newBest":
       return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
   }

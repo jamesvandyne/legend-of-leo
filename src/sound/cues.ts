@@ -23,7 +23,9 @@ export type CueName =
   | "star"
   | "newBest"
   /** New kanji went into the Kanji Book in the room that just ended. */
-  | "newInBook";
+  | "newInBook"
+  /** Coins traded for a piece of gear at the shop. */
+  | "trade";
 
 export interface Cue {
   readonly name: CueName;
