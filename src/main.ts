@@ -45,6 +45,7 @@ import { placeName, regionText, strings } from "./text/strings";
 import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
+import { leoSvg } from "./view/leo";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
 import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "./view/messages";
@@ -171,7 +172,7 @@ const overworldView = createOverworldView({ picture: $("places"), lantern: $("la
 const mapView = createMapView({ heading: $("region"), list: $("path") }, enterMapRoom);
 const villageView = createVillageView($("buildings"), enterBuilding);
 $("village-name").innerHTML = inline(placeName("village"));
-const panel = createEndPanel($("panel"));
+const panel = createEndPanel($("panel"), drawLeo);
 const bookView = createBookView($("bookpage"), {
   openPage(grade) {
     const news = progress.newKanji;
@@ -183,7 +184,12 @@ const bookView = createBookView($("bookpage"), {
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
   village: openVillage,
 });
-const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap);
+const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
+
+/** Leo in the gear he uses, as an SVG string. */
+function drawLeo(): string {
+  return leoSvg(progress.gear.using);
+}
 
 /** Draw the sound and music icons, crossed out when that sound is off. */
 function showSoundSettings() {
@@ -371,7 +377,7 @@ function openVillage() {
   showScene("village");
   sound.music("map");
   sound.play({ name: "select" });
-  villageView.render(village, progress.dojoNews);
+  villageView.render(village, drawLeo(), progress.dojoNews);
 }
 
 function enterBuilding(building: Building) {
@@ -714,7 +720,7 @@ onButton("sfx", () => toggleSound("effects"));
 onButton("bgm", () => toggleSound("music"));
 showSoundSettings();
 
-drawTitleArt($("title-art"));
+drawTitleArt($("title-art"), drawLeo());
 openTitle();
 /** Pause or resume free play. Pausing stops the game clock, so nothing in
  *  the room moves or counts, and covers the board with a Resume button,

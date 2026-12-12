@@ -4,7 +4,6 @@ import { stacked } from "../text";
 import { strings } from "../text/strings";
 import { canEnterBuilding, type Building, type BuildingKind } from "../world/village";
 import { DOT, markHtml, plain } from "./marks";
-import { PLAYER } from "./sprites";
 
 // The village green, drawn on a 100 × 75 grid like the overworld: sheep on the
 // hills behind, a duck pond and a well, and sand paths from the rose arch at
@@ -43,21 +42,21 @@ const BUILDINGS: Record<BuildingKind, string> = {
 /** How far the buildings stand above the middle of their labels, on the grid. */
 const ABOVE_LABEL = 4.4;
 
-const picture = (buildings: readonly Building[]) =>
+const picture = (buildings: readonly Building[], leo: string) =>
   `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">${LAND}${buildings
     .map(({ kind, spot }) => `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL})">${BUILDINGS[kind]}</g>`)
-    .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${PLAYER}</div>`;
+    .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${leo}</div>`;
 
 export interface VillageView {
-  /** Draw the buildings, and put keyboard focus on the first that can be entered.
+  /** Draw the buildings, and `leo` (an SVG string) at the arch, and put keyboard focus on the first that can be entered.
    *  With `dojoNews`, the school pulses: its book has new kanji to show. */
-  render(buildings: readonly Building[], dojoNews: boolean): void;
+  render(buildings: readonly Building[], leo: string, dojoNews: boolean): void;
 }
 
 export function createVillageView(el: HTMLElement, onPick: (building: Building) => void): VillageView {
   return {
-    render(buildings, dojoNews) {
-      el.innerHTML = picture(buildings);
+    render(buildings, leo, dojoNews) {
+      el.innerHTML = picture(buildings, leo);
       let first: HTMLButtonElement | undefined;
       for (const building of buildings) {
         const open = canEnterBuilding(building);

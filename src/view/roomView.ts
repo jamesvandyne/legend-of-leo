@@ -7,10 +7,8 @@ import { strings } from "../text/strings";
 import { lanternSvg, type Pane } from "./lantern";
 import { plain } from "./marks";
 import type { Tone } from "./messages";
-import { bossSprite, MONSTER, PLAYER } from "./sprites";
+import { bossSprite, MONSTER } from "./sprites";
 
-/** The player drawn see-through, so the answer under them stays readable. */
-const PLAYER_OVER_ANSWER = PLAYER.replace("<svg", '<svg style="opacity:.45"');
 const SWING_MS = 600;
 /** How long a message bubble stays, by tone: a mistake's explanation and
  *  news such as a hint get time to be read, a quick cheer less. */
@@ -54,9 +52,14 @@ export interface RoomViewElements {
   lantern: HTMLElement;
 }
 
-export function createRoomView(el: RoomViewElements, onTap: (cell: number) => void): RoomView {
+/** `drawLeo` gives Leo as an SVG string, in the gear he uses. */
+export function createRoomView(el: RoomViewElements, onTap: (cell: number) => void, drawLeo: () => string): RoomView {
   let squares: HTMLButtonElement[] = [];
   let current: RoomState | undefined;
+  /** Leo as he is dressed in this room. */
+  let leo = "";
+  /** Leo drawn see-through, so the answer under him stays readable. */
+  let leoOverAnswer = "";
   /** The boss of the room's region. */
   let boss = MONSTER;
   let swingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -80,8 +83,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
       const answer = cells[i] || "";
       b.innerHTML =
         i === player && answer
-          ? answer + PLAYER_OVER_ANSWER
-          : answer + (i === player ? PLAYER : "") + (i === monster ? enemy : "");
+          ? answer + leoOverAnswer
+          : answer + (i === player ? leo : "") + (i === monster ? enemy : "");
       const deep = isDeep(state, i);
       const ice = isIce(state, i);
       b.classList.toggle("burn", i === glow?.cell);
@@ -164,6 +167,8 @@ export function createRoomView(el: RoomViewElements, onTap: (cell: number) => vo
 
   return {
     showRoom(rule, gridStyle, placeId, board) {
+      leo = drawLeo();
+      leoOverAnswer = leo.replace("<svg", '<svg style="opacity:.45"');
       boss = placeId ? bossSprite(placeId) : MONSTER;
       shown = undefined;
       clearTimeout(swingTimer);
