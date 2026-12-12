@@ -29,6 +29,11 @@ export function kanjiStars(book: KanjiBook, kanji: string, readings: readonly st
   return readings.every((r) => record.lit.includes(r)) ? 3 : 2;
 }
 
+/** How many kanji are mastered: each is worth a coin at the shop. */
+export function masteredCount(book: KanjiBook, readingsOf: (kanji: string) => readonly string[]): number {
+  return Object.keys(book).filter((k) => kanjiStars(book, k, readingsOf(k)) === MAX_STARS).length;
+}
+
 /** The book with a kanji found. Returns the same object if it already was. */
 export function markFound(book: KanjiBook, kanji: string): KanjiBook {
   return book[kanji] ? book : { ...book, [kanji]: { knownOn: null, lit: [] } };
