@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Leo's new looks</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:24px max(16px,3vw) 48px;background:#1f3d2b;color:#fdf6dc;font:16px/1.45 ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}
+main{max-width:1240px;margin:auto}h1{font-size:34px;line-height:1.05;margin:0 0 8px}h2{font-size:24px;margin:40px 0 8px}p{margin:0 0 16px;max-width:70ch}
+svg{display:block;width:100%;height:100%}
+#looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.look{background:#fdf6dc;color:#2a2018;border-radius:12px;border:3px solid #c99a3b;overflow:hidden;display:flex;flex-direction:column}
+.pic{position:relative;aspect-ratio:1;padding:9%}
+.small{position:absolute;right:8px;bottom:8px;width:54px;height:54px;padding:4px;background:#fff;border:2px solid #c99a3b;border-radius:8px}
+.txt{position:relative;padding:10px 12px 12px;flex:1;display:flex;flex-direction:column}
+h3{margin:0;font-size:18px;line-height:1.2}.jp{font-size:14px;color:#6b5844}ul{margin:8px 0 32px;padding:0;list-style:none;font-size:14px;flex:1}li{margin-bottom:3px}
+button{font:inherit;color:#2a2018;background:#fff;border:2px solid #c99a3b;border-radius:10px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+button[aria-pressed=true]{background:#ffe9a0;border-color:#b3202c;box-shadow:0 0 0 2px #b3202c}
+#mix{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+#stage{aspect-ratio:1;background:#a9dcf2 linear-gradient(#a9dcf2 70%,#6fae4f 70%);border:3px solid #c99a3b;border-radius:12px;padding:8%}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}.row button{width:62px;height:78px;padding:4px;display:flex;flex-direction:column;background:#e4dcc2}.row span{flex:1;min-height:0}.row small{font-size:13px;line-height:18px;font-weight:700}.row .own,.row .use{background:#fff}.row .use small{color:#b3202c}#go{width:100%;font-weight:700;background:#ffe45c}#go:disabled{background:#e4dcc2;cursor:default}#go[hidden]{display:none}#say{margin:10px 0;min-height:3em}#purse{margin-bottom:12px}#purse b{font-size:30px;color:#ffe45c}#purse small{font-size:14px;margin-left:8px}.note{font-size:14px;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts button{padding:0 14px}
+.glow .blade{fill:#ffe45c;stroke:#d97a00;filter:drop-shadow(0 0 1px #fff)}
+@media(max-width:640px){#looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mix{grid-template-columns:1fr;gap:10px}#stage{width:190px;margin:auto}#say{min-height:0;text-align:center}#mix #purse{margin:0}}
+</style></head><body><main>
+<h1>Ten new looks for Leo</h1>
+<p>Each look is four prizes: a hat, clothes, a sword and a shield. Any pieces go together. Leo keeps his face and shaggy hair. The small square shows him at about phone board size and the numbers are prices in kanji coins. Each kanji mastered at the school earns one coin.</p>
+<div id="looks"></div>
+<h2>Try the shop</h2>
+<p>Tap a piece to try it on. Trade coins to keep it, then choose what Leo uses. Trading never takes away a mastered kanji or its stars.</p>
+<div id="mix"><div><div id="stage"></div><p id="say" aria-live="polite"></p><button id="go"></button></div><div><div id="purse"></div><div id="picks"></div>
+<div class="acts"><button id="more">Master 5 more kanji</button><button id="charge" aria-pressed="false">Charged sword</button><button id="reset">Start over</button></div><p class="note">These three buttons are for testing the mockup, not part of the game.</p></div></div>
+</main><script>
+{
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,L=(d,s,w=.4,x='')=>P(d,'none',`stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${x}`)
+const ring=(n,R,r,f,cx=8,cy=6.3)=>Array.from({length:n},(_,i)=>C((cx+R*Math.cos(i*2*Math.PI/n)).toFixed(2),(cy+R*Math.sin(i*2*Math.PI/n)).toFixed(2),r,f)).join('')
+const star=(x,y,r,f,n=5,k=.45)=>P('M'+Array.from({length:n*2},(_,i)=>{const q=i%2?r*k:r,a=-Math.PI/2+i*Math.PI/n;return (x+q*Math.cos(a)).toFixed(2)+' '+(y+q*Math.sin(a)).toFixed(2)}).join('L')+'Z',f)
+const cloak=(c,k=c)=>P('M4.6 10.6L1.8 19.4H14.2L11.4 10.6Z',c)+P('M3.3 9.6Q8 13.2 12.7 9.6L12.2 11.6Q8 13.8 3.8 11.6Z',k)
+const torso=(c,b='#5a3a1e',g='#e0b030')=>P('M5.3 11.4H10.7V16.8L8 17.4L5.3 16.8Z',c)+P('M5.3 14.6H10.7V15.5H5.3Z',b)+P('M7.5 14.4H8.7V15.7H7.5Z',g)
+const legs=(t,b,c)=>P('M5.8 17H7.4V18.3H5.8zM8.6 17H10.2V18.3H8.6z',t)+P('M5.4 18.1H7.6V20H5.4zM8.4 18.1H10.6V20H8.4z',b)+P('M5.4 18.1H7.6V18.6H5.4zM8.4 18.1H10.6V18.6H8.4z',c)
+const ears=C(3.4,7.6,1.15,'#e6b998')+C(12.6,7.6,1.15,'#e6b998')
+const skull='<ellipse cx="8" cy="7" rx="4.4" ry="4.1" fill="#f3d2b3"/>'
+const hair=P('M3.3 8Q2.4 3 5 1.8L5.6.6L6.8 1.4L8.4.2L9.4 1.3L11 .8L11.2 2Q13.8 3.2 12.7 8L12.2 6L11.6 6.4L11 4.6L10 5.7L9.2 4.4L8 5.7L7 4.4L6 5.7L5 4.6L4.4 6.4L3.8 6Z','#2b1e18')
+const shine=L('M5.4 2.8Q7 2 9 2.4','#5e4535',.5)
+const face=C(6.6,7.6,.7,'#2a1c14')+C(9.4,7.6,.7,'#2a1c14')+C(6.85,7.35,.24,'#fff')+C(9.65,7.35,.24,'#fff')+L('M7 9.3Q8 10.1 9 9.3','#8a4a3a',.45)
+const hand=C(17,14,1.6,'#f3d2b3')
+const grip=(c)=>P('M16.7 13.5h1.6V17.4h-1.6z',c)
+const blade=(d,f,s,w=.6)=>`<path class="blade" d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`
+const hood=c=>P('M2.7 9.2Q1.6 .8 8 .8Q14.4 .8 13.3 9.2L11.9 9.4Q12.7 4.3 8 4.1Q3.3 4.3 4.1 9.4Z',c)
+// clothes: back (behind Leo), body, legs, hat (over his hair). ears:0 hides them under a hood.
+const G=[
+{n:'Leo today',j:'いまのレオ',c:['Blue cloak',{back:cloak('#2a4f86'),body:torso('#b5562b')+P('M7.1 11.4L8 12.7L8.9 11.4Z','#efe3c8')+P('M9.3 15.5H10.5V16.8H9.3Z','#7a5230'),legs:['#efe3c8','#5a3a1e','#7a5230']}],
+ t:['No hat',{back:'',hat:shine,ears:1}],
+ s:['First sword',blade('M16 2L17.5 0L19 2V12H16Z','#e8eef5','#44505c')+P('M14.5 12h6v1.5h-6z','#e0b030')+grip('#6b4423')],
+ h:['Round shield',C(3.6,14.4,1.9,'#8a5a2e','stroke="#e0b030" stroke-width=".45"')+C(3.6,14.4,.55,'#e0b030')]},
+{n:'Acorn Scout',j:'どんぐりたんけんたい',k:2,c:['Autumn-leaf cape',{back:P('M4.6 10.6L.9 15.6L2.7 16L1.6 19.4L5 18.2L8 19.6L11 18.2L14.4 19.4L13.3 16L15.1 15.6L11.4 10.6Z','#c8591f')+L('M11.6 12L13 18.2M4.4 12L3 18.2','#8f3a12',.3)+P('M3.3 9.6Q8 13.2 12.7 9.6L12.2 11.8L10.4 12L9.4 13.2L8 12.4L6.6 13.2L5.6 12L3.8 11.8Z','#ee9a38'),body:torso('#e3b23c'),legs:['#8a5a2e','#5a3a1e','#c8591f']}],
+ t:['Acorn cap',{back:'',hat:P('M7.5 1.4L7.8 0H9L8.6 1.4Z','#4f2f14')+P('M2.5 4.4Q2.6 .9 8 .9Q13.4 .9 13.5 4.4Q8 6 2.5 4.4Z','#8a5426')+L('M4.4 2.2L6.4 4.9M7 1.1L10 4.9M10.4 1.5L12.6 4.3M11.6 2.2L9.6 4.9M9 1.1L6 4.9M5.6 1.5L3.4 4.3','#63390f',.28),ears:1}],
+ s:['Leaf blade',blade('M17.5 0Q20.4 5 18.3 12H16.7Q14.6 5 17.5 0Z','#f4e7c6','#8a5426')+L('M17.5 2V11M17.5 5L18.6 3.8M17.5 5L16.4 3.8M17.5 8L18.7 6.8M17.5 8L16.3 6.8','#8a5426',.3)+P('M14.6 11.6Q17.5 13.4 20 11.6L19.4 13.5H15.4Z','#8a5426')+grip('#63390f')],
+ h:['Acorn shield',P('M1 13.4H6.4Q6.6 16.6 3.7 18.4Q.8 16.6 1 13.4Z','#d99a4e','stroke="#7a4a1c" stroke-width=".35"')+P('M.6 13.8Q.6 11.2 3.7 11.2Q6.8 11.2 6.8 13.8Z','#7a4a1c')+L('M3.7 11.2V10.4','#4f2f14',.7)+L('M2.3 14.6Q2.2 16 3 17','#f6cf92',.45)]},
+{n:'Castle Knight',j:'おしろのきし',k:3,c:['Steel armour',{back:cloak('#b3202c','#8c1620'),body:torso('#c3ced8','#7d8a97','#b3202c')+L('M8 11.6V14.4M5.6 16H10.4','#7d8a97',.3)+P('M3.6 10.9Q5.6 10.2 6.6 11.6L5.8 13Q4 13 3.6 10.9ZM12.4 10.9Q10.4 10.2 9.4 11.6L10.2 13Q12 13 12.4 10.9Z','#e2e9ef','stroke="#7d8a97" stroke-width=".3"'),legs:['#8d99a6','#c3ced8','#e2e9ef']}],
+ t:['Plumed helmet',{back:'',hat:hood('#c3ced8')+L('M3.5 6Q3.4 3.4 8 3.3Q12.6 3.4 12.5 6','#7d8a97',.35)+P('M6.8 1.5Q7.4 0 10.4 .1Q14.2 .3 14.8 4Q12.4 1.9 8.6 2.2Z','#d8323e')+C(3.6,7.8,.45,'#7d8a97')+C(12.4,7.8,.45,'#7d8a97'),ears:0}],
+ s:['Broadsword',blade('M15.5 2L17.5 0L19.5 2V12H15.5Z','#eef3f8','#55626f')+L('M17.5 2.4V10.6','#9fb0c0',.6)+P('M14 11.7h6v1.8h-6z','#8c1620')+grip('#3c2a22')+C(17.5,17.8,.8,'#d8323e')],
+ h:['Tower shield',P('M.6 11.4H6.8V14.6Q6.6 17.6 3.7 18.8Q.8 17.6 .6 14.6Z','#f4efe2','stroke="#55626f" stroke-width=".5"')+P('M3.7 11.7H6.5V14.6H3.7ZM.9 14.6H3.7V18.4Q1 17.2 .9 14.6Z','#b3202c')+P('M2.2 16.4V13.1H2.9V13.7H3.4V13.1H4V13.7H4.5V13.1H5.2V16.4Z','#e0b030')]},
+{n:'Moonlight Ninja',j:'つきよのにんじゃ',k:4,c:['Night suit and red scarf',{back:P('M11 10.2Q14 9 15.4 10.6L14.2 11.2L15.6 12.6Q13 13.4 10.6 11.8Z','#e0413a')+P('M5 10.8L3.6 18H12.4L11 10.8Z','#242a45'),body:torso('#39426a','#e0413a','#e0413a')+L('M6 11.6L8.6 14.2M10 11.6L7.4 14.2','#8b96c4',.4),legs:['#39426a','#242a45','#8b96c4'],front:P('M3.9 9.8Q8 13 12.1 9.8L12 11.6Q8 13.6 4 11.6Z','#e0413a')}],
+ t:['Night hood',{back:'',hat:hood('#2d3557')+P('M3.4 4.6Q8 2.6 12.6 4.6L12.6 3Q8 1.2 3.4 3Z','#e0413a')+P('M6.2 2.1Q8 1.7 9.8 2.1V3.7Q8 3.2 6.2 3.7Z','#d5dde6'),ears:0}],
+ s:['Shadow blade',blade('M16.6 1.6L18.5 0V12H16.6Z','#b9c6dc','#242a45')+P('M15.5 11.8h4v1.7h-4z','#242a45')+grip('#e0413a')+L('M16.7 15.9L18.3 16.8M18.3 15.9L16.7 16.8','#242a45',.3)],
+ h:['Star shield',star(3.8,14.6,3.7,'#242a45',4,.42)+star(3.8,14.6,3,'#c9d3e0',4,.42)+C(3.8,14.6,.8,'#242a45')]},
+{n:'Sea Captain',j:'うみのせんちょう',k:5,c:['Navy coat',{back:P('M4.4 10.6L1.6 19H6L8 14L10 19H14.4L11.6 10.6Z','#1f4a7a')+L('M5.8 18.4H2.5L4.6 11.8M10.2 18.4H13.5L11.4 11.8','#f0c64a',.4),body:P('M5.3 11.2H10.7V17H5.3Z','#fff')+P('M5.3 12H10.7V12.8H5.3ZM5.3 13.5H10.7V14.2H5.3ZM5.3 16H10.7V16.7H5.3Z','#d8323e')+P('M5.3 14.6H10.7V15.5H5.3Z','#3b2417')+P('M7.4 14.3H8.8V15.8H7.4Z','#f0c64a')+P('M3.8 10.4L6.3 11V17H4.4ZM12.2 10.4L9.7 11V17H11.6Z','#1f4a7a'),legs:['#fff','#3b2417','#6b4423']}],
+ t:['Captain’s hat',{back:'',hat:P('M1 4.9Q1.6 1.4 5.4 1.5Q8 -1.1 10.6 1.5Q14.4 1.4 15 4.9Q8 2.7 1 4.9Z','#17324f')+L('M1.3 4.7Q8 2.4 14.7 4.7','#f0c64a',.5)+star(8,2,1.05,'#fff'),ears:1}],
+ s:['Cutlass',blade('M15.9 12Q14.9 5 17.6 0Q20.4 4 18.7 12Z','#e3f3f6','#2f6672')+P('M15.6 11.6H20V13H15.6Z','#f0c64a')+grip('#3b2417')+L('M19.6 12.6Q20.2 16.4 17.8 17.2','#f0c64a',.7)],
+ h:['Ship’s-wheel shield',L('M3.7 10.9V18.3M0 14.6H7.4M1.1 12L6.3 17.2M6.3 12L1.1 17.2','#6b3f1c',.75)+C(3.7,14.6,2.4,'#2f8fb0','stroke="#a9682f" stroke-width=".95"')+L('M3.7 12.4V16.8M1.5 14.6H5.9','#a9682f',.45)+C(3.7,14.6,.8,'#f0c64a')]},
+{n:'Snow Explorer',j:'ゆきのたんけんか',k:6,c:['Fluffy snow coat',{back:P('M4.6 10.6L2.6 18H13.4L11.4 10.6Z','#62b4e0')+ring(1,0,0,'#fff')+Array.from({length:8},(_,i)=>C(2.8+i*1.49,18,.95,'#fff')).join(''),body:P('M5.2 11H10.8V17.2H5.2Z','#62b4e0')+L('M8 11.6V17','#fff',.8)+C(6.8,13,.35,'#e8674a')+C(6.8,15,.35,'#e8674a')+ring(7,0,0,'#fff')+Array.from({length:6},(_,i)=>C(5+i*1.2,11.2+.25*Math.sin(i*.63),.85,'#fff')).join(''),legs:['#2f6f9c','#e8674a','#fff']}],
+ t:['Fur hood',{back:C(8,6.2,5.6,'#4f9fd0')+ring(14,5.1,1.05,'#fff'),hat:shine,ears:0}],
+ s:['Icicle sword',blade('M17.5 0L19 3.4L18.5 5L19.6 7.4L18.9 12H16.1L15.4 8.6L16.4 6L15.9 3.6Z','#bfeaff','#3a86b4')+L('M17.5 1.6L17.2 6L17.8 11','#fff',.5)+P('M14.4 11.7L17.5 12.6L20 11.7L19.4 13.6H15Z','#3a86b4')+grip('#e8674a')],
+ h:['Snowflake shield',P('M3.7 11L6.9 12.8V16.5L3.7 18.3L.5 16.5V12.8Z','#3a86b4','stroke="#fff" stroke-width=".5"')+L('M3.7 12.1V17.2M1.5 13.4L5.9 15.9M5.9 13.4L1.5 15.9M3 12.6L3.7 13.2L4.4 12.6M3 16.7L3.7 16.1L4.4 16.7','#fff',.45)]},
+{n:'Little Dragon',j:'ちびドラゴン',k:8,c:['Dragon suit with wings',{back:P('M5 11.4L.2 7.8L1 11.4L-.2 13L2 13.4L2.2 15.4L5.4 14.4ZM11 11.4L15.2 7.8L14.8 11L15.6 12.8L13.8 13.4L13.6 15.4L10.6 14.4Z','#f0913a','stroke="#8a1f1c" stroke-width=".4" stroke-linejoin="round"')+P('M10 16Q13 19.6 14.8 16.6L15.8 17L15 14.8L13.2 16L14 16.4Q13 17.6 10.6 14.6Z','#c5352b'),body:P('M5 11.2H11V17.4H5Z','#c5352b')+P('M6.3 11.4H9.7V17.2H6.3Z','#ffd98a')+L('M6.3 13H9.7M6.3 14.6H9.7M6.3 16.2H9.7','#d99a3f',.35),legs:['#c5352b','#8a1f1c','#ffd98a']}],
+ t:['Dragon hood',{back:'',hat:P('M4.6 2.6Q2.4 2.2 2.6 0Q4.2 .4 6 1.6ZM11.4 2.6Q13.6 2.2 13.4 0Q11.8 .4 10 1.6Z','#ffefcf')+hood('#c5352b')+P('M7 1.2L8 0L9 1.2L8.6 3.2H7.4Z','#f0913a')+C(5.4,2.9,.6,'#ffe45c')+C(10.6,2.9,.6,'#ffe45c')+L('M5.4 2.5V3.3M10.6 2.5V3.3','#2a1c14',.3),ears:0}],
+ s:['Ember sword',blade('M17.5 0Q19.8 2.4 18.6 4.6Q20.2 7 18.9 9Q19.4 10.6 18.9 12H16.1Q15 10 16 8Q14.8 5.8 16.4 4Q16 2 17.5 0Z','#57242a','#ff7a2e',.7)+L('M17.4 3.4Q18 5 17.3 6.8Q17 8.8 17.6 10.8','#ffb04a',.5)+P('M14.4 11.4L16 12H19L20 11.4L19.4 13.6H15.2Z','#8a1f1c')+grip('#2f1a1a')],
+ h:['Dragon-scale shield',P('M.5 12Q3.7 10.6 6.9 12Q7.2 16.4 3.7 18.8Q.2 16.4 .5 12Z','#c5352b','stroke="#ffd98a" stroke-width=".5"')+L('M1.4 13.4Q2.2 14.4 3 13.4Q3.7 14.4 4.5 13.4Q5.3 14.4 6.1 13.4M1.8 15Q2.6 16 3.4 15Q4.2 16 5.6 15M2.8 16.6Q3.7 17.6 4.6 16.6','#ffb04a',.45)]},
+{n:'Red Samurai',j:'あかのサムライ',k:10,c:['Red armour',{back:P('M4 10.8H12L13.2 18.4H2.8Z','#2a2230'),body:P('M5.2 11.2H10.8V15H5.2Z','#c62f35')+P('M4.8 15.2H7.2V18H4.4ZM8.8 15.2H11.2L11.6 18H8.8ZM7.3 15.2H8.7V17.6H7.3Z','#c62f35')+L('M5.4 12.6H10.6M5.4 13.9H10.6M4.8 16.5H11.4','#f0c64a',.35)+P('M1.9 10.8H5.2V15H1.4ZM14.1 10.8H10.8V15H14.6Z','#c62f35')+L('M1.8 12.1H5M1.6 13.5H5M14.2 12.1H11M14.4 13.5H11','#f0c64a',.35)+P('M5 14.7H11V15.5H5Z','#fff'),legs:['#2a2230','#2a2230','#c62f35']}],
+ t:['Moon helmet',{back:'',hat:P('M2.9 4.4Q3 1.4 8 1.4Q13 1.4 13.1 4.4L15.2 8.6L12.6 9.2L11.9 5Q8 3.6 4.1 5L3.4 9.2L.8 8.6Z','#2a2230')+L('M2.5 6.2L1.6 8M13.5 6.2L14.4 8','#c62f35',.7)+L('M3.2 4.5Q8 2.8 12.8 4.5','#c62f35',.6)+P('M3.8 0Q4.6 3.9 8 3.9Q11.4 3.9 12.2 0Q10.8 2.4 8 2.4Q5.2 2.4 3.8 0Z','#f0c64a'),ears:0}],
+ s:['Katana',blade('M16.5 12Q15.8 5 18.8 0Q19.4 6 18.3 12Z','#f1f5f9','#4a5360',.5)+L('M17.3 11.4Q16.9 6 18.6 1.8','#a9b6c4',.35)+'<ellipse cx="17.5" cy="12.6" rx="2.3" ry=".8" fill="#f0c64a"/>'+P('M16.7 13.2h1.6V18.4h-1.6z','#2a2230')+L('M16.9 15.9L18.1 16.7M18.1 15.9L16.9 16.7M16.9 17.2L18.1 18','#fff',.28)],
+ h:['Plum-blossom shield',C(3.7,14.7,3.1,'#2a2230','stroke="#f0c64a" stroke-width=".5"')+ring(5,1.25,.85,'#ff9db5',3.7,14.7)+C(3.7,14.7,.6,'#f0c64a')]},
+{n:'Star Wizard',j:'ほしのまほうつかい',k:12,c:['Starry cape',{back:P('M4.6 10.4L.8 19.6Q4.4 18.4 8 19.6Q11.6 18.4 15.2 19.6L11.4 10.4Z','#37277a')+star(3,18,.7,'#ffe9a0')+star(13.2,17.6,.8,'#ffe9a0')+star(12.2,13.8,.55,'#fff')+P('M2.6 8.6Q3.4 12.6 8 12.6Q12.6 12.6 13.4 8.6L14.2 11.6Q8 15 1.8 11.6Z','#5b43b5'),body:P('M5.3 11.4H10.7L11.2 18H4.8Z','#8a6ae0')+P('M7.3 11.6H8.7V18H7.3Z','#ffe9a0')+P('M5.1 14.6H10.9V15.4H5.1Z','#37277a')+star(8,15,.9,'#fff'),legs:['#37277a','#37277a','#ffe9a0']}],
+ t:['Star circlet',{back:'',hat:shine+L('M3.4 4.6Q8 2.6 12.6 4.6','#e3e8f5',.75)+star(8,3.1,1.7,'#8fe4ff')+star(8,3.1,.8,'#fff'),ears:1}],
+ s:['Comet sword',blade('M17.5 0L18.6 3V12H16.4V3Z','#d9ccff','#5b43b5',.5)+star(17.5,11.9,2.5,'#5b43b5')+star(17.5,11.9,1.6,'#8fe4ff')+grip('#37277a')+star(17.5,18.2,1.1,'#8fe4ff')],
+ h:['Moon shield',C(3.7,14.7,3.1,'#241a57','stroke="#e3e8f5" stroke-width=".5"')+P('M4.6 12.2A2.6 2.6 0 1 0 5.9 16.2A2.2 2.2 0 1 1 4.6 12.2Z','#ffe9a0')+star(5.2,13.9,.75,'#8fe4ff')]},
+{n:'Brush Master',j:'ふでのたつじん',k:15,c:['White haori',{back:P('M4.6 10.6L1.4 18.6H14.6L11.4 10.6Z','#f7f3e8')+P('M1.8 17.5H14.2L14.6 18.8H1.4Z','#26222e'),body:P('M5.3 11.2H10.7V15H5.3Z','#4b5fa8')+P('M5 15H11L11.4 18.6H4.6Z','#26222e')+L('M6.4 15.6L6.2 18.4M8 15.6V18.4M9.6 15.6L9.8 18.4','#5a5468',.3)+L('M6.2 11.2L8 13.4L9.8 11.2','#fff',.6)+P('M3.9 10.4L6.2 11V17.4H3.6ZM12.1 10.4L9.8 11V17.4H12.4Z','#f7f3e8','stroke="#cfc7b2" stroke-width=".2"'),legs:['#fff','#c99a5b','#b3202c']}],
+ t:['Headband',{back:P('M12.6 3.6L15.6 2.8L14.8 4.2L15.8 5.6L12.4 4.8Z','#fff'),hat:shine+P('M3.1 5.2Q8 2.6 12.9 5.2L12.8 3.6Q8 1.2 3.2 3.6Z','#fff','stroke="#cfc7b2" stroke-width=".2"')+C(8,3.1,.85,'#d8323e')+L('M10.9 9.2L11.6 8.7','#26222e',.5),ears:1}],
+ s:['Giant brush',P('M16.6 5H18.4V18.6H16.6Z','#d8a95c')+L('M16.6 9H18.4M16.6 12H18.4M16.6 16.4H18.4','#946a2a',.35)+blade('M15.9 5.2Q14.9 2.8 17.5 0Q20.1 2.8 19.1 5.2Z','#fffaf0','#26222e',.5)+P('M16 2.5Q16.6 1 17.5 0Q18.4 1 19 2.5Q17.5 3.4 16 2.5Z','#26222e')+P('M15.9 4.9H19.1V6.3H15.9Z','#b3202c')],
+ h:['Red-seal shield','<rect x=".6" y="11.6" width="6.2" height="6.2" rx=".8" fill="#d8323e" stroke="#fff" stroke-width=".4"/><text x="3.7" y="16.35" font-size="4.6" font-weight="700" text-anchor="middle" fill="#fff" font-family="Hiragino Mincho ProN,serif">字</text>']},
+{n:'Lion King Leo',j:'ライオンのおう',k:25,c:['Royal cape',{back:P('M4.6 10.6L.8 19.6H15.2L11.4 10.6Z','#8c1a4a')+P('M1.3 18.3H14.7L15.2 19.8H.8Z','#fff'),body:torso('#fff8e6','#8c1a4a','#f0c64a')+star(8,13,1,'#f0c64a')+P('M4.6 10.9Q8 13 11.4 10.9L11 12Q8 13.6 5 12Z','#f0c64a'),legs:['#fff8e6','#8c1a4a','#f0c64a']}],
+ t:['Lion mane and crown',{back:C(3.3,2.2,1.5,'#b5651d')+C(12.7,2.2,1.5,'#b5651d')+ring(13,4.7,1.65,'#b5651d',8,6.8)+ring(13,4.2,1.35,'#f0a93a',8,6.8),hat:P('M4.9 3.4L4.4 .2L6.4 1.6L8 0L9.6 1.6L11.6 .2L11.1 3.4Q8 2.6 4.9 3.4Z','#ffd84a','stroke="#a86f10" stroke-width=".3" stroke-linejoin="round"')+C(8,2,.5,'#d8323e'),ears:0}],
+ s:['Sunrise sword',blade('M15.6 2.6L17.5 0L19.4 2.6L18.7 12H16.3Z','#ffffff','#b5651d')+L('M17.5 2.4V10.4','#7fd0f5',.8)+star(17.5,12.2,2.5,'#f0a93a',8,.6)+C(17.5,12.2,1,'#d8323e')+grip('#8c1a4a')],
+ h:['Lion shield',ring(10,2.3,1.05,'#b5651d',3.7,14.7)+C(3.7,14.7,2.35,'#f6c453')+C(2.8,14.2,.38,'#2a1c14')+C(4.6,14.2,.38,'#2a1c14')+P('M3.1 15.1H4.3L3.7 15.8Z','#7a3b12')+L('M3.7 15.7Q3.1 16.6 2.5 16.1M3.7 15.7Q4.3 16.6 4.9 16.1','#7a3b12',.35)]}
+]
+const KINDS=[['t','Hats'],['c','Clothes'],['s','Swords'],['h','Shields']]
+// Leo with any four pieces. Under a hat that covers his head, his hair is cut off above y 3.4. A null shield or sword is left out.
+const leo=(t,c,s,h,g='',box='0 0 20 20')=>{const a=G[t].t[1],k=G[c].c[1];return `<svg viewBox="${box}" class="${g}" aria-hidden="true">${k.back}${a.back}${k.body}${legs(...k.legs)}${h===null?'':G[h].h[1]}${a.ears?ears:''}${skull}${[1,2,3,4,6,7].includes(t)?`<svg y="3.4" width="20" height="6" viewBox="0 3.4 20 6">${hair}</svg>`:hair}${a.hat}${k.front||''}${face}${s===null?'':`<g class="sword">${G[s].s[1]}${hand}</g>`}</svg>`}
+const head=t=>{const a=G[t].t[1];return `<svg viewBox="0 -.5 16 14" aria-hidden="true">${a.back}${a.ears?ears:''}${skull}${[1,2,3,4,6,7].includes(t)?`<svg y="3.4" width="20" height="6" viewBox="0 3.4 20 6">${hair}</svg>`:hair}${a.hat}${face}</svg>`}
+// Clothes alone, on a plain stand, so no hat, sword or shield shows.
+const suit=c=>{const k=G[c].c[1];return `<svg viewBox="-.5 8 17 12.2" aria-hidden="true">${k.back}${k.body}${legs(...k.legs)}${k.front||''}</svg>`}
+const thumb=(k,i)=>k=='t'?head(i):k=='c'?suit(i):`<svg viewBox="${crop[k]}" aria-hidden="true">${G[i][k][1]}</svg>`
+const crop={s:'13 -.5 7.8 19.8',h:'-.5 10 8 9.4'}
+const bg=['#dfe8d8','#ffe3bd','#dfe6ee','#c9cfea','#bfe6ee','#d3eefb','#ffd3b8','#ffd9d6','#ddd3fa','#e9e2cd','#ffe89c']
+const price=(k,i)=>i?G[i].k:0
+const $=i=>document.getElementById(i)
+$('looks').innerHTML=G.map((g,i)=>`<article class="look"><div class="pic" style="background:${bg[i]}">${leo(i,i,i,i)}</div><div class="txt"><div class="small">${leo(i,i,i,i)}</div><h3>${i}. ${g.n}</h3><div class="jp" lang="ja">${g.j}</div><ul>${KINDS.map(([k])=>`<li>${g[k][0]} <b>${price(k,i)}</b></li>`).join('')}</ul><div class="jp">${g.k*4} for all</div></div></article>`).slice(1).join('')
+$('picks').innerHTML=KINDS.map(([k,t])=>`<b>${t}</b><div class="row">${G.map((g,i)=>`<button id="${k}${i}" data-k="${k}" data-i="${i}" aria-label="${g[k][0]}" title="${g[k][0]}"><span>${thumb(k,i)}</span><small></small></button>`).join('')}</div>`).join('')
+const KEY='leo-gear-mockup-2',fresh=()=>({mastered:12,own:{t:[0],c:[0],s:[0],h:[0]},use:{t:0,c:0,s:0,h:0}})
+let st=fresh(),sel=null,charged=false
+try{st=JSON.parse(localStorage.getItem(KEY))||st}catch{}
+const coins=()=>st.mastered-KINDS.reduce((t,[k])=>t+st.own[k].reduce((a,i)=>a+price(k,i),0),0)
+const draw=()=>{
+  const w={...st.use};if(sel)w[sel.k]=sel.i
+  $('stage').innerHTML=leo(w.t,w.c,w.s,w.h,charged?'glow':'');$('charge').setAttribute('aria-pressed',charged)
+  $('purse').innerHTML=`<b>${coins()}</b> kanji coins <small>${st.mastered} kanji mastered</small>`
+  for(const b of $('picks').querySelectorAll('button')){const k=b.dataset.k,i=+b.dataset.i,own=st.own[k].includes(i),use=st.use[k]==i
+    b.className=use?'use':own?'own':'';b.setAttribute('aria-pressed',!!sel&&sel.k==k&&sel.i==i)
+    b.lastElementChild.textContent=use?'Using':own?'Yours':price(k,i);b.setAttribute('aria-label',G[i][k][0]+', '+(use?'using':own?'yours':price(k,i)+' coins'))}
+  const go=$('go');go.hidden=!sel;if(!sel){$('say').textContent='Pick something for Leo to try on.';return}
+  const {k,i}=sel,own=st.own[k].includes(i),short=price(k,i)-coins();go.disabled=st.use[k]==i||(!own&&short>0)
+  $('say').textContent=G[i][k][0]+(!own&&short>0?`: master ${short} more kanji to get it.`:own&&st.use[k]!=i?': it’s yours!':'')
+  go.textContent=st.use[k]==i?'Leo is using it':own?'Use it':`Trade ${price(k,i)} coins`
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{};draw()}
+$('picks').onclick=e=>{const b=e.target.closest('button');if(b){sel={k:b.dataset.k,i:+b.dataset.i};draw()}}
+$('go').onclick=()=>{const {k,i}=sel;if(st.own[k].includes(i))st.use[k]=i;else if(price(k,i)<=coins())st.own[k].push(i);save()}
+$('more').onclick=()=>{st.mastered+=5;save()}
+$('charge').onclick=()=>{charged=!charged;draw()}
+$('reset').onclick=()=>{st=fresh();sel=null;save()}
+draw()
+}
+</script></body></html>
