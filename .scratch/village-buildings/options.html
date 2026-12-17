@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Three ideas for the empty cottage</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:24px 16px 48px;background:#1d3b2a;color:#fdf6dc;font:16px/1.45 system-ui,"Hiragino Maru Gothic ProN",sans-serif}
+main{max-width:1260px;margin:auto}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}h2{font-size:22px;line-height:1.5;margin:0}h2 span{font-size:16px;font-weight:400;margin-left:6px}
+p{margin:0}.lead{max-width:68ch;margin-bottom:24px}rt{font-size:.55em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:40px 24px}
+.idea{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:12px}
+.idea>div>p{margin-top:4px}.need{font-size:14px;line-height:1.5}
+.v{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #c99a3b;color:#222}
+.v>svg{position:absolute;inset:0;width:100%;height:100%}
+.leo{position:absolute;left:43%;bottom:2%;width:14%}.leo svg,.who svg{display:block;width:100%}
+.p{position:absolute;top:58%;transform:translate(-50%,-50%);border:3px solid #c99a3b;border-radius:10px;background:#fdf6dc;font-size:11px;font-weight:700;line-height:1.5;padding:1px 5px;white-space:nowrap;text-align:center}
+.p small{display:block;font-size:.85em;font-weight:400}.p.new{box-shadow:0 0 10px 3px #ffe45c}
+.spin{animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+/* The play screens */
+.screen{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 0 0 3px #0005}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sign{font-weight:700;font-size:16px;line-height:1.7;padding:2px 14px;border-radius:8px;background:#fdf6dc;color:#4a2f1c;border:3px solid #c99a3b}
+.sign span{display:inline-block}
+button{font:inherit;color:#222;cursor:pointer;touch-action:manipulation}
+.b{min-height:44px;padding:4px 14px;border:3px solid #c99a3b;border-radius:10px;background:#fdf6dc;font-weight:700}
+button:focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
+.say{min-height:48px;display:grid;place-content:center;line-height:1.5;font-size:15px}
+.say b{font-size:17px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shelf{margin-top:auto;display:flex;align-items:flex-end;justify-content:center;gap:8px;height:58px;padding:0 8px;border-bottom:8px solid #a9783f}
+.shelf span{line-height:1;font-weight:700;color:#4a2409}
+.no{animation:no .35s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .45s ease-out}@keyframes pop{0%{transform:scale(.6)}65%{transform:scale(1.12)}}
+/* Bakery */
+#bakery{background:#7d3823 repeating-linear-gradient(0deg,#0000 0 22px,#642a19 22px 24px)}
+.order{display:flex;align-items:center;gap:12px;justify-content:center}.who{width:84px;flex:none}
+.bubble{position:relative;background:#fff;color:#222;border-radius:14px;padding:8px 16px;line-height:1.4}.bubble b{display:block;font-size:26px}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid #0000;border-left:0;border-right-color:#fff}
+.oven{position:relative;width:250px;max-width:100%;height:158px;margin:0 auto;border-radius:125px 125px 8px 8px;background:#c9b59a repeating-conic-gradient(from 270deg at 50% 80%,#d8c6ac 0 13deg,#8f7a60 13deg 15deg);padding:22px 22px 0}
+.mouth{height:100%;border-radius:104px 104px 0 0;background:radial-gradient(ellipse at 50% 108%,#ffb347 0 18%,#d9541e 42%,#3a1408 76%);display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:12px}
+.slot{width:72px;height:72px;border-radius:50%;border:3px dashed #ffe0a8;font-size:38px;line-height:62px;padding:0;background:#0003;color:#fff}
+.bun{border:3px solid #a85f1c;background:radial-gradient(ellipse at 40% 24%,#ffe3a6 0 12%,#f3b65c 50%,#d98a34);color:#3a1a06;font-weight:700;box-shadow:0 3px 0 #0004}
+.slot.bun{border-style:solid;background:radial-gradient(ellipse at 40% 24%,#fffaf0 0 12%,#f6e6c8 60%,#e4cda3);border-color:#c9ab78}
+.loaf{width:164px;height:80px;border-radius:44px 44px 18px 18px;font-size:42px;line-height:72px;letter-spacing:.1em;text-indent:.1em}
+.tray{background:#b9c0c4;border:3px solid #8b9499;border-radius:12px;padding:10px;justify-items:center}
+.tray .bun{width:100%;max-width:92px;height:68px;border-radius:40px;font-size:34px;line-height:1;padding:0}
+.tray .bun:disabled{opacity:.35;cursor:default}
+.shelf .bun{border-width:2px;border-radius:18px 18px 8px 8px;padding:9px 10px;font-size:19px;box-shadow:none}
+/* Workshop */
+#workshop{background:#38474b radial-gradient(circle,#1f2b2e 0 2px,#0000 2.6px) 0 0/20px 20px}
+.plan{position:relative;margin:0 auto;width:100%;max-width:340px;display:grid;grid-template-columns:1fr 170px;gap:12px;align-items:center;background:#1f5f99 linear-gradient(#ffffff1c 1px,#0000 1px) 0 0/17px 17px;background-image:linear-gradient(#ffffff1c 1px,#0000 1px),linear-gradient(90deg,#ffffff1c 1px,#0000 1px);border:4px solid #e8f1f8;border-radius:4px;padding:14px}
+.plan b{display:block;font-size:30px;line-height:1.3}.frame{position:relative;width:170px;height:170px}
+.gap{position:absolute;border:3px dashed #cfe4f5;border-radius:6px;display:grid;place-content:center;line-height:1}
+.gap.now{border-color:#ffe45c;background:#ffe45c33}
+.wood{border:3px solid #7a4a1f;border-radius:8px;background:#dba561 repeating-linear-gradient(176deg,#0000 0 9px,#c98f4a 9px 11px);color:#2f1a08;font-weight:700;box-shadow:0 4px 0 #7a4a1f}
+.gap.wood{box-shadow:none;border-style:solid}
+.whole{position:absolute;inset:0;display:grid;place-content:center;font-size:128px;line-height:1}
+.bench{background:#8a5a30;border:3px solid #5f3a1b;border-radius:10px;padding:12px 12px 16px}.bench .wood{height:72px;font-size:38px;line-height:1;padding:0}
+.shelf .wood{border-width:2px;font-size:26px;padding:7px;box-shadow:none}
+/* Mill */
+#mill{background:#174a50 repeating-linear-gradient(172deg,#0000 0 26px,#1c565c 26px 29px)}
+.wheelbox{position:relative;width:100%;max-width:310px;margin:0 auto}.wheelbox svg{display:block;width:100%}
+.turn,.num{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.grain{position:absolute;inset:0;background:#fdf6dc;color:#222;border:3px solid #c99a3b;border-radius:12px;display:grid;place-content:center;gap:8px}.grain[hidden]{display:none}
+.dots{display:grid;gap:7px;justify-content:center}.dots i{width:17px;height:17px;border-radius:60% 40%;background:#d99a2b;border:1px solid #9a6510}
+.ask{display:flex;align-items:center;justify-content:center;gap:16px}.ask b{font-size:34px;line-height:1.1;white-space:nowrap}
+.sacks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sack{height:88px;border:0;background:none;padding:0;position:relative;font-size:27px;font-weight:700;color:#3a2a14}.sack svg{position:absolute;inset:0;width:100%;height:100%}.sack span{position:relative;top:9px}
+@media(hover:hover){.tray .bun:not(:disabled):hover,.bench .wood:hover,.sack:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Three ideas for the empty cottage</h1>
+<p class="lead">Each column shows the building in its spot in the Village, then the screen inside. The screens work, so tap to play a few rounds. None of them has hearts, a clock or a monster.</p>
+<div class="cols">
+<section class="idea"><div><h2>Word Bakery <span lang="ja">ことばのパン<ruby>屋<rt>や</rt></ruby></span></h2><p>A villager orders a word by its reading. Leo picks two kanji buns, in the right order, and bakes them into it.</p></div><div class="v" data-b="bakery"></div><div class="screen" id="bakery"></div><p class="need"><b>Teaches:</b> words, and readings inside words.<br><b>Reward:</b> every word baked stays on the shelf.<br><b>Needs:</b> a checked word list for each grade.</p></section>
+<section class="idea"><div><h2>Kanji Workshop <span lang="ja"><ruby>漢字<rt>かんじ</rt></ruby>の<ruby>工作室<rt>こうさくしつ</rt></ruby></span></h2><p>A plan shows a kanji’s reading and empty gaps. Leo fits wooden parts into the gaps to build it.</p></div><div class="v" data-b="workshop"></div><div class="screen" id="workshop"></div><p class="need"><b>Teaches:</b> how kanji are put together, a first step to writing.<br><b>Reward:</b> finished kanji go on the shelf.<br><b>Needs:</b> a list of parts and layouts for each kanji.</p></section>
+<section class="idea"><div><h2>Number Mill <span lang="ja"><ruby>数<rt>かず</rt></ruby>の<ruby>水車<rt>すいしゃ</rt></ruby><ruby>小屋<rt>ごや</rt></ruby></span></h2><p>The water wheel is one times table. Each right answer lights a paddle, and nine lit paddles finish the table.</p></div><div class="v" data-b="mill"></div><div class="screen" id="mill"></div><p class="need"><b>Teaches:</b> times tables. Grade 1 could get wheels of sums.<br><b>Reward:</b> a finished wheel for each table.<br><b>Needs:</b> no new data.</p></section>
+</div></main>
+<script>
+const LAND=`<rect width="100" height="75" fill="#74b253"/><rect width="100" height="20" fill="#a9dcf2"/><g fill="#fff" opacity=".85"><ellipse cx="17" cy="6" rx="6" ry="1.7"/><ellipse cx="21" cy="4.8" rx="4" ry="1.8"/><ellipse cx="82" cy="5" rx="6" ry="1.6"/></g><path d="M0 17Q14 8 30 15Q46 7 62 15Q80 7 100 16V24H0Z" fill="#8cc068"/><path d="M0 21Q25 13 48 20Q75 14 100 20V26H0Z" fill="#74b253"/><g transform="translate(27 18.6)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(73 18.4)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(79 20)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(3 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(97 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(33 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(68 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g>
+<path d="M50 75Q47 62 50 41M17 42Q28 58 49 56Q72 58 83 42" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/>
+<g transform="translate(83 64)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
+<circle cx="30" cy="64" r=".8" fill="#ffe173"/><circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="90" cy="71" r=".8" fill="#ffe173"/><circle cx="94" cy="69" r=".8" fill="#ffe173"/><circle cx="69" cy="61" r=".8" fill="#ffe173"/>`,ARCH=`<g fill="none" stroke="#f1e6cd" stroke-width="1.2"><path d="M24 66H39M24 69.4H39M61 66H76M61 69.4H76"/><path d="M26 64V72M30 64V72M34 64V72M66 64V72M70 64V72M74 64V72"/></g>
+<path d="M40.5 73V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V73" fill="none" stroke="#7a5230" stroke-width="2"/><path d="M40.5 69V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V69" fill="none" stroke="#3c8048" stroke-width="2.8" stroke-dasharray="2.4 1.3" stroke-linecap="round"/>
+<circle cx="40.2" cy="66" r=".8" fill="#e8567a"/><circle cx="41" cy="61" r=".8" fill="#e8567a"/><circle cx="44" cy="57.6" r=".8" fill="#e8567a"/><circle cx="48" cy="56" r=".8" fill="#e8567a"/><circle cx="52.5" cy="56.6" r=".8" fill="#e8567a"/><circle cx="56.6" cy="57.2" r=".8" fill="#e8567a"/><circle cx="59.2" cy="61.6" r=".8" fill="#e8567a"/><circle cx="59.8" cy="66.4" r=".8" fill="#e8567a"/>`,SCHOOL=`<rect x="-15.5" y="-1.4" width="31" height="1.6" fill="#9a8f82"/><rect x="-14" y="-12" width="28" height="10.8" fill="#f7eed8"/>
+<g stroke="#4a2f1c" stroke-width="1.1" fill="none"><path d="M-13.5 -12V-1.4M13.5 -12V-1.4M-5.2 -12V-1.4M5.2 -12V-1.4M-13.5 -4.4H-5.2M5.2 -4.4H13.5M-13.5 -1.6L-11 -4.2M13.5 -1.6L11 -4.2"/></g>
+<g fill="#ffd977" stroke="#4a2f1c" stroke-width=".6"><rect x="-11.6" y="-10" width="4.6" height="4.4"/><rect x="7" y="-10" width="4.6" height="4.4"/><path d="M-9.3 -10V-5.6M-11.6 -7.8H-7M9.3 -10V-5.6M7 -7.8H11.6"/></g>
+<path d="M-3.2 -1.3V-6.2Q-3.2 -9 0 -9Q3.2 -9 3.2 -6.2V-1.3Z" fill="#7a4a24" stroke="#4a2f1c" stroke-width=".6"/><path d="M0 -9V-1.4" stroke="#4a2f1c" stroke-width=".4"/><circle cx="1" cy="-4.8" r=".4" fill="#e0b030"/>
+<path d="M-18 -9.8Q-14.5 -14 -12 -21.4Q0 -23.4 12 -21.4Q14.5 -14 18 -9.8Q13 -11.4 9 -10.6Q0 -12 -9 -10.6Q-13 -11.4 -18 -9.8Z" fill="#cfa650"/>
+<path d="M-12 -21.4Q0 -23.4 12 -21.4L12.9 -19L10 -20.2L7 -18.8L4 -20.2L1.5 -18.8L-1.5 -20.2L-4 -18.8L-7 -20.2L-10 -18.8L-12.9 -19Z" fill="#a98136"/>
+<path d="M-7 -10.6L0 -18.6L7 -10.6Z" fill="#f7eed8" stroke="#4a2f1c" stroke-width="1.1"/><g transform="translate(0 -12.9) scale(0.8)"><path d="M0 -1.5Q-2.2 -2.8 -4.4 -2V1.6Q-2.2 .8 0 2Q2.2 .8 4.4 1.6V-2Q2.2 -2.8 0 -1.5ZM0 -1.5V2" fill="#fdf6dc" stroke="#8a5a2b" stroke-width=".5"/></g>
+<rect x="-2.4" y="-27" width="4.8" height="5" fill="#f7eed8" stroke="#4a2f1c" stroke-width=".7"/><path d="M-1 -23.4Q-1 -26 0 -26Q1 -26 1 -23.4Z" fill="#e0b030"/><path d="M-3.6 -26.8L0 -31L3.6 -26.8Z" fill="#8a4a2e"/>`,SHOP=`<rect x="5" y="-19.5" width="2.8" height="7" fill="#9a8f82"/><rect x="4.6" y="-20" width="3.6" height="1.2" fill="#7d7368"/>
+<rect x="-10" y="-10" width="20" height="10" fill="#f4ead2"/><path d="M-9.5 -10V0M9.5 -10V0M3 -10V0" stroke="#4a2f1c" stroke-width="1"/>
+<rect x="4.2" y="-6.8" width="4.4" height="6.8" fill="#4a2f1c"/><rect x="4.8" y="-6.2" width="3.2" height="6.2" fill="#ffd977"/>
+<rect x="-8.4" y="-6.4" width="10" height="4.8" fill="#ffd977" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8.8 -1.5H2" stroke="#7a4a24" stroke-width="1.1"/>
+<path d="M-7.4 -2.3Q-7.2 -4.8 -5.4 -4.8Q-3.6 -4.8 -3.4 -2.3Z" fill="#2d3557"/><path d="M-7.2 -3.2Q-5.4 -4 -3.6 -3.2" stroke="#e0413a" stroke-width=".7" fill="none"/><path d="M-1.8 -5.2H1V-3.6Q.8 -2.4 -.4 -1.9Q-1.6 -2.4 -1.8 -3.6Z" fill="#b3202c" stroke="#fff" stroke-width=".4"/>
+<path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>
+<path d="M-9.4 -9.8H9.4L10.4 -6.8H-10.4Z" fill="#fff"/><path d="M-9.4 -9.8H-6.7L-7.4 -6.8H-10.4ZM-4 -9.8H-1.3L-1.5 -6.8H-4.5ZM1.3 -9.8H4L4.5 -6.8H1.5ZM6.7 -9.8H9.4L10.4 -6.8H7.4Z" fill="#d8323e"/>
+<circle cy="-13.6" r="2.7" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M0 -15.6V-12.6" stroke="#7d8a97" stroke-width=".9"/><path d="M-1.1 -12.7H1.1M0 -12.6V-11.5" stroke="#7a4a24" stroke-width=".7"/>`,LEO=`<svg viewBox="0 0 20 20"><path d="M4.6 10.6L1.8 19.4H14.2L11.4 10.6Z" fill="#2a4f86" /><path d="M3.3 9.6Q8 13.2 12.7 9.6L12.2 11.6Q8 13.8 3.8 11.6Z" fill="#2a4f86" /><path d="M5.3 11.4H10.7V16.8L8 17.4L5.3 16.8Z" fill="#b5562b" /><path d="M5.3 14.6H10.7V15.5H5.3Z" fill="#5a3a1e" /><path d="M7.5 14.4H8.7V15.7H7.5Z" fill="#e0b030" /><path d="M7.1 11.4L8 12.7L8.9 11.4Z" fill="#efe3c8" /><path d="M9.3 15.5H10.5V16.8H9.3Z" fill="#7a5230" /><path d="M5.8 17H7.4V18.3H5.8zM8.6 17H10.2V18.3H8.6z" fill="#efe3c8" /><path d="M5.4 18.1H7.6V20H5.4zM8.4 18.1H10.6V20H8.4z" fill="#5a3a1e" /><path d="M5.4 18.1H7.6V18.6H5.4zM8.4 18.1H10.6V18.6H8.4z" fill="#7a5230" /><circle cx="3.6" cy="14.4" r="1.9" fill="#8a5a2e" stroke="#e0b030" stroke-width=".45"/><circle cx="3.6" cy="14.4" r="0.55" fill="#e0b030" /><circle cx="3.4" cy="7.6" r="1.15" fill="#e6b998" /><circle cx="12.6" cy="7.6" r="1.15" fill="#e6b998" /><ellipse cx="8" cy="7" rx="4.4" ry="4.1" fill="#f3d2b3"/><path d="M3.3 8Q2.4 3 5 1.8L5.6.6L6.8 1.4L8.4.2L9.4 1.3L11 .8L11.2 2Q13.8 3.2 12.7 8L12.2 6L11.6 6.4L11 4.6L10 5.7L9.2 4.4L8 5.7L7 4.4L6 5.7L5 4.6L4.4 6.4L3.8 6Z" fill="#2b1e18" /><path d="M5.4 2.8Q7 2 9 2.4" fill="none" stroke="#5e4535" stroke-width="0.5" stroke-linecap="round"/><circle cx="6.6" cy="7.6" r="0.7" fill="#2a1c14" /><circle cx="9.4" cy="7.6" r="0.7" fill="#2a1c14" /><circle cx="6.85" cy="7.35" r="0.24" fill="#fff" /><circle cx="9.65" cy="7.35" r="0.24" fill="#fff" /><path d="M7 9.3Q8 10.1 9 9.3" fill="none" stroke="#8a4a3a" stroke-width="0.45" stroke-linecap="round"/><g class="sword"><path d="M16 2L17.5 0L19 2V12H16Z" fill="#e8eef5" class="blade" stroke="#44505c" stroke-width="0.6" stroke-linejoin="round"/><path d="M14.5 12h6v1.5h-6z" fill="#e0b030" /><path d="M16.7 13.5h1.6V17.4h-1.6z" fill="#6b4423" /><circle cx="17" cy="14" r="1.6" fill="#f3d2b3" /></g></svg>`;
+const THATCH='<path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>';
+const range=n=>Array.from({length:n},(_,i)=>i);
+const ART={
+bakery:`<g fill="#fff" opacity=".85"><circle cx="-7.6" cy="-25.6" r="1.3"/><circle cx="-6" cy="-28" r="1.8"/><circle cx="-3.4" cy="-30.4" r="2.2"/></g>
+<rect x="-10" y="-23" width="5" height="15" fill="#b5583a"/><path d="M-10 -20.5H-5M-10 -18H-5M-10 -15.5H-5M-7.5 -23V-20.5M-8.8 -20.5V-18M-6.2 -20.5V-18M-7.5 -18V-15.5" stroke="#8a3d26" stroke-width=".4"/><rect x="-10.6" y="-24" width="6.2" height="1.5" fill="#8a3d26"/>
+<path d="M8 0V-3.6Q8 -7.6 12 -7.6Q16 -7.6 16 -3.6V0Z" fill="#b5583a"/><path d="M8 -2.4H16M8.4 -5H15.6M10.4 -7V-5M13.6 -7V-5" stroke="#8a3d26" stroke-width=".4"/><path d="M10 0V-2.2Q10 -4.4 12 -4.4Q14 -4.4 14 -2.2V0Z" fill="#3a1408"/><path d="M10.8 0Q10.6 -2 12 -3.2Q13.4 -2 13.2 0Z" fill="#ff9d2e"/>
+<rect x="-10" y="-10" width="19" height="10" fill="#fae3bb"/><path d="M-9.5 -10V0M8.5 -10V0M2.8 -10V0" stroke="#4a2f1c" stroke-width="1"/>
+<path d="M3.9 0V-5Q3.9 -7.2 5.8 -7.2Q7.7 -7.2 7.7 -5V0Z" fill="#3f7a5a" stroke="#4a2f1c" stroke-width=".5"/><path d="M3.9 -3.2H7.7" stroke="#4a2f1c" stroke-width=".5"/>
+<rect x="-8.2" y="-7.6" width="9.8" height="6" fill="#ffe9b0" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8 -4.7H1.4" stroke="#7a4a24" stroke-width=".6"/><g fill="#d98a34" stroke="#8a4a14" stroke-width=".3"><ellipse cx="-6" cy="-5.8" rx="1.4" ry=".9"/><ellipse cx="-3" cy="-5.8" rx="1.2" ry=".9"/><ellipse cx="-.2" cy="-5.8" rx="1.2" ry=".9"/><rect x="-7.4" y="-3.6" width="3.8" height="1.7" rx=".8"/><rect x="-2.8" y="-3.6" width="3.8" height="1.7" rx=".8"/></g><path d="M-8.8 -1.3H2.2" stroke="#7a4a24" stroke-width="1"/>${THATCH}
+<circle cy="-13.6" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-2 -12.4V-13.6Q-2 -15 0 -15Q2 -15 2 -13.6V-12.4Z" fill="#d98a34" stroke="#8a4a14" stroke-width=".4"/><path d="M-.9 -14.5L-.5 -13.4M.4 -14.6L.8 -13.5" stroke="#8a4a14" stroke-width=".4"/>`,
+workshop:`<rect x="-11.5" y="-11" width="22" height="11" fill="#b27a45"/><path d="M-9 -11V0M-6.6 -11V0M6.6 -11V0M8.6 -11V0" stroke="#8a5a30" stroke-width=".4"/>
+<rect x="-4.6" y="-8.4" width="9" height="8.4" fill="#2f1c10"/><path d="M-3.8 -2.6H3.6M-3 -2.6V0M2.8 -2.6V0" stroke="#c98f4a" stroke-width=".9"/><rect x="-2" y="-6.6" width="3.8" height="3.6" fill="#e8b873" stroke="#7a4a1f" stroke-width=".3"/><text x="-.1" y="-3.75" font-size="2.9" font-weight="700" text-anchor="middle" fill="#2f1a08">木</text>
+<g fill="#8d5a2d" stroke="#4a2f1c" stroke-width=".5"><path d="M-4.6 -8.6L-8.6 -7.8V.4L-4.6 0ZM4.4 -8.6L8.4 -7.8V.4L4.4 0Z"/><path d="M-4.6 -7.6L-8.6 -.8M4.4 -7.6L8.4 -.8"/></g>
+<path d="M-14 -10L-9.6 -19.4H8.6L13 -10Z" fill="#5b7480"/><path d="M-10.7 -17H9.7M-11.8 -14.7H10.8M-12.9 -12.4H11.9M-6 -19.4V-17M0 -19.4V-17M5 -19.4V-17M-8 -17V-14.7M-3 -17V-14.7M3 -17V-14.7M7 -17V-14.7M-10 -14.7V-12.4M-6 -14.7V-12.4M6 -14.7V-12.4M-8 -12.4V-10M8.5 -12.4V-10" stroke="#435963" stroke-width=".4"/>
+<circle cy="-13.8" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><g transform="translate(0 -13.8) rotate(40)"><path d="M0 -1V2.1" stroke="#a8682f" stroke-width=".8"/><rect x="-1.7" y="-2" width="3.4" height="1.4" rx=".3" fill="#5c6670"/></g>
+<g fill="#e0b987" stroke="#6b4526" stroke-width=".6"><circle cx="11.6" cy="-1.3" r="1.5"/><circle cx="14.6" cy="-1.3" r="1.5"/><circle cx="13.1" cy="-3.9" r="1.5"/></g>`,
+mill:`<path d="M2 -1H20V3.4Q10 5 3 2.4Z" fill="#6bb8dc"/><path d="M8 1.6H12M11 3H15.5" stroke="#fff" stroke-width=".4"/>
+<rect x="-12" y="-11" width="16" height="11" fill="#c3bdae"/><path d="M-12 -8H4M-12 -5H4M-12 -2.2H4M-9 -11V-8M-4 -11V-8M1 -11V-8M-11 -8V-5M1.5 -8V-5M-10 -5V-2.2M1 -5V-2.2M-11 -2.2V0M2 -2.2V0" stroke="#958f80" stroke-width=".4"/>
+<path d="M-6.4 0V-4.6Q-6.4 -7 -4 -7Q-1.6 -7 -1.6 -4.6V0Z" fill="#7a4a24" stroke="#4a2f1c" stroke-width=".6"/><circle cx="-2.6" cy="-3" r=".35" fill="#e0b030"/>
+<g transform="translate(-4 0)"><path d="M-10.8 -9Q-9 -12.5 -6.6 -18.4Q0 -20 6.6 -18.4Q9 -12.5 10.4 -9Q0 -11.4 -10.8 -9Z" fill="#c9a24e"/><path d="M-6.6 -18.4Q0 -20 6.6 -18.4L7.2 -16.6L5 -17.4L3 -16.4L1 -17.4L-1 -16.4L-3 -17.4L-5 -16.4L-7.2 -16.6Z" fill="#a98136"/><circle cy="-13.6" r="2.8" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-1.2 -14.8L1.2 -12.4M1.2 -14.8L-1.2 -12.4" stroke="#b3202c" stroke-width=".9" stroke-linecap="round"/></g>
+<g fill="#eadcb8" stroke="#9a8250" stroke-width=".4"><path d="M-13.6 0Q-14.4 -3.4 -12.4 -4.2H-11Q-9 -3.4 -9.8 0Z"/><path d="M-12.6 -4.2L-13 -5.2H-10.4L-10.8 -4.2Z"/></g>
+<path d="M20 -14.4H9.6" stroke="#7a5230" stroke-width="1.4"/><path d="M20 -15.2H9.4Q8 -15 7.6 -11" stroke="#6bb8dc" stroke-width=".9" fill="none"/>
+<g transform="translate(9.6 -6)"><g class="spin"><g stroke="#6b4526" fill="none"><circle r="6" stroke-width="1"/><circle r="3.4" stroke-width=".6"/>${range(8).map(i=>`<path d="M0 0V-7M-1.4 -7H1.4" transform="rotate(${i*45})" stroke-width=".9"/>`).join('')}</g><circle r="1.2" fill="#4a2f1c"/></g></g>`};
+const NAMES={bakery:['Word Bakery','ことばのパン屋'],workshop:['Kanji Workshop','漢字の工作室'],mill:['Number Mill','数の水車小屋']};
+document.querySelectorAll('.v').forEach(v=>{const k=v.dataset.b,at=(x,a)=>`<g transform="translate(${x} 39.1)">${a}</g>`;
+v.innerHTML=`<svg viewBox="0 0 100 75" role="img" aria-label="The Village with the ${NAMES[k][0]} on the right">${LAND}${at(17,SHOP)}${at(50,SCHOOL)}${at(k==='mill'?81.2:83,ART[k])}${ARCH}</svg><div class="leo">${LEO}</div>`+[[17,'Gear Shop','そうびの店'],[50,'Kanji School','漢字の学校'],[83,...NAMES[k]]].map(([x,e,j])=>`<div class="p${x==83?' new':''}" style="left:${x}%">${e}<small lang="ja">${j}</small></div>`).join('')});
+const $=(r,s)=>r.querySelector(s),ruby=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const top_=(e,j)=>`<div class="top"><div class="sign">${e} <span lang="ja">${j}</span></div><button class="b" data-back>Village</button></div>`;
+const nudge=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+{ // Word Bakery
+const R=document.getElementById('bakery'),SHEEP='<svg viewBox="0 0 84 76" aria-hidden="true"><path d="M28 56V72M54 56V72" stroke="#3a3430" stroke-width="6" stroke-linecap="round"/><g fill="#fbf7ea"><circle cx="24" cy="44" r="15"/><circle cx="40" cy="50" r="16"/><circle cx="56" cy="44" r="14"/><circle cx="32" cy="32" r="14"/><circle cx="47" cy="30" r="13"/></g><path d="M43 24Q35 21 35 28Q39 32 45 30M69 24Q77 21 77 28Q73 32 67 30" fill="#3a3430"/><ellipse cx="56" cy="32" rx="13" ry="16" fill="#4a433e"/><g fill="#fbf7ea"><circle cx="49" cy="17" r="7"/><circle cx="58" cy="14" r="7"/><circle cx="65" cy="19" r="5"/><circle cx="51.500" cy="30" r="3.600"/><circle cx="61.500" cy="30" r="3.600"/></g><circle cx="52.300" cy="30.500" r="1.800" fill="#111"/><circle cx="62.300" cy="30.500" r="1.800" fill="#111"/><path d="M52 39Q57 43 62 39" stroke="#fbf7ea" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const Q=[['花火','はなび','Fireworks','花木火山水空'],['火山','かざん','A volcano','石火川山田森'],['青空','あおぞら','Blue sky','空白天青雨森'],['森林','しんりん','A forest','木林竹花森村']];
+let n,picked,shelf,busy;
+const start=()=>{n=0;shelf=['大木','花見'];draw()};
+function draw(msg){picked=[];busy=false;const [w,r,m,t]=Q[n];
+R.innerHTML=top_('Word Bakery','ことばのパン'+ruby('屋','や'))+`<div class="order"><div class="who">${SHEEP}</div><div class="bubble"><b lang="ja">${r}</b>${m}, please!</div></div>
+<div class="oven"><div class="mouth"><button class="slot" aria-label="First bun"></button><button class="slot" aria-label="Second bun"></button></div></div>
+<p class="say" aria-live="polite">${msg||'Pick two buns to make the word.<span lang="ja">パンを２つえらぼう。</span>'}</p>
+<div class="tray three">${[...t].map(k=>`<button class="bun" lang="ja">${k}</button>`).join('')}</div><div class="shelf" lang="ja">${shelf.slice(-4).map(s=>`<span class="bun">${s}</span>`).join('')}</div>`;
+const buns=[...R.querySelectorAll('.tray .bun')],slots=[...R.querySelectorAll('.slot')];
+const show=()=>{slots.forEach((s,i)=>{s.textContent=picked[i]?.textContent||'';s.classList.toggle('bun',!!picked[i])});buns.forEach(b=>b.disabled=picked.includes(b))};
+slots.forEach((s,i)=>s.onclick=()=>{if(!busy){picked.splice(i,1);show()}});
+buns.forEach(b=>b.onclick=()=>{if(busy)return;picked.push(b);show();if(picked.length<2)return;busy=true;const got=picked.map(x=>x.textContent).join('');
+setTimeout(()=>{if(got===w){$(R,'.mouth').innerHTML=`<div class="bun loaf pop" lang="ja">${w}</div>`;$(R,'.say').innerHTML=`<b lang="ja">${ruby(w,r)}</b><span>Fresh from the oven!</span>`;shelf.push(w);
+setTimeout(()=>{if(++n<Q.length)draw();else{$(R,'.tray').outerHTML='<button class="b" data-again>Bake again</button>';$(R,'.say').textContent='Every order is done!';$(R,'.shelf').innerHTML=shelf.slice(-4).map(s=>`<span class="bun">${s}</span>`).join('');$(R,'[data-again]').onclick=start}},2000)}
+else{nudge($(R,'.oven'),'no');$(R,'.say').innerHTML=got==='火花'?`<span><span lang="ja">${ruby('火花','ひばな')}</span> means sparks. Try the other order!</span>`:got===[...w].reverse().join('')?'Right buns! Swap them round.':'Not that word. Try other buns.';picked=[];show();busy=false}},500)})}
+start()}
+
+{ // Kanji Workshop
+const R=document.getElementById('workshop'),L={tri:[[24,0,52,48],[0,50,49,50],[51,50,49,50]],side:[[0,4,40,92],[43,4,57,92]],stack:[[12,0,76,50],[12,52,76,48]]};
+const Q=[['森','もり','Forest','tri','木木木'],['休','やすむ','To rest','side','亻木'],['男','おとこ','Man','stack','田力'],['明','あかるい','Bright','side','日月']],PARTS='木日亻田月力';
+let n,at,shelf,busy;
+const start=()=>{n=0;shelf=['林','早'];draw()};
+const shelfHtml=()=>shelf.slice(-5).map(s=>`<span class="wood">${s}</span>`).join('');
+function draw(){at=0;busy=false;const [k,r,m,l,p]=Q[n];
+R.innerHTML=top_('Kanji Workshop',ruby('工作室','こうさくしつ'))+`<div class="plan"><div><b lang="ja" style="font-size:${r.length>3?25:30}px">${r}</b>${m}</div><div class="frame">${L[l].map(([x,y,w,h])=>`<div class="gap" lang="ja" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></div>`).join('')}</div></div>
+<p class="say" aria-live="polite">Which part fits the yellow gap?<span lang="ja">きいろのところに${ruby('入','はい')}るのは？</span></p>
+<div class="bench three">${[...PARTS].map(x=>`<button class="wood" lang="ja">${x}</button>`).join('')}</div><div class="shelf" lang="ja">${shelfHtml()}</div>`;
+const gaps=[...R.querySelectorAll('.gap')];gaps[0].classList.add('now');
+R.querySelectorAll('.bench .wood').forEach(b=>b.onclick=()=>{if(busy)return;const x=b.textContent;
+if(x!==p[at]){nudge(b,'no');$(R,'.say').innerHTML=`<span><span lang="ja">${x}</span> doesn’t fit there. Try another part.</span>`;return}
+const g=gaps[at++];g.textContent=x;const [,,w,h]=L[l][at-1];g.style.fontSize=Math.min(w,h)*1.35+'px';g.classList.remove('now');g.classList.add('wood','pop');
+if(at<p.length)return gaps[at].classList.add('now');busy=true;
+setTimeout(()=>{$(R,'.frame').innerHTML=`<div class="whole wood pop" lang="ja">${k}</div>`;$(R,'.say').innerHTML=`<b lang="ja">${[...p].join(' ＋ ')} ＝ ${k}</b><span>You built it!</span>`;shelf.push(k);$(R,'.shelf').innerHTML=shelfHtml();
+setTimeout(()=>{if(++n<Q.length)draw();else{$(R,'.bench').outerHTML='<button class="b" data-again>Build again</button>';$(R,'.say').textContent='Every plan is built!';$(R,'[data-again]').onclick=start}},2000)},600)})}
+start()}
+
+{ // Number Mill
+const R=document.getElementById('mill'),T=6;let lit,order,a=0,q;
+const pad=i=>`<g transform="rotate(${i*40})"><path d="M0 -18V-74" stroke="#7a5230" stroke-width="7"/><rect class="plate" x="-23" y="-105" width="46" height="36" rx="6" fill="#8d5f38" stroke="#4a2f1c" stroke-width="3"/><g transform="translate(0 -87)"><text class="num" y="0" dy=".36em" text-anchor="middle" font-size="19" font-weight="700" fill="#fdf6dc"></text></g></g>`;
+const start=()=>{lit=new Set([1,2,5]);order=[7,4,8,3,9,6];a=0;
+R.innerHTML=top_('Number Mill',ruby('水車','すいしゃ')+ruby('小屋','ごや'))+`<div class="wheelbox"><svg viewBox="-118 -112 236 226" role="img" aria-label="A water wheel with nine paddles"><path d="M-118 78Q-100 72 -80 78T-40 78T0 78T40 78T80 78T118 78V114H-118Z" fill="#4f9ec4"/><g class="turn"><circle r="66" fill="none" stroke="#6b4526" stroke-width="8"/>${range(9).map(pad).join('')}</g><circle r="35" fill="#fdf6dc" stroke="#c99a3b" stroke-width="5"/><text y="1" text-anchor="middle" font-size="15.5" font-weight="700" fill="#222">${T}の${'だん'}</text><text y="18" text-anchor="middle" font-size="13" fill="#222">${T} times</text><path d="M-118 94Q-100 88 -80 94T-40 94T0 94T40 94T80 94T118 94V114H-118Z" fill="#6bb8dc" opacity=".85"/></svg><div class="grain" hidden></div></div>
+<div class="ask"><b></b><button class="b" data-hint aria-pressed="false">Count the grain</button></div><p class="say" aria-live="polite"></p><div class="sacks"></div>`;
+$(R,'[data-hint]').onclick=()=>hint($(R,'.grain').hidden);next()};
+const hint=on=>{const g=$(R,'.grain');g.hidden=!on;$(R,'[data-hint]').setAttribute('aria-pressed',on);$(R,'[data-hint]').textContent=on?'Back to the wheel':'Count the grain';if(on)g.innerHTML=`<p>${q} rows of ${T}</p><div class="dots" style="grid-template-columns:repeat(${T},17px)">${'<i></i>'.repeat(T*q)}</div>`};
+function paint(now){R.querySelectorAll('.plate').forEach((p,i)=>{const n=i+1,on=lit.has(n);p.setAttribute('fill',on?'#ffd24a':n===now?'#fdf6dc':'#8d5f38');p.setAttribute('stroke',n===now?'#ffe45c':'#4a2f1c');const t=R.querySelectorAll('.num')[i];t.textContent=on?T*n:'×'+n;t.setAttribute('fill',on||n===now?'#2f1a08':'#fdf6dc');t.style.transform=`rotate(${-i*40-a}deg)`});$(R,'.turn').style.transform=`rotate(${a}deg)`}
+function next(){q=order.shift();hint(false);if(!q){paint();$(R,'.ask').innerHTML='<b>Wheel finished!</b>';$(R,'.say').textContent='All nine paddles are lit.';$(R,'.sacks').outerHTML='<button class="b" data-again>Spin again</button>';$(R,'[data-again]').onclick=start;return}
+let to=-(q-1)*40;while(to>=a&&a!==to)to-=360;a=to;paint(q);let busy=false;
+$(R,'.ask b').textContent=`${T} × ${q} = ?`;$(R,'.say').innerHTML='Tap the sack with the answer.<span lang="ja">'+ruby('答','こた')+'えのふくろをえらぼう。</span>';
+const near=[q-1,q+1,q-2,q+2].filter(x=>x>0&&x<10).slice(0,3);
+$(R,'.sacks').innerHTML=shuffle([q,...near]).map(x=>`<button class="sack" data-x="${x}"><svg viewBox="0 0 80 88" preserveAspectRatio="none" aria-hidden="true"><path d="M24 20L18 5Q40 11 62 5L56 20Q80 38 74 78Q72 86 62 86H18Q8 86 6 78Q0 38 24 20Z" fill="#eadcb8" stroke="#9a8250" stroke-width="3"/><path d="M23 21Q40 27 57 21" stroke="#b3202c" stroke-width="4" fill="none"/></svg><span>${T*x}</span></button>`).join('');
+R.querySelectorAll('.sack').forEach(b=>b.onclick=()=>{if(busy)return;const x=+b.dataset.x;if(x!==q){nudge(b,'no');$(R,'.say').textContent=`${T*x} is ${T} × ${x}. Try again!`;return}
+busy=true;lit.add(q);hint(false);paint(q);nudge(b,'pop');$(R,'.ask b').textContent=`${T} × ${q} = ${T*q}`;$(R,'.say').textContent='Right! The paddle lights up.';setTimeout(next,1500)})}
+start()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-back]'))e.target.closest('.idea').querySelector('.v').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+</script></body></html>
