@@ -17,7 +17,7 @@ interface Level {
 }
 
 /** Grade 1 makes 5 to 10 (2+4 = 6). */
-const GRADE_1: Level = { least: 5, most: 10, biggestAdded: 9 };
+export const GRADE_1: Level = { least: 5, most: 10, biggestAdded: 9 };
 /** Grade 2 and up carry: two single digits making 11 to 15 (7+6 = 13). */
 const GRADE_2: Level = { least: 11, most: 15, biggestAdded: 9 };
 

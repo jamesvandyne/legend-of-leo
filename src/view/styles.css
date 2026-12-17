@@ -332,3 +332,51 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .kcard{margin:3px;padding:2px 12px;border:3px solid #c99a3b;border-radius:8px}
 .kcard b{display:block;font-size:28px;font-weight:400}
 @supports not (aspect-ratio:1){#grid.d button{height:101px}}
+/* The Number Mill: a deep green-blue room with the wheel above the water. The
+   wheel and its numbers turn together, so the numbers stay upright. */
+body[data-area=mill]{min-height:100vh;background:#174a50 repeating-linear-gradient(172deg,#0000 0 26px,#1c565c 26px 29px)}
+.mill-sign{font-size:19px;background:#fdf6dc;color:#4a2f1c;padding:6px 20px;line-height:1.8;border:4px solid #c99a3b;border-radius:10px}
+#mill .headed .b{font-size:14px;padding:4px 12px}
+#mill h3{font-size:18px;line-height:1.8;margin:12px 0 0}
+#mill .tiles{grid-template-columns:repeat(4,1fr)}
+#mill .tile{border-color:#5f9297;background:#24646b;color:#fdf6dc;line-height:1.5}
+#mill .tile.found{border-color:#fdf6dc;background:#fdf6dc;color:#222}
+#mill .tile.done{border-color:#c99a3b;background:#ffe9a3;color:#222}
+#mill .tile svg{display:block;width:56px;height:56px;margin:0 auto}
+#mill .name{display:block;font-size:12px;font-weight:700}
+#mill .tile .tag{height:auto;font-size:11px;line-height:1.5;font-weight:400}
+.wheelbox{position:relative;max-width:310px;margin:4px auto}
+.wheelbox svg{display:block;width:100%}
+.turn,.num{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.spin .turn,.spin .num{transition:transform 1.3s ease-in-out}
+.plate{fill:#8d5f38;stroke:#4a2f1c;stroke-width:3}
+.num{fill:#fdf6dc;font-size:19px;font-weight:700;text-anchor:middle}
+.paddle.now .plate{fill:#fdf6dc;stroke:#ffe45c;stroke-width:4}
+.paddle.lit .plate{fill:#ffd24a}
+.paddle.now .num,.paddle.lit .num{fill:#2f1a08}
+.hub{position:absolute;left:50%;top:49.5%;width:100px;transform:translate(-50%,-50%);color:#222;font-size:13px;font-weight:700;line-height:1.6}
+.grain{position:absolute;top:0;right:0;bottom:0;left:0;box-sizing:border-box;padding:2px 4px 6px;background:#fdf6dc;color:#222;border:3px solid #c99a3b;border-radius:12px;display:flex;flex-direction:column}
+.grain[hidden]{display:none}
+.grain p{margin:0;font-weight:700;font-size:15px;line-height:1.6}
+.grains{position:relative;flex:1 1 0;min-height:0}
+.grains svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.ask{display:flex;align-items:center;justify-content:center}
+.question{font-size:clamp(24px,8.4vw,34px);line-height:1.2;white-space:nowrap;margin-right:12px}
+.ask .count{flex:none;width:146px;font-size:13px;line-height:1.6;padding:3px 4px}
+.say{box-sizing:border-box;min-height:60px;margin:6px 0;padding:4px 12px;border-radius:14px;border:3px solid #c99a3b;background:#fffdf3;color:#2b2b2b;font-weight:700;font-size:15px;line-height:1.7}
+.say.good{border-color:#3e7d46;background:#eaffdc;color:#17401d}
+.say.bad{border-color:#e0475a;background:#fff0f1;color:#7a1f2b}
+.sacks{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:8px}
+.sack{position:relative;height:88px;border:0;background:none;padding:0;border-radius:10px;color:#3a2a14;font-family:inherit;font-size:27px;font-weight:700;cursor:pointer}
+.sack svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.sack span{position:relative;top:9px}
+.sack *{pointer-events:none}
+.sack:focus-visible,#mill .b:focus-visible,#mill .tile:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+.sack[aria-disabled=true]{cursor:default;opacity:.45}
+.sack.yes{opacity:1;animation:sack-yes .45s ease-out}
+.sack.no{animation:sack-no .35s}
+@keyframes sack-yes{0%{transform:scale(.6)}65%{transform:scale(1.12)}}
+@keyframes sack-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.millwheel{animation:millwheel 14s linear infinite}
+@keyframes millwheel{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.turn,.num,.spin .turn,.spin .num{transition:none}.sack.yes,.sack.no,.millwheel{animation:none}}

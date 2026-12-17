@@ -27,7 +27,14 @@ export interface Progress {
   readonly dojoNews: boolean;
   /** The gear Leo has traded for, and what he is using. */
   readonly gear: Gear;
+  /** How well each of the Number Mill's wheels has been turned, by id. */
+  readonly wheels: WheelResults;
 }
+
+/** A wheel with every paddle lit is finished. One finished with every first
+ *  answer right is golden, and stays golden. */
+export type WheelResult = "finished" | "golden";
+export type WheelResults = Readonly<Record<string, WheelResult>>;
 
 /** The best a room has been played: the most stars, and the fastest win in
  *  whole seconds. They may come from different plays. */
@@ -43,12 +50,12 @@ const KEY = "legend-of-leo/progress";
 /** Where saves lived when the game was called Kanji Muncher; still read so progress carries over. */
 const OLD_KEY = "kanji-muncher/progress";
 /** Version 2 added records, version 3 the grades the Ink King was beaten
- *  with, version 4 the Kanji Book, version 5 what is new in it, and version 6
- *  Leo's gear. Older saves load with none. */
-const VERSION = 6;
+ *  with, version 4 the Kanji Book, version 5 what is new in it, version 6
+ *  Leo's gear, and version 7 the Number Mill's wheels. Older saves load with none. */
+const VERSION = 7;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR, wheels: {} };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -73,7 +80,7 @@ function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
   const version = s.version as number;
-  if (![1, 2, 3, 4, 5, VERSION].includes(version)) return null;
+  if (![1, 2, 3, 4, 5, 6, VERSION].includes(version)) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
@@ -88,6 +95,8 @@ function parse(saved: unknown): Progress | null {
   if (!strings(newKanji) || typeof dojoNews !== "boolean") return null;
   const gear = version >= 6 ? parseGear(s.gear) : STARTING_GEAR;
   if (!gear) return null;
+  const wheels = version >= 7 ? s.wheels : {};
+  if (!isWheels(wheels)) return null;
   return {
     cleared: s.cleared as string[],
     grades: s.grades as number[],
@@ -97,6 +106,7 @@ function parse(saved: unknown): Progress | null {
     newKanji: newKanji as string[],
     dojoNews,
     gear,
+    wheels,
   };
 }
 
@@ -105,6 +115,11 @@ function isRecords(v: unknown): v is Record<string, RoomRecord> {
   return Object.values(v).every(
     (r) => typeof r === "object" && r !== null && typeof r.stars === "number" && typeof r.best === "number",
   );
+}
+
+function isWheels(v: unknown): v is WheelResults {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  return Object.values(v).every((r) => r === "finished" || r === "golden");
 }
 
 function isBook(v: unknown): v is KanjiBook {
@@ -166,6 +181,13 @@ export function recordWin(
 export function recordInkKingWin(p: Progress, grades: readonly number[]): Progress {
   const added = grades.filter((g) => !p.inkKingGrades.includes(g));
   return added.length ? { ...p, inkKingGrades: [...p.inkKingGrades, ...added].sort((a, b) => a - b) } : p;
+}
+
+/** Progress after finishing a wheel at the Number Mill. A golden wheel never
+ *  turns back. Returns the same object if nothing changed. */
+export function recordWheel(p: Progress, wheelId: string, result: WheelResult): Progress {
+  const old = p.wheels[wheelId];
+  return old === result || old === "golden" ? p : { ...p, wheels: { ...p.wheels, [wheelId]: result } };
 }
 
 /** Progress with news for the dojo and its book: these kanji were just found

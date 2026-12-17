@@ -9,6 +9,19 @@ import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
 import {
+  allGolden,
+  currentPaddle,
+  isFinished,
+  isGolden,
+  litPaddles,
+  missedPaddles,
+  newMillRound,
+  nextFact,
+  nextWheel,
+  tapSack,
+  type MillRound,
+} from "./app/millRound";
+import {
   availableGrades,
   generateRoom,
   kanjiReading,
@@ -18,6 +31,7 @@ import {
 } from "./content";
 import { dojoRoom } from "./content/dojo";
 import { bookKanji, taughtReadings } from "./content/kanji";
+import { fact, KIND_TEXT, paddleNumbers, wheelsFor, WHEEL_KINDS, wrongSack, type Wheel } from "./content/mill";
 import {
   bossConfig,
   changeTwist,
@@ -48,6 +62,7 @@ import { createGradePicker } from "./view/gradePicker";
 import { leoSvg } from "./view/leo";
 import { createMapView } from "./view/mapView";
 import { createOverworldView } from "./view/overworldView";
+import { createMillView, SPIN_MS, type WheelShown } from "./view/millView";
 import { mapNewsMessage, messageFor, placesOpenedMessages, toneFor } from "./view/messages";
 import { fillText } from "./view/page";
 import { createRoomView } from "./view/roomView";
@@ -89,6 +104,7 @@ import {
   loadProgress,
   recordFound,
   recordInkKingWin,
+  recordWheel,
   recordWin as recordWinIn,
   saveProgress,
   seeKanji,
@@ -96,7 +112,7 @@ import {
 } from "./world/progress";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -112,6 +128,8 @@ const GRID_STYLE: Record<Subject, string> = { kanji: "k", math: "m" };
 const DOJO_ROUND = 10;
 /** How long a cleared Dojo board stays up before the next kanji. */
 const DOJO_NEXT_MS = 900;
+/** How long a right answer at the mill stays up before the next question. */
+const MILL_NEXT_MS = 1500;
 
 const storage = (() => {
   try {
@@ -149,6 +167,11 @@ let state: RoomState;
 /** The Dojo round being played, or null outside the Dojo. */
 let dojo: DojoRound | null = null;
 let dojoTimer: ReturnType<typeof setTimeout> | undefined;
+/** The mill's wheels left part-way, by id. Kept until the page is closed. */
+const millRounds = new Map<string, MillRound>();
+/** The wheel being turned at the mill, or null elsewhere. */
+let millRound: MillRound | null = null;
+let millTimer: ReturnType<typeof setTimeout> | undefined;
 /** Whether free play is paused: the clock stops and the room takes no input. */
 let paused = false;
 /** The answers munched this room, by question, for the end panel. */
@@ -201,6 +224,7 @@ const shopView = createShopView($("shoppage"), {
     return gear;
   },
 });
+const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
 /** Leo in the gear he uses, as an SVG string. */
@@ -244,8 +268,11 @@ function showScene(next: Scene) {
   scene = next;
   panel.hide();
   clearTimeout(dojoTimer);
+  clearTimeout(millTimer);
+  millRound = null;
   $("book").hidden = next !== "book";
   $("shop").hidden = next !== "shop";
+  $("mill").hidden = next !== "mill";
   if (next !== "room") {
     dojo = null;
     setArea(null);
@@ -407,6 +434,7 @@ function openVillage(focus: BuildingKind = "dojo") {
 function enterBuilding(building: Building) {
   if (building.kind === "dojo") openBook();
   if (building.kind === "shop") openShop();
+  if (building.kind === "mill") openMill();
 }
 
 /** Open the village's gear shop. */
@@ -416,6 +444,110 @@ function openShop() {
   sound.music("map");
   sound.play({ name: "select" });
   shopView.render(progress.gear, coinsEarned());
+}
+
+/** A round as the mill draws it. */
+const onWheel = (round: MillRound): WheelShown => ({
+  wheel: round.wheel,
+  paddle: currentPaddle(round),
+  lit: litPaddles(round),
+  sacks: round.sacks,
+  solved: round.solved,
+});
+
+/** Open the mill's page of wheels, with keyboard focus on the one with id
+ *  `focus`, or the first. */
+function openMill(focus?: string) {
+  showMill();
+  $("mill-wheels").hidden = true;
+  sound.play({ name: "select" });
+  const shown = wheelsFor(grades);
+  const sealed = WHEEL_KINDS.filter((kind) => allGolden(shown, kind, progress.wheels));
+  millView.showWheels(shown, progress.wheels, sealed, focus);
+}
+
+function showMill() {
+  showScene("mill");
+  setArea("mill");
+  sound.music("map");
+  window.scrollTo(0, 0);
+}
+
+/** Turn one of the mill's wheels, carrying on where it was left unless
+ *  `afresh`. */
+function turnWheel(wheel: Wheel, afresh = false) {
+  showMill();
+  $("mill-wheels").hidden = false;
+  sound.play({ name: "start" });
+  const left = afresh ? undefined : millRounds.get(wheel.id);
+  // It may have been left just after an answer.
+  const round = left ? nextFact(left, rng) : newMillRound(wheel, rng);
+  keepRound(round);
+  millView.openWheel(onWheel(round));
+}
+
+function keepRound(round: MillRound) {
+  millRound = round;
+  millRounds.set(round.wheel.id, round);
+}
+
+/** Try a sack for the question on the wheel. */
+function pickSack(sack: number) {
+  if (!millRound || millRound.solved) return;
+  const round = tapSack(millRound, sack);
+  keepRound(round);
+  if (!round.solved) {
+    sound.play({ name: "wrong" });
+    return millView.picked(onWheel(round), sack, wrongSack(round.wheel, currentPaddle(round), sack));
+  }
+  sound.play({ name: "yum" });
+  const lit = litPaddles(round).includes(currentPaddle(round));
+  millView.picked(onWheel(round), sack, lit ? strings.rightSack : strings.backLater);
+  if (!isFinished(round)) {
+    millTimer = setTimeout(() => {
+      const next = nextFact(round, rng);
+      keepRound(next);
+      millView.ask(onWheel(next));
+    }, MILL_NEXT_MS);
+    return;
+  }
+  // Saved at once, so leaving before the panel opens keeps it.
+  millRounds.delete(round.wheel.id);
+  const before = progress.wheels;
+  keep(recordWheel(progress, round.wheel.id, isGolden(round) ? "golden" : "finished"));
+  millTimer = setTimeout(() => {
+    millView.spin();
+    sound.play({ name: "splash" });
+    millTimer = setTimeout(() => showWheelEnd(round, before), SPIN_MS);
+  }, MILL_NEXT_MS);
+}
+
+/** Open the panel over a finished wheel. `before` is how the wheels stood
+ *  until then. */
+function showWheelEnd(round: MillRound, before: Progress["wheels"]) {
+  const { wheel } = round;
+  const shown = wheelsFor(grades);
+  const text = KIND_TEXT[wheel.kind];
+  const sealed = allGolden(shown, wheel.kind, progress.wheels) && !allGolden(shown, wheel.kind, before);
+  const golden = isGolden(round);
+  const munched = paddleNumbers(wheel).map((n) => {
+    const { ask, makes } = fact(wheel, n);
+    return { cell: ask, right: !missedPaddles(round).includes(n), note: makes };
+  });
+  panel.show({
+    won: true,
+    title: golden ? strings.wheelDoneGolden : strings.wheelDone,
+    lines: [
+      golden ? strings.everyFirstRight : progress.wheels[wheel.id] === "golden" ? strings.stillGolden : strings.howToGolden,
+      ...(sealed ? [text.seal] : []),
+    ],
+    answers: [{ rule: text.name(wheel.of), munched, left: [] }],
+    buttons: [
+      { label: strings.nextWheel, onPress: () => turnWheel(nextWheel(wheelsFor(grades), progress.wheels, wheel.id, rng)) },
+      { label: strings.spinAgain, onPress: () => turnWheel(wheel, true) },
+      { label: strings.wheels, onPress: () => openMill(wheel.id) },
+    ],
+  });
 }
 
 function openMap() {
@@ -749,6 +881,8 @@ onButton("mm", () => freePlay("math"));
 onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
 onButton("shop-village", () => openVillage("shop"));
+onButton("mill-wheels", () => openMill(millRound?.wheel.id));
+onButton("mill-village", () => openVillage("mill"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
