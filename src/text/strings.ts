@@ -140,6 +140,72 @@ export const strings = {
     ja: text`そうびの店{みせ}のコイン：＋${n}まい`,
   }),
 
+  // The Number Mill, in the village
+  mill: { en: text`Number Mill`, ja: text`数{かず}の水車小屋{すいしゃごや}` },
+  pickWheel: { en: text`Pick a wheel to turn.`, ja: text`回{まわ}したい水車{すいしゃ}をえらんでね。` },
+  /** Back to the page of wheels. */
+  wheels: { en: text`Wheels`, ja: text`水車{すいしゃ}をえらぶ` },
+  sumWheels: { en: text`Adding`, ja: text`足{た}し算{ざん}` },
+  timesWheels: { en: text`Times tables`, ja: text`九九{くく}` },
+  divisionWheels: { en: text`Dividing`, ja: text`割{わ}り算{ざん}` },
+  sumWheel: (total: number) => ({ en: text`Making ${total}`, ja: text`${total}を作{つく}る` }),
+  timesWheel: (table: number) => ({ en: text`${table} times`, ja: text`${table}のだん` }),
+  divisionWheel: (by: number) => ({ en: text`Divide by ${by}`, ja: text`${by}で割{わ}る` }),
+  /** How far a wheel has got, on the page of wheels. */
+  wheelNew: { en: text`Not yet`, ja: text`まだ` },
+  wheelFinished: { en: text`Finished`, ja: text`できた` },
+  wheelGolden: { en: text`Golden`, ja: text`金{きん}` },
+  /** The seals for a kind whose wheels are all golden. */
+  sumSeal: { en: text`Every adding wheel is golden!`, ja: text`足{た}し算{ざん}の水車{すいしゃ}が全部{ぜんぶ}金{きん}になったよ！` },
+  timesSeal: { en: text`Every times table is golden!`, ja: text`九九{くく}の水車{すいしゃ}が全部{ぜんぶ}金{きん}になったよ！` },
+  divisionSeal: { en: text`Every dividing wheel is golden!`, ja: text`割{わ}り算{ざん}の水車{すいしゃ}が全部{ぜんぶ}金{きん}になったよ！` },
+  /** What the wheel shows, for screen readers. */
+  paddlesLit: (lit: number, total: number) => ({
+    en: text`${lit} of ${total} paddles lit`,
+    ja: text`水車{すいしゃ}の羽根{はね}が${total}まい中{ちゅう}${lit}まいついているよ`,
+  }),
+  pickSack: { en: text`Tap the sack with the answer.`, ja: text`答{こた}えのふくろをえらぼう。` },
+  rightSack: { en: text`Right! The paddle lights up.`, ja: text`せいかい！羽根{はね}がついたよ。` },
+  /** The right sack was found, but not first time. */
+  backLater: { en: text`That’s it! This one will come back later.`, ja: text`それだよ！あとでもう一回{いっかい}出{で}るよ。` },
+  missedTimes: (multiplication: string, product: number) => ({
+    en: text`${product} is ${multiplication}. Try again!`,
+    ja: text`${product}は ${multiplication}だよ。もう一回{いっかい}！`,
+  }),
+  missedSum: (sum: string, total: number) => ({
+    en: text`${sum} is ${total}. Try again!`,
+    ja: text`${sum}は ${total}だよ。もう一回{いっかい}！`,
+  }),
+  missedDivision: (multiplication: string, product: number, asked: number) => ({
+    en: text`${multiplication} is ${product}, not ${asked}. Try again!`,
+    ja: text`${multiplication}は ${product}で、${asked}ではないよ。もう一回{いっかい}！`,
+  }),
+  countGrain: { en: text`Count the grain`, ja: text`つぶを数{かぞ}える` },
+  backToWheel: { en: text`Back to the wheel`, ja: text`水車{すいしゃ}にもどる` },
+  grainRows: (rows: number, each: number) => ({
+    en: text`${rows} ${rows === 1 ? "row" : "rows"} of ${each}`,
+    ja: text`${each}この列{れつ}が${rows}つ`,
+  }),
+  grainSpaces: (full: number, total: number) => ({
+    en: text`${full} ${full === 1 ? "grain" : "grains"}. How many more make ${total}?`,
+    ja: text`つぶが${full}こ。あといくつで${total}になる？`,
+  }),
+  grainRings: (grains: number, each: number) => ({
+    en: text`${grains} grains in rings of ${each}`,
+    ja: text`${grains}つぶを${each}こずつかこんだよ`,
+  }),
+  wheelDone: { en: text`Wheel finished!`, ja: text`水車{すいしゃ}ができた！` },
+  wheelDoneGolden: { en: text`A golden wheel!`, ja: text`金{きん}の水車{すいしゃ}だ！` },
+  everyFirstRight: { en: text`Every first answer was right!`, ja: text`全部{ぜんぶ}一回{いっかい}でせいかい！` },
+  /** After a finished wheel that isn't golden, and one that was already. */
+  howToGolden: {
+    en: text`Get every first answer right to make it golden.`,
+    ja: text`全部{ぜんぶ}一回{いっかい}でせいかいすると、金{きん}になるよ。`,
+  },
+  stillGolden: { en: text`This wheel is still golden.`, ja: text`この水車{すいしゃ}は金{きん}のままだよ。` },
+  nextWheel: { en: text`Next wheel`, ja: text`次{つぎ}の水車{すいしゃ}` },
+  spinAgain: { en: text`Spin again`, ja: text`もう一回{いっかい}まわす` },
+
   // Messages
   ready: { en: text`Ready?`, ja: text`じゅんびはいい？` },
   roomClear: { en: text`Room clear!`, ja: text`クリア！` },
