@@ -145,6 +145,15 @@ function effect(cue: Cue): Sfx {
           ...run("square", [[G5, 0.07], [C6, 0.07], [E6, 0.07], [G6, 0.25]], 0.4, 0.3),
         ],
       };
+    case "splash":
+      // Water rushing under the wheel, then drops that ring upwards.
+      return {
+        noises: [
+          { at: 0, dur: 0.7, gain: 0.6, from: 400, to: 2400 },
+          { at: 0.55, dur: 0.6, gain: 0.5, from: 3000, to: 500 },
+        ],
+        tones: run("triangle", [[G5, 0.1], [C6, 0.1], [E6, 0.1], [G6, 0.35]], 0.7, 0.5),
+      };
     case "newBest":
       return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
   }

@@ -44,10 +44,24 @@ const SHOP = `<rect x="5" y="-19.5" width="2.8" height="7" fill="#9a8f82"/><rect
 <path d="M-9.4 -9.8H9.4L10.4 -6.8H-10.4Z" fill="#fff"/><path d="M-9.4 -9.8H-6.7L-7.4 -6.8H-10.4ZM-4 -9.8H-1.3L-1.5 -6.8H-4.5ZM1.3 -9.8H4L4.5 -6.8H1.5ZM6.7 -9.8H9.4L10.4 -6.8H7.4Z" fill="#d8323e"/>
 <circle cy="-13.6" r="2.7" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M0 -15.6V-12.6" stroke="#7d8a97" stroke-width=".9"/><path d="M-1.1 -12.7H1.1M0 -12.6V-11.5" stroke="#7a4a24" stroke-width=".7"/>`;
 
+/** The Number Mill: a stone mill with × on its sign and sacks at the door,
+ *  and a water wheel turning at its side (styles.css), fed by a channel. A
+ *  little left of the middle, to leave room for the wheel. */
+const MILL = `<g transform="translate(-1.8 0)"><path d="M2 -1H20V3.4Q10 5 3 2.4Z" fill="#6bb8dc"/><path d="M8 1.6H12M11 3H15.5" stroke="#fff" stroke-width=".4"/>
+<rect x="-12" y="-11" width="16" height="11" fill="#c3bdae"/><path d="M-12 -8H4M-12 -5H4M-12 -2.2H4M-9 -11V-8M-4 -11V-8M1 -11V-8M-11 -8V-5M1.5 -8V-5M-10 -5V-2.2M1 -5V-2.2M-11 -2.2V0M2 -2.2V0" stroke="#958f80" stroke-width=".4"/>
+<path d="M-6.4 0V-4.6Q-6.4 -7 -4 -7Q-1.6 -7 -1.6 -4.6V0Z" fill="#7a4a24" stroke="#4a2f1c" stroke-width=".6"/><circle cx="-2.6" cy="-3" r=".35" fill="#e0b030"/>
+<g transform="translate(-4 0)"><path d="M-10.8 -9Q-9 -12.5 -6.6 -18.4Q0 -20 6.6 -18.4Q9 -12.5 10.4 -9Q0 -11.4 -10.8 -9Z" fill="#c9a24e"/><path d="M-6.6 -18.4Q0 -20 6.6 -18.4L7.2 -16.6L5 -17.4L3 -16.4L1 -17.4L-1 -16.4L-3 -17.4L-5 -16.4L-7.2 -16.6Z" fill="#a98136"/><circle cy="-13.6" r="2.8" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-1.2 -14.8L1.2 -12.4M1.2 -14.8L-1.2 -12.4" stroke="#b3202c" stroke-width=".9" stroke-linecap="round"/></g>
+<g fill="#eadcb8" stroke="#9a8250" stroke-width=".4"><path d="M-13.6 0Q-14.4 -3.4 -12.4 -4.2H-11Q-9 -3.4 -9.8 0Z"/><path d="M-12.6 -4.2L-13 -5.2H-10.4L-10.8 -4.2Z"/></g>
+<path d="M20 -14.4H9.6" stroke="#7a5230" stroke-width="1.4"/><path d="M20 -15.2H9.4Q8 -15 7.6 -11" stroke="#6bb8dc" stroke-width=".9" fill="none"/>
+<g transform="translate(9.6 -6)"><g class="millwheel"><g stroke="#6b4526" fill="none"><circle r="6" stroke-width="1"/><circle r="3.4" stroke-width=".6"/>${[0, 45, 90, 135, 180, 225, 270, 315]
+  .map((turn) => `<path d="M0 0V-7M-1.4 -7H1.4" transform="rotate(${turn})" stroke-width=".9"/>`)
+  .join("")}</g><circle r="1.2" fill="#4a2f1c"/></g></g></g>`;
+
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
   dojo: SCHOOL,
   shop: SHOP,
+  mill: MILL,
   comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
@@ -57,6 +71,7 @@ const ABOVE_LABEL = 4.4;
 const LABELS: Record<BuildingKind, Bilingual> = {
   dojo: strings.school,
   shop: strings.shop,
+  mill: strings.mill,
   comingSoon: strings.buildingSoon,
 };
 
