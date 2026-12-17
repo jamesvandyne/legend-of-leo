@@ -1,22 +1,13 @@
 // The Dojo's boards: one kanji, with readings on the squares. Leo munches
 // the ones that are this kanji's.
 
-import { pick, type Rng } from "../rng";
+import { pick, shuffle, type Rng } from "../rng";
 import { strings } from "../text/strings";
 import { allReadingForms, kanjiByGrade, taughtReadings } from "./kanji";
 import type { RoomContent } from "./types";
 
 /** The most readings one board asks for: some kanji have eleven. */
 export const DOJO_ASKED = 4;
-
-const shuffle = <T>(items: readonly T[], rng: Rng): T[] => {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-};
 
 /** A board of `size` squares for a kanji of a grade. It asks for up to
  *  DOJO_ASKED of its readings, those not in `lit` first, each on one square.
