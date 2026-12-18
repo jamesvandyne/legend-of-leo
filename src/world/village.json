@@ -1,7 +1,9 @@
 {
   "buildings": [
-    { "id": "shop", "kind": "shop", "spot": { "x": 17, "y": 58 } },
-    { "id": "dojo", "kind": "dojo", "spot": { "x": 50, "y": 58 } },
-    { "id": "mill", "kind": "mill", "spot": { "x": 83, "y": 58 } }
+    { "id": "shop", "kind": "shop", "spot": { "x": 16, "y": 45 }, "scale": 0.85 },
+    { "id": "dojo", "kind": "dojo", "spot": { "x": 49, "y": 43 }, "scale": 0.85 },
+    { "id": "mill", "kind": "mill", "spot": { "x": 82, "y": 45 }, "scale": 0.85 },
+    { "id": "bakery", "kind": "bakery", "spot": { "x": 21, "y": 85 } },
+    { "id": "workshop", "kind": "workshop", "spot": { "x": 76, "y": 85 } }
   ]
 }

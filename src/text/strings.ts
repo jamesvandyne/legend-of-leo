@@ -140,6 +140,83 @@ export const strings = {
     ja: text`そうびの店{みせ}のコイン：＋${n}まい`,
   }),
 
+  // The Word Bakery, in the village
+  bakery: { en: text`Word Bakery`, ja: text`ことばのパン屋{や}` },
+  /** Back to the shelf of loaves. */
+  shelf: { en: text`Shelf`, ja: text`たな` },
+  bakeFive: { en: text`Bake 5`, ja: text`5こやく` },
+  bakedCount: (baked: number, total: number) => ({ en: text`${baked} / ${total} baked`, ja: text`${baked} / ${total}こ やけた` }),
+  tapLoaf: { en: text`Tap a loaf to see its word.`, ja: text`パンをタップすると、ことばが見{み}られるよ。` },
+  /** How a loaf on the shelf stands. */
+  loafNew: { en: text`Not baked yet`, ja: text`まだやいていない` },
+  loafBaked: { en: text`Baked`, ja: text`やけた` },
+  loafGolden: { en: text`Golden`, ja: text`金{きん}` },
+  bakerySeal: (grade: number) => ({
+    en: text`Every grade ${grade} loaf is golden!`,
+    ja: text`${grade}年生{ねんせい}のパンが全部{ぜんぶ}金{きん}になったよ！`,
+  }),
+  /** The order: the word's reading, and what it means in English. */
+  order: (reading: string, meaning: string) => ({
+    en: text`${String(meaning).replace(/^./, (c) => c.toUpperCase())}, please!`,
+    ja: text`「${reading}」をください！`,
+  }),
+  orderOf: (n: number, total: number) => ({ en: text`Order ${n} of ${total}`, ja: text`ちゅうもん ${n} / ${total}` }),
+  pickBuns: { en: text`Pick two buns to make the word.`, ja: text`パンを2つえらんで、ことばを作{つく}ろう。` },
+  firstBun: { en: text`First bun`, ja: text`1つめのパン` },
+  secondBun: { en: text`Second bun`, ja: text`2つめのパン` },
+  freshLoaf: { en: text`Fresh from the oven!`, ja: text`やきたてだよ！` },
+  swapBuns: { en: text`Right buns! Swap them round.`, ja: text`パンはあってるよ！じゅんばんをかえてみよう。` },
+  otherWord: (word: string, reading: string, meaning: string, swapped: boolean) => ({
+    en: swapped
+      ? text`${word} (${reading}) is ${meaning}. Swap them round!`
+      : text`${word} (${reading}) is ${meaning}. Try other buns.`,
+    ja: swapped
+      ? text`それは「${word}」（${reading}）だよ。じゅんばんをかえてみよう。`
+      : text`それは「${word}」（${reading}）だよ。ほかのパンをえらぼう。`,
+  }),
+  notThatWord: { en: text`Not that word. Try other buns.`, ja: text`そのことばじゃないよ。ほかのパンをえらぼう。` },
+  /** After two misses, the first bun is placed for him. */
+  firstBunHelp: { en: text`Here’s the first bun. Which one comes next?`, ja: text`1つめのパンをおいたよ。つぎはどれ？` },
+  /** The panel after a round. */
+  ordersDone: { en: text`Every order baked!`, ja: text`ちゅうもんが全部{ぜんぶ}やけた！` },
+  everyLoafFirstTry: { en: text`Every loaf right first try!`, ja: text`全部{ぜんぶ}一回{いっかい}でできたよ！` },
+  goldenHow: { en: text`Bake a word right first try to make it golden.`, ja: text`一回{いっかい}でできると、金{きん}のパンになるよ。` },
+  todaysOrders: { en: text`Today’s orders`, ja: text`きょうのちゅうもん` },
+
+  // The Kanji Workshop, in the village
+  workshop: { en: text`Kanji Workshop`, ja: text`漢字{かんじ}の工作室{こうさくしつ}` },
+  buildFive: { en: text`Build 5`, ja: text`5つ作{つく}る` },
+  builtCount: (built: number, total: number) => ({ en: text`${built} / ${total} built`, ja: text`${built} / ${total}こ できた` }),
+  tapKanji: { en: text`Tap a kanji to see how it is made.`, ja: text`漢字{かんじ}をタップすると、作{つく}り方{かた}が見{み}られるよ。` },
+  /** How a kanji on the shelf stands. */
+  kanjiNew: { en: text`Not built yet`, ja: text`まだ作{つく}っていない` },
+  kanjiBuilt: { en: text`Built`, ja: text`できた` },
+  kanjiGolden: { en: text`Golden`, ja: text`金{きん}` },
+  planOf: (n: number, total: number) => ({ en: text`Plan ${n} of ${total}`, ja: text`せっけい図{ず} ${n} / ${total}` }),
+  whichPart: { en: text`Which part fits the yellow gap?`, ja: text`きいろのところに入{はい}るのは？` },
+  /** For screen readers: which gap is yellow. */
+  gapOf: (n: number, total: number) => ({ en: text`Gap ${n} of ${total}:`, ja: text`${total}つのうち${n}つめ：` }),
+  notThere: (part: string) => ({
+    en: text`${part} doesn’t fit there. Try another part.`,
+    ja: text`${part}はそこに入{はい}らないよ。ほかのパーツをえらぼう。`,
+  }),
+  glowHelp: { en: text`Try the glowing part.`, ja: text`ひかっているパーツをえらんでみよう。` },
+  youBuiltIt: { en: text`You built it!`, ja: text`できた！` },
+  /** The panel after a round. */
+  kanjiDone: { en: text`Every kanji built!`, ja: text`全部{ぜんぶ}作{つく}れた！` },
+  noWrongParts: { en: text`No wrong parts!`, ja: text`まちがえずに全部{ぜんぶ}作{つく}れたよ！` },
+  goldenBuildHow: { en: text`Build a kanji with no wrong part to make it golden.`, ja: text`まちがえずに作{つく}ると、金{きん}になるよ。` },
+  todaysKanji: { en: text`Today’s kanji`, ja: text`きょうの漢字{かんじ}` },
+  /** Where a gap is in a kanji's frame. */
+  gapLeft: { en: text`left`, ja: text`左{ひだり}` },
+  gapRight: { en: text`right`, ja: text`右{みぎ}` },
+  gapTop: { en: text`top`, ja: text`上{うえ}` },
+  gapBottom: { en: text`bottom`, ja: text`下{した}` },
+  gapBottomLeft: { en: text`bottom left`, ja: text`左下{ひだりした}` },
+  gapBottomRight: { en: text`bottom right`, ja: text`右下{みぎした}` },
+  gapAround: { en: text`around`, ja: text`まわり` },
+  gapInside: { en: text`inside`, ja: text`中{なか}` },
+
   // The Number Mill, in the village
   mill: { en: text`Number Mill`, ja: text`数{かず}の水車小屋{すいしゃごや}` },
   pickWheel: { en: text`Pick a wheel to turn.`, ja: text`回{まわ}したい水車{すいしゃ}をえらんでね。` },

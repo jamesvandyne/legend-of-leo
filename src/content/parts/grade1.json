@@ -1,0 +1,19 @@
+{
+  "林": {"layout": "side", "parts": ["木", "木"], "reading": "はやし", "en": "a wood"},
+  "森": {"layout": "tri", "parts": ["木", "木", "木"], "reading": "もり", "en": "a forest"},
+  "休": {"layout": "side", "parts": ["亻", "木"], "reading": "やすむ", "en": "to rest"},
+  "男": {"layout": "stack", "parts": ["田", "力"], "reading": "おとこ", "en": "a man"},
+  "早": {"layout": "stack", "parts": ["日", "十"], "reading": "はやい", "en": "early", "word": "□起き", "wordReading": "はやおき"},
+  "草": {"layout": "stack", "parts": ["艹", "早"], "reading": "くさ", "en": "grass"},
+  "村": {"layout": "side", "parts": ["木", "寸"], "reading": "むら", "en": "a village", "word": "□人", "wordReading": "むらびと"},
+  "校": {"layout": "side", "parts": ["木", "交"], "reading": "こう", "en": "a school", "word": "学□", "wordReading": "がっこう"},
+  "町": {"layout": "side", "parts": ["田", "丁"], "reading": "まち", "en": "a town", "word": "下□", "wordReading": "したまち"},
+  "字": {"layout": "stack", "parts": ["宀", "子"], "reading": "じ", "en": "a letter", "word": "文□", "wordReading": "もじ"},
+  "音": {"layout": "stack", "parts": ["立", "日"], "reading": "おと", "en": "a sound"},
+  "名": {"layout": "stack", "parts": ["夕", "口"], "reading": "な", "en": "a name", "word": "□前", "wordReading": "なまえ"},
+  "見": {"layout": "stack", "parts": ["目", "儿"], "reading": "みる", "en": "to look"},
+  "貝": {"layout": "stack", "parts": ["目", "八"], "reading": "かい", "en": "a shell", "word": "□がら", "wordReading": "かいがら"},
+  "百": {"layout": "stack", "parts": ["一", "白"], "reading": "ひゃく", "en": "a hundred"},
+  "天": {"layout": "stack", "parts": ["一", "大"], "reading": "てん", "en": "the sky", "word": "□気", "wordReading": "てんき"},
+  "花": {"layout": "stack", "parts": ["艹", "化"], "reading": "はな", "en": "a flower", "word": "□火", "wordReading": "はなび"}
+}

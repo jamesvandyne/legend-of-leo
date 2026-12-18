@@ -6,13 +6,15 @@ import { canEnterBuilding, type Building, type BuildingKind } from "../world/vil
 import { DOT, markHtml, plain } from "./marks";
 
 // The village green, drawn on a 100 × 75 grid like the overworld: sheep on the
-// hills behind, a duck pond and a well, and sand paths from the rose arch at
-// the bottom to the buildings.
+// hills behind, a stream down the right for the mill's wheel, sand paths from
+// the rose arch at the bottom to a back row and a front row of buildings, and
+// a duck pond and a well between the rows.
 const LAND = `<rect width="100" height="75" fill="#74b253"/><rect width="100" height="20" fill="#a9dcf2"/><g fill="#fff" opacity=".85"><ellipse cx="17" cy="6" rx="6" ry="1.7"/><ellipse cx="21" cy="4.8" rx="4" ry="1.8"/><ellipse cx="82" cy="5" rx="6" ry="1.6"/></g><path d="M0 17Q14 8 30 15Q46 7 62 15Q80 7 100 16V24H0Z" fill="#8cc068"/><path d="M0 21Q25 13 48 20Q75 14 100 20V26H0Z" fill="#74b253"/><g transform="translate(27 18.6)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(73 18.4)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(79 20)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(3 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(97 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(33 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(68 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g>
-<path d="M50 75Q47 62 50 41M17 42Q28 58 49 56Q72 58 83 42" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-<ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/>
-<g transform="translate(83 64)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
-<circle cx="30" cy="64" r=".8" fill="#ffe173"/><circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="90" cy="71" r=".8" fill="#ffe173"/><circle cx="94" cy="69" r=".8" fill="#ffe173"/><circle cx="69" cy="61" r=".8" fill="#ffe173"/>`;
+<path d="M93 23Q86 30 92 38Q99 46 93 56Q88 66 96 76" stroke="#4f9ec4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M93 23Q86 30 92 38Q99 46 93 56Q88 66 96 76" stroke="#6bb8dc" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+<path d="M50 75Q47 62 50 34M17 33Q30 46 49 44Q66 46 79 34" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M22 59Q34 56 47 57M76 59Q65 56 53 57" stroke="#dcc08a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g transform="translate(31 49.5) scale(.6) translate(-17 -61)"><ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/></g>
+<g transform="translate(66 51.5) scale(.75)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
+<circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="40" cy="51" r=".8" fill="#ffe173"/><circle cx="60" cy="52" r=".8" fill="#ffe173"/><circle cx="84" cy="70" r=".8" fill="#ffe173"/>`;
 
 const ROSE_ARCH = `<g fill="none" stroke="#f1e6cd" stroke-width="1.2"><path d="M24 66H39M24 69.4H39M61 66H76M61 69.4H76"/><path d="M26 64V72M30 64V72M34 64V72M66 64V72M70 64V72M74 64V72"/></g>
 <path d="M40.5 73V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V73" fill="none" stroke="#7a5230" stroke-width="2"/><path d="M40.5 69V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V69" fill="none" stroke="#3c8048" stroke-width="2.8" stroke-dasharray="2.4 1.3" stroke-linecap="round"/>
@@ -57,11 +59,32 @@ const MILL = `<g transform="translate(-1.8 0)"><path d="M2 -1H20V3.4Q10 5 3 2.4Z
   .map((turn) => `<path d="M0 0V-7M-1.4 -7H1.4" transform="rotate(${turn})" stroke-width=".9"/>`)
   .join("")}</g><circle r="1.2" fill="#4a2f1c"/></g></g></g>`;
 
+/** The Word Bakery: a thatched shop with smoke from its brick chimney, loaves
+ *  in the window, a round brick oven at its side and a loaf on its sign. */
+const BAKERY = `<g fill="#fff" opacity=".85"><circle cx="-7.6" cy="-25.6" r="1.3"/><circle cx="-6" cy="-28" r="1.8"/><circle cx="-3.4" cy="-30.4" r="2.2"/></g>
+<rect x="-10" y="-23" width="5" height="15" fill="#b5583a"/><path d="M-10 -20.5H-5M-10 -18H-5M-10 -15.5H-5M-7.5 -23V-20.5M-8.8 -20.5V-18M-6.2 -20.5V-18M-7.5 -18V-15.5" stroke="#8a3d26" stroke-width=".4"/><rect x="-10.6" y="-24" width="6.2" height="1.5" fill="#8a3d26"/>
+<path d="M8 0V-3.6Q8 -7.6 12 -7.6Q16 -7.6 16 -3.6V0Z" fill="#b5583a"/><path d="M8 -2.4H16M8.4 -5H15.6M10.4 -7V-5M13.6 -7V-5" stroke="#8a3d26" stroke-width=".4"/><path d="M10 0V-2.2Q10 -4.4 12 -4.4Q14 -4.4 14 -2.2V0Z" fill="#3a1408"/><path d="M10.8 0Q10.6 -2 12 -3.2Q13.4 -2 13.2 0Z" fill="#ff9d2e"/>
+<rect x="-10" y="-10" width="19" height="10" fill="#fae3bb"/><path d="M-9.5 -10V0M8.5 -10V0M2.8 -10V0" stroke="#4a2f1c" stroke-width="1"/>
+<path d="M3.9 0V-5Q3.9 -7.2 5.8 -7.2Q7.7 -7.2 7.7 -5V0Z" fill="#3f7a5a" stroke="#4a2f1c" stroke-width=".5"/><path d="M3.9 -3.2H7.7" stroke="#4a2f1c" stroke-width=".5"/>
+<rect x="-8.2" y="-7.6" width="9.8" height="6" fill="#ffe9b0" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8 -4.7H1.4" stroke="#7a4a24" stroke-width=".6"/><g fill="#d98a34" stroke="#8a4a14" stroke-width=".3"><ellipse cx="-6" cy="-5.8" rx="1.4" ry=".9"/><ellipse cx="-3" cy="-5.8" rx="1.2" ry=".9"/><ellipse cx="-.2" cy="-5.8" rx="1.2" ry=".9"/><rect x="-7.4" y="-3.6" width="3.8" height="1.7" rx=".8"/><rect x="-2.8" y="-3.6" width="3.8" height="1.7" rx=".8"/></g><path d="M-8.8 -1.3H2.2" stroke="#7a4a24" stroke-width="1"/><path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>
+<circle cy="-13.6" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-2 -12.4V-13.6Q-2 -15 0 -15Q2 -15 2 -13.6V-12.4Z" fill="#d98a34" stroke="#8a4a14" stroke-width=".4"/><path d="M-.9 -14.5L-.5 -13.4M.4 -14.6L.8 -13.5" stroke="#8a4a14" stroke-width=".4"/>`;
+
+/** The Kanji Workshop: a timber barn with a slate roof, its doors open on a
+ *  bench with a 木 block, a hammer on its sign and logs at its side. */
+const WORKSHOP = `<rect x="-11.5" y="-11" width="22" height="11" fill="#b27a45"/><path d="M-9 -11V0M-6.6 -11V0M6.6 -11V0M8.6 -11V0" stroke="#8a5a30" stroke-width=".4"/>
+<rect x="-4.6" y="-8.4" width="9" height="8.4" fill="#2f1c10"/><path d="M-3.8 -2.6H3.6M-3 -2.6V0M2.8 -2.6V0" stroke="#c98f4a" stroke-width=".9"/><rect x="-2" y="-6.6" width="3.8" height="3.6" fill="#e8b873" stroke="#7a4a1f" stroke-width=".3"/><text x="-.1" y="-3.75" font-size="2.9" font-weight="700" text-anchor="middle" fill="#2f1a08">木</text>
+<g fill="#8d5a2d" stroke="#4a2f1c" stroke-width=".5"><path d="M-4.6 -8.6L-8.6 -7.8V.4L-4.6 0ZM4.4 -8.6L8.4 -7.8V.4L4.4 0Z"/><path d="M-4.6 -7.6L-8.6 -.8M4.4 -7.6L8.4 -.8"/></g>
+<path d="M-14 -10L-9.6 -19.4H8.6L13 -10Z" fill="#5b7480"/><path d="M-10.7 -17H9.7M-11.8 -14.7H10.8M-12.9 -12.4H11.9M-6 -19.4V-17M0 -19.4V-17M5 -19.4V-17M-8 -17V-14.7M-3 -17V-14.7M3 -17V-14.7M7 -17V-14.7M-10 -14.7V-12.4M-6 -14.7V-12.4M6 -14.7V-12.4M-8 -12.4V-10M8.5 -12.4V-10" stroke="#435963" stroke-width=".4"/>
+<circle cy="-13.8" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><g transform="translate(0 -13.8) rotate(40)"><path d="M0 -1V2.1" stroke="#a8682f" stroke-width=".8"/><rect x="-1.7" y="-2" width="3.4" height="1.4" rx=".3" fill="#5c6670"/></g>
+<g fill="#e0b987" stroke="#6b4526" stroke-width=".6"><circle cx="11.6" cy="-1.3" r="1.5"/><circle cx="14.6" cy="-1.3" r="1.5"/><circle cx="13.1" cy="-3.9" r="1.5"/></g>`;
+
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
   dojo: SCHOOL,
   shop: SHOP,
   mill: MILL,
+  bakery: BAKERY,
+  workshop: WORKSHOP,
   comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
@@ -72,12 +95,17 @@ const LABELS: Record<BuildingKind, Bilingual> = {
   dojo: strings.school,
   shop: strings.shop,
   mill: strings.mill,
+  bakery: strings.bakery,
+  workshop: strings.workshop,
   comingSoon: strings.buildingSoon,
 };
 
 const picture = (buildings: readonly Building[], leo: string) =>
   `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">${LAND}${buildings
-    .map(({ kind, spot }) => `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL})">${BUILDINGS[kind]}</g>`)
+    .map(
+      ({ kind, spot, scale = 1 }) =>
+        `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL * scale}) scale(${scale})">${BUILDINGS[kind]}</g>`,
+    )
     .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${leo}</div>`;
 
 export interface VillageView {

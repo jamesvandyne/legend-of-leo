@@ -29,12 +29,26 @@ export interface Progress {
   readonly gear: Gear;
   /** How well each of the Number Mill's wheels has been turned, by id. */
   readonly wheels: WheelResults;
+  /** How well each of the Word Bakery's words has been baked, by word. */
+  readonly words: WordResults;
+  /** How well each kanji has been built at the Kanji Workshop, by kanji. */
+  readonly built: BuiltResults;
 }
 
 /** A wheel with every paddle lit is finished. One finished with every first
  *  answer right is golden, and stays golden. */
 export type WheelResult = "finished" | "golden";
 export type WheelResults = Readonly<Record<string, WheelResult>>;
+
+/** A word made at the bakery is baked. One made on the first try, on any
+ *  visit, is golden, and stays golden. */
+export type WordResult = "baked" | "golden";
+export type WordResults = Readonly<Record<string, WordResult>>;
+
+/** A kanji made at the workshop is built. One made with no wrong part, on
+ *  any visit, is golden, and stays golden. */
+export type BuiltResult = "built" | "golden";
+export type BuiltResults = Readonly<Record<string, BuiltResult>>;
 
 /** The best a room has been played: the most stars, and the fastest win in
  *  whole seconds. They may come from different plays. */
@@ -51,11 +65,13 @@ const KEY = "legend-of-leo/progress";
 const OLD_KEY = "kanji-muncher/progress";
 /** Version 2 added records, version 3 the grades the Ink King was beaten
  *  with, version 4 the Kanji Book, version 5 what is new in it, version 6
- *  Leo's gear, and version 7 the Number Mill's wheels. Older saves load with none. */
-const VERSION = 7;
+ *  Leo's gear, version 7 the Number Mill's wheels, version 8 the Word
+ *  Bakery's loaves, and version 9 the Kanji Workshop's kanji. Older saves
+ *  load with none. */
+const VERSION = 9;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR, wheels: {} };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR, wheels: {}, words: {}, built: {} };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -80,7 +96,7 @@ function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
   const version = s.version as number;
-  if (![1, 2, 3, 4, 5, 6, VERSION].includes(version)) return null;
+  if (![1, 2, 3, 4, 5, 6, 7, 8, VERSION].includes(version)) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
@@ -97,6 +113,10 @@ function parse(saved: unknown): Progress | null {
   if (!gear) return null;
   const wheels = version >= 7 ? s.wheels : {};
   if (!isWheels(wheels)) return null;
+  const words = version >= 8 ? s.words : {};
+  if (!isWords(words)) return null;
+  const built = version >= 9 ? s.built : {};
+  if (!isBuilt(built)) return null;
   return {
     cleared: s.cleared as string[],
     grades: s.grades as number[],
@@ -107,6 +127,8 @@ function parse(saved: unknown): Progress | null {
     dojoNews,
     gear,
     wheels,
+    words,
+    built,
   };
 }
 
@@ -120,6 +142,16 @@ function isRecords(v: unknown): v is Record<string, RoomRecord> {
 function isWheels(v: unknown): v is WheelResults {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
   return Object.values(v).every((r) => r === "finished" || r === "golden");
+}
+
+function isWords(v: unknown): v is WordResults {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  return Object.values(v).every((r) => r === "baked" || r === "golden");
+}
+
+function isBuilt(v: unknown): v is BuiltResults {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  return Object.values(v).every((r) => r === "built" || r === "golden");
 }
 
 function isBook(v: unknown): v is KanjiBook {
@@ -188,6 +220,20 @@ export function recordInkKingWin(p: Progress, grades: readonly number[]): Progre
 export function recordWheel(p: Progress, wheelId: string, result: WheelResult): Progress {
   const old = p.wheels[wheelId];
   return old === result || old === "golden" ? p : { ...p, wheels: { ...p.wheels, [wheelId]: result } };
+}
+
+/** Progress after baking a word at the Word Bakery. A golden loaf never
+ *  turns back. Returns the same object if nothing changed. */
+export function recordWord(p: Progress, word: string, result: WordResult): Progress {
+  const old = p.words[word];
+  return old === result || old === "golden" ? p : { ...p, words: { ...p.words, [word]: result } };
+}
+
+/** Progress after building a kanji at the Kanji Workshop. A golden kanji
+ *  never turns back. Returns the same object if nothing changed. */
+export function recordBuilt(p: Progress, kanji: string, result: BuiltResult): Progress {
+  const old = p.built[kanji];
+  return old === result || old === "golden" ? p : { ...p, built: { ...p.built, [kanji]: result } };
 }
 
 /** Progress with news for the dojo and its book: these kanji were just found

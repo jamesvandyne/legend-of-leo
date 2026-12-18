@@ -377,6 +377,77 @@ body[data-area=mill]{min-height:100vh;background:#174a50 repeating-linear-gradie
 .sack.no{animation:sack-no .35s}
 @keyframes sack-yes{0%{transform:scale(.6)}65%{transform:scale(1.12)}}
 @keyframes sack-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* The Word Bakery: a warm brick room with a stone oven. The horse orders a
+   word, Leo puts two kanji buns in the oven, and loaves line the shelf. */
+body[data-area=bakery]{min-height:100vh;background:#7d3823 repeating-linear-gradient(0deg,#0000 0 22px,#642a19 22px 24px)}
+.bakery-sign{font-size:19px;background:#fdf6dc;color:#4a2f1c;padding:6px 20px;line-height:1.8;border:4px solid #c99a3b;border-radius:10px}
+#bakery .headed .b{font-size:14px;padding:4px 12px}
+#bakery .count{margin:4px 0;font-size:14px}
+#bakery .b.bake{display:block;margin:8px auto;padding:6px 28px;font-size:17px;line-height:1.5}
+#bakery .say .word{font-size:24px;margin-right:8px}
+#bakery button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+.order{display:flex;align-items:center;justify-content:center;margin:4px 0}
+.order .who{flex:none;width:92px;margin-right:12px}
+.order .who svg{display:block;width:100%}
+.wants{position:relative;background:#fff;color:#222;border-radius:14px;padding:6px 16px;line-height:1.5;font-weight:700}
+.wants b{display:block;font-size:30px;line-height:1.2}
+.wants::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:#fff}
+.oven{position:relative;width:250px;max-width:100%;height:150px;margin:8px auto 0}
+.oven>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.oven.no{animation:sack-no .35s}
+.mouth{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;align-items:flex-end}
+.slot{width:72px;height:72px;margin:0 5px;border-radius:50%;border:3px dashed #ffe0a8;padding:0;background:rgba(0,0,0,.2);color:#3a1a06;font-family:inherit;font-size:38px;font-weight:700;line-height:62px;cursor:pointer}
+.slot.bun{border-style:solid}
+.slot.fixed{border-color:#ffe45c}
+.slot[aria-disabled=true]{cursor:default}
+.bun{border:3px solid #a85f1c;background:radial-gradient(ellipse at 40% 24%,#ffe3a6 0,#f3b65c 50%,#d98a34);color:#3a1a06;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mouth .loaf{width:170px;height:80px;border-radius:44px 44px 18px 18px;font-size:40px;line-height:1.6;letter-spacing:.08em}
+.mouth .loaf rt{font-size:.36em;letter-spacing:0}
+.pop{animation:sack-yes .45s ease-out}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:10px;justify-items:center;padding:10px;background:#b9c0c4;border:3px solid #8b9499;border-radius:12px}
+.tray .bun{width:100%;max-width:96px;height:68px;border-radius:40px;padding:0;font-family:inherit;font-size:34px;line-height:1;cursor:pointer}
+.tray .bun[aria-disabled=true]{opacity:.35;cursor:default}
+.loaves{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:8px;margin:8px 0;padding:8px;border-bottom:8px solid #a9783f}
+.loaf{min-height:56px;border-radius:20px 20px 8px 8px;font-family:inherit;color:#3a1a06;cursor:pointer}
+.loaves .loaf{border:2px solid #a85f1c;background:radial-gradient(ellipse at 40% 24%,#ffe3a6 0,#f3b65c 50%,#d98a34)}
+.loaves .loaf b{font-size:22px;line-height:1.7}
+.loaves .loaf rt{font-size:.5em}
+.loaves .loaf.new{border:2px dashed #e7c9a8;border-radius:50%;background:rgba(0,0,0,.18)}
+.loaves .loaf.golden{border-color:#c99a3b;background:radial-gradient(ellipse at 40% 24%,#fff6c8 0,#ffd24a 50%,#e0a92a);box-shadow:0 0 8px 2px #ffe45c}
+@media (prefers-reduced-motion:reduce){.oven.no,.pop{animation:none}}
+/* The Kanji Workshop: a dark pegboard, a blue plan with a frame of gaps,
+   and wooden parts on a bench. The yellow gap also has a thicker, solid
+   border, so it isn't shown by colour alone. */
+body[data-area=workshop]{min-height:100vh;background:#38474b radial-gradient(circle,#1f2b2e 0,#1f2b2e 2px,transparent 2.6px) 0 0/20px 20px}
+.workshop-sign{font-size:17px;background:#fdf6dc;color:#4a2f1c;padding:6px 12px;line-height:1.8;border:4px solid #c99a3b;border-radius:10px}
+#workshop .headed .b{font-size:14px;padding:4px 12px}
+#workshop .count{margin:4px 0;font-size:14px}
+#workshop .b.go{display:block;margin:8px auto;padding:6px 28px;font-size:17px;line-height:1.5}
+#workshop .say .sum{font-size:22px;margin-right:8px;white-space:nowrap}
+#workshop button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)}
+.plan{display:flex;align-items:center;justify-content:space-between;max-width:360px;margin:4px auto;padding:14px;box-sizing:border-box;border:4px solid #e8f1f8;border-radius:4px;color:#fff;background-color:#1f5f99;background-image:linear-gradient(rgba(255,255,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.11) 1px,transparent 1px);background-size:17px 17px}
+.reads{flex:1 1 0;margin-right:12px;line-height:1.5}
+.reads b{display:block;font-size:30px;line-height:1.3}
+.reads .word{display:block;margin-top:4px;font-size:16px}
+.frame{position:relative;flex:none;width:150px;height:150px}
+.gap{position:absolute;box-sizing:border-box;border:3px dashed #cfe4f5;border-radius:6px}
+.gap.now{border:5px solid #ffe45c;background:rgba(255,228,92,.2)}
+.gap.done{border:3px solid #7a4a1f;background:#dba561}
+.gap.done{display:flex;align-items:center;justify-content:center;color:#2f1a08;font-weight:700;line-height:1}
+.whole{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;background:#dba561;border:3px solid #7a4a1f;box-sizing:border-box;color:#2f1a08;font-size:118px;font-weight:700;line-height:144px;text-align:center}
+.wood{border:3px solid #7a4a1f;border-radius:8px;background:#dba561 repeating-linear-gradient(176deg,transparent 0,transparent 9px,#c98f4a 9px,#c98f4a 11px);color:#2f1a08;font-family:inherit;font-weight:700;box-shadow:0 4px 0 #7a4a1f}
+.bench{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:10px;padding:12px 12px 16px;background:#8a5a30;border:3px solid #5f3a1b;border-radius:10px}
+.bench .wood{height:72px;padding:0;font-size:38px;line-height:1;cursor:pointer}
+.bench .wood[aria-disabled=true]{opacity:.45;cursor:default}
+.bench .wood.glow{box-shadow:0 0 12px 5px #ffe45c}
+.bench .wood.no{animation:sack-no .35s}
+.gap.pop,.whole.pop{animation:sack-yes .45s ease-out}
+.blocks{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:8px;margin:8px 0}
+.block{height:56px;border-radius:8px;font-family:inherit;font-size:30px;font-weight:700;color:#2f1a08;cursor:pointer;border:3px solid #7a4a1f;background:#dba561}
+.block.new{border:3px dashed #9fb3b8;background:transparent}
+.block.golden{border-color:#c99a3b;background:#ffd24a;box-shadow:0 0 8px 2px #ffe45c}
+@media (prefers-reduced-motion:reduce){.bench .wood.no,.gap.pop,.whole.pop{animation:none}}
 .millwheel{animation:millwheel 14s linear infinite}
 @keyframes millwheel{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.turn,.num,.spin .turn,.spin .num{transition:none}.sack.yes,.sack.no,.millwheel{animation:none}}
