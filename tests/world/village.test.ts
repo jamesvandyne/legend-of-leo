@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { canEnterBuilding, village } from "../../src/world/village";
 
 describe("village", () => {
-  it("has the school between the shop and the Number Mill", () => {
-    const across = [...village].sort((a, b) => a.spot.x - b.spot.x);
-    expect(across.map((b) => b.kind)).toEqual(["shop", "dojo", "mill"]);
+  it("has the school between the shop and the Number Mill at the back, and two to come in front", () => {
+    const across = (row: typeof village) => [...row].sort((a, b) => a.spot.x - b.spot.x).map((b) => b.id);
+    expect(across(village.filter((b) => b.spot.y < 60))).toEqual(["shop", "dojo", "mill"]);
+    expect(across(village.filter((b) => b.spot.y >= 60))).toEqual(["bakery", "workshop"]);
     expect(new Set(village.map((b) => b.id)).size).toBe(village.length);
   });
 

@@ -13,6 +13,8 @@ export interface Building {
   /** Where its label sits on the village picture, just below the building,
    *  as percentages of the picture's width and height. */
   spot: { x: number; y: number };
+  /** How big it is drawn, if not full size: the back row is further away. */
+  scale?: number;
 }
 
 /** The village's buildings, in order. */

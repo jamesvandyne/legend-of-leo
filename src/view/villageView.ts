@@ -6,13 +6,15 @@ import { canEnterBuilding, type Building, type BuildingKind } from "../world/vil
 import { DOT, markHtml, plain } from "./marks";
 
 // The village green, drawn on a 100 × 75 grid like the overworld: sheep on the
-// hills behind, a duck pond and a well, and sand paths from the rose arch at
-// the bottom to the buildings.
+// hills behind, a stream down the right for the mill's wheel, sand paths from
+// the rose arch at the bottom to a back row and a front row of buildings, and
+// a duck pond and a well between the rows.
 const LAND = `<rect width="100" height="75" fill="#74b253"/><rect width="100" height="20" fill="#a9dcf2"/><g fill="#fff" opacity=".85"><ellipse cx="17" cy="6" rx="6" ry="1.7"/><ellipse cx="21" cy="4.8" rx="4" ry="1.8"/><ellipse cx="82" cy="5" rx="6" ry="1.6"/></g><path d="M0 17Q14 8 30 15Q46 7 62 15Q80 7 100 16V24H0Z" fill="#8cc068"/><path d="M0 21Q25 13 48 20Q75 14 100 20V26H0Z" fill="#74b253"/><g transform="translate(27 18.6)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(73 18.4)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(79 20)"><path d="M-1.3 0V2M1.2 0V2" stroke="#3a3430" stroke-width=".5"/><ellipse rx="2.4" ry="1.5" fill="#fbf7ea"/><circle cx="2.3" cy="-.5" r=".85" fill="#3a3430"/></g><g transform="translate(3 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(97 30) scale(1)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(33 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g><g transform="translate(68 30) scale(0.8)"><rect x="-.8" y="-5" width="1.6" height="5" fill="#6b4526"/><circle cx="-2.6" cy="-6.6" r="3" fill="#2f6b3a"/><circle cx="2.6" cy="-6.4" r="3" fill="#2f6b3a"/><circle cy="-9" r="3.7" fill="#3c8048"/></g>
-<path d="M50 75Q47 62 50 41M17 42Q28 58 49 56Q72 58 83 42" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-<ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/>
-<g transform="translate(83 64)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
-<circle cx="30" cy="64" r=".8" fill="#ffe173"/><circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="90" cy="71" r=".8" fill="#ffe173"/><circle cx="94" cy="69" r=".8" fill="#ffe173"/><circle cx="69" cy="61" r=".8" fill="#ffe173"/>`;
+<path d="M93 23Q86 30 92 38Q99 46 93 56Q88 66 96 76" stroke="#4f9ec4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M93 23Q86 30 92 38Q99 46 93 56Q88 66 96 76" stroke="#6bb8dc" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+<path d="M50 75Q47 62 50 34M17 33Q30 46 49 44Q66 46 79 34" stroke="#dcc08a" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M22 59Q34 56 47 57M76 59Q65 56 53 57" stroke="#dcc08a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g transform="translate(31 49.5) scale(.6) translate(-17 -61)"><ellipse cx="17" cy="61" rx="11" ry="5" fill="#4f9ec4"/><ellipse cx="17" cy="60.4" rx="9.5" ry="3.8" fill="#6bb8dc"/><g fill="#fff"><ellipse cx="14" cy="60" rx="1.7" ry="1"/><circle cx="15.5" cy="58.8" r=".8"/><ellipse cx="20" cy="61.5" rx="1.5" ry=".9"/><circle cx="18.7" cy="60.4" r=".7"/></g><path d="M16.1 58.8H17.2M18 60.4H17" stroke="#e8902a" stroke-width=".6"/></g>
+<g transform="translate(66 51.5) scale(.75)"><path d="M-4 -3V-9M4 -3V-9" stroke="#6b4526" stroke-width="1"/><path d="M-6 -8.4L0 -13L6 -8.4Z" fill="#8a4a2e"/><rect x="-5" y="-3.6" width="10" height="5" rx="1" fill="#9a9488"/><path d="M-5 -1.2H5M-2 -3.6V-1.2M2 -3.6V-1.2M0 -1.2V1.4" stroke="#777065" stroke-width=".5"/><ellipse cy="-3.6" rx="5" ry="1.1" fill="#4a5c6b"/><path d="M0 -9V-4.6" stroke="#3a3430" stroke-width=".4"/></g>
+<circle cx="6" cy="70" r=".8" fill="#ffe173"/><circle cx="10" cy="72" r=".8" fill="#ffe173"/><circle cx="40" cy="51" r=".8" fill="#ffe173"/><circle cx="60" cy="52" r=".8" fill="#ffe173"/><circle cx="84" cy="70" r=".8" fill="#ffe173"/>`;
 
 const ROSE_ARCH = `<g fill="none" stroke="#f1e6cd" stroke-width="1.2"><path d="M24 66H39M24 69.4H39M61 66H76M61 69.4H76"/><path d="M26 64V72M30 64V72M34 64V72M66 64V72M70 64V72M74 64V72"/></g>
 <path d="M40.5 73V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V73" fill="none" stroke="#7a5230" stroke-width="2"/><path d="M40.5 69V61Q40.5 56.4 50 56.4Q59.5 56.4 59.5 61V69" fill="none" stroke="#3c8048" stroke-width="2.8" stroke-dasharray="2.4 1.3" stroke-linecap="round"/>
@@ -77,7 +79,10 @@ const LABELS: Record<BuildingKind, Bilingual> = {
 
 const picture = (buildings: readonly Building[], leo: string) =>
   `<svg class="land" viewBox="0 0 100 75" aria-hidden="true">${LAND}${buildings
-    .map(({ kind, spot }) => `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL})">${BUILDINGS[kind]}</g>`)
+    .map(
+      ({ kind, spot, scale = 1 }) =>
+        `<g transform="translate(${spot.x} ${spot.y * 0.75 - ABOVE_LABEL * scale}) scale(${scale})">${BUILDINGS[kind]}</g>`,
+    )
     .join("")}${ROSE_ARCH}</svg><div class="visitor" aria-hidden="true">${leo}</div>`;
 
 export interface VillageView {
