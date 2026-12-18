@@ -59,11 +59,22 @@ const MILL = `<g transform="translate(-1.8 0)"><path d="M2 -1H20V3.4Q10 5 3 2.4Z
   .map((turn) => `<path d="M0 0V-7M-1.4 -7H1.4" transform="rotate(${turn})" stroke-width=".9"/>`)
   .join("")}</g><circle r="1.2" fill="#4a2f1c"/></g></g></g>`;
 
+/** The Word Bakery: a thatched shop with smoke from its brick chimney, loaves
+ *  in the window, a round brick oven at its side and a loaf on its sign. */
+const BAKERY = `<g fill="#fff" opacity=".85"><circle cx="-7.6" cy="-25.6" r="1.3"/><circle cx="-6" cy="-28" r="1.8"/><circle cx="-3.4" cy="-30.4" r="2.2"/></g>
+<rect x="-10" y="-23" width="5" height="15" fill="#b5583a"/><path d="M-10 -20.5H-5M-10 -18H-5M-10 -15.5H-5M-7.5 -23V-20.5M-8.8 -20.5V-18M-6.2 -20.5V-18M-7.5 -18V-15.5" stroke="#8a3d26" stroke-width=".4"/><rect x="-10.6" y="-24" width="6.2" height="1.5" fill="#8a3d26"/>
+<path d="M8 0V-3.6Q8 -7.6 12 -7.6Q16 -7.6 16 -3.6V0Z" fill="#b5583a"/><path d="M8 -2.4H16M8.4 -5H15.6M10.4 -7V-5M13.6 -7V-5" stroke="#8a3d26" stroke-width=".4"/><path d="M10 0V-2.2Q10 -4.4 12 -4.4Q14 -4.4 14 -2.2V0Z" fill="#3a1408"/><path d="M10.8 0Q10.6 -2 12 -3.2Q13.4 -2 13.2 0Z" fill="#ff9d2e"/>
+<rect x="-10" y="-10" width="19" height="10" fill="#fae3bb"/><path d="M-9.5 -10V0M8.5 -10V0M2.8 -10V0" stroke="#4a2f1c" stroke-width="1"/>
+<path d="M3.9 0V-5Q3.9 -7.2 5.8 -7.2Q7.7 -7.2 7.7 -5V0Z" fill="#3f7a5a" stroke="#4a2f1c" stroke-width=".5"/><path d="M3.9 -3.2H7.7" stroke="#4a2f1c" stroke-width=".5"/>
+<rect x="-8.2" y="-7.6" width="9.8" height="6" fill="#ffe9b0" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8 -4.7H1.4" stroke="#7a4a24" stroke-width=".6"/><g fill="#d98a34" stroke="#8a4a14" stroke-width=".3"><ellipse cx="-6" cy="-5.8" rx="1.4" ry=".9"/><ellipse cx="-3" cy="-5.8" rx="1.2" ry=".9"/><ellipse cx="-.2" cy="-5.8" rx="1.2" ry=".9"/><rect x="-7.4" y="-3.6" width="3.8" height="1.7" rx=".8"/><rect x="-2.8" y="-3.6" width="3.8" height="1.7" rx=".8"/></g><path d="M-8.8 -1.3H2.2" stroke="#7a4a24" stroke-width="1"/><path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>
+<circle cy="-13.6" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-2 -12.4V-13.6Q-2 -15 0 -15Q2 -15 2 -13.6V-12.4Z" fill="#d98a34" stroke="#8a4a14" stroke-width=".4"/><path d="M-.9 -14.5L-.5 -13.4M.4 -14.6L.8 -13.5" stroke="#8a4a14" stroke-width=".4"/>`;
+
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
   dojo: SCHOOL,
   shop: SHOP,
   mill: MILL,
+  bakery: BAKERY,
   comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
@@ -74,6 +85,7 @@ const LABELS: Record<BuildingKind, Bilingual> = {
   dojo: strings.school,
   shop: strings.shop,
   mill: strings.mill,
+  bakery: strings.bakery,
   comingSoon: strings.buildingSoon,
 };
 

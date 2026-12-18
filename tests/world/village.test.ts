@@ -10,7 +10,7 @@ describe("village", () => {
   });
 
   it("lets every building be entered, but not one still to be built", () => {
-    expect(village.filter(canEnterBuilding).map((b) => b.id)).toEqual(["shop", "dojo", "mill"]);
+    expect(village.filter(canEnterBuilding).map((b) => b.id)).toEqual(["shop", "dojo", "mill", "bakery"]);
     expect(canEnterBuilding({ ...village[0], kind: "comingSoon" })).toBe(false);
   });
 });

@@ -27,7 +27,9 @@ export type CueName =
   /** Coins traded for a piece of gear at the shop. */
   | "trade"
   /** A wheel at the Number Mill finished, and spun round in the water. */
-  | "splash";
+  | "splash"
+  /** A word came out of the Word Bakery's oven. */
+  | "bake";
 
 export interface Cue {
   readonly name: CueName;

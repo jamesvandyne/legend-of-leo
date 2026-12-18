@@ -154,6 +154,15 @@ function effect(cue: Cue): Sfx {
         ],
         tones: run("triangle", [[G5, 0.1], [C6, 0.1], [E6, 0.1], [G6, 0.35]], 0.7, 0.5),
       };
+    case "bake":
+      // The oven door, a warm whoosh, then a bright "ding!".
+      return {
+        noises: [{ at: 0, dur: 0.35, gain: 0.4, from: 300, to: 1200 }],
+        tones: [
+          ...run("triangle", [[C5, 0.08], [E5, 0.08], [G5, 0.12]], 0.7, 0.2),
+          ...run("square", [[C7, 0.05], [G6, 0.3]], 0.25, 0.5),
+        ],
+      };
     case "newBest":
       return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
   }

@@ -5,6 +5,19 @@
 import "./polyfills";
 import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
+import {
+  allGolden as allLoavesGolden,
+  bake,
+  bakeryGrade,
+  currentWord,
+  isFinished as isBakingFinished,
+  isFull,
+  newBakeryRound,
+  nextOrder,
+  placeBun,
+  takeBack,
+  type BakeryRound,
+} from "./app/bakeryRound";
 import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
@@ -32,6 +45,7 @@ import {
 import { dojoRoom } from "./content/dojo";
 import { bookKanji, taughtReadings } from "./content/kanji";
 import { fact, KIND_TEXT, paddleNumbers, wheelsFor, WHEEL_KINDS, wrongSack, type Wheel } from "./content/mill";
+import { wordGrades, wordReading, wordsByGrade, type BakeResult } from "./content/words";
 import {
   bossConfig,
   changeTwist,
@@ -54,8 +68,9 @@ import { cuesFor, type Cue } from "./sound/cues";
 import { phaseTrackFor, trackFor } from "./sound/music";
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./sound/settings";
 import { createSound } from "./sound/synth";
-import { inline, type Bilingual } from "./text";
+import { concat, inline, text, type Bilingual } from "./text";
 import { placeName, regionText, strings } from "./text/strings";
+import { createBakeryView, type OrderShown } from "./view/bakeryView";
 import { createBookView } from "./view/bookView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
@@ -106,13 +121,14 @@ import {
   recordInkKingWin,
   recordWheel,
   recordWin as recordWinIn,
+  recordWord,
   saveProgress,
   seeKanji,
   type Progress,
 } from "./world/progress";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -130,6 +146,10 @@ const DOJO_ROUND = 10;
 const DOJO_NEXT_MS = 900;
 /** How long a right answer at the mill stays up before the next question. */
 const MILL_NEXT_MS = 1500;
+/** How long two buns sit in the oven before they bake. */
+const BAKE_MS = 500;
+/** How long a fresh loaf stays up before the next order. */
+const BAKERY_NEXT_MS = 2000;
 
 const storage = (() => {
   try {
@@ -172,6 +192,11 @@ const millRounds = new Map<string, MillRound>();
 /** The wheel being turned at the mill, or null elsewhere. */
 let millRound: MillRound | null = null;
 let millTimer: ReturnType<typeof setTimeout> | undefined;
+/** The orders being baked at the bakery, or null elsewhere. */
+let bakeryRound: BakeryRound | null = null;
+/** The loaves as they stood when the round began, to tell a new seal. */
+let loavesBefore: Progress["words"] = {};
+let bakeryTimer: ReturnType<typeof setTimeout> | undefined;
 /** Whether free play is paused: the clock stops and the room takes no input. */
 let paused = false;
 /** The answers munched this room, by question, for the end panel. */
@@ -224,6 +249,12 @@ const shopView = createShopView($("shoppage"), {
     return gear;
   },
 });
+const bakeryView = createBakeryView($("bakerypage"), {
+  shelf: (grade) => openBakery(grade),
+  bakeFive: (grade) => startBaking(grade),
+  bun: tapBun,
+  slot: tapSlot,
+});
 const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
@@ -270,9 +301,12 @@ function showScene(next: Scene) {
   clearTimeout(dojoTimer);
   clearTimeout(millTimer);
   millRound = null;
+  clearTimeout(bakeryTimer);
+  bakeryRound = null;
   $("book").hidden = next !== "book";
   $("shop").hidden = next !== "shop";
   $("mill").hidden = next !== "mill";
+  $("bakery").hidden = next !== "bakery";
   if (next !== "room") {
     dojo = null;
     setArea(null);
@@ -435,6 +469,124 @@ function enterBuilding(building: Building) {
   if (building.kind === "dojo") openBook();
   if (building.kind === "shop") openShop();
   if (building.kind === "mill") openMill();
+  if (building.kind === "bakery") openBakery();
+}
+
+/** Open the bakery's shelf of a grade's loaves: the one asked for, or the
+ *  one the selected grades start from. */
+function openBakery(grade = bakeryGrade(grades, wordGrades)) {
+  showBakery();
+  $("bakery-shelf").hidden = true;
+  sound.play({ name: "select" });
+  const words = wordsByGrade[grade];
+  bakeryView.showShelf(wordGrades, grade, words, progress.words, allLoavesGolden(words, progress.words));
+}
+
+function showBakery() {
+  showScene("bakery");
+  setArea("bakery");
+  sound.music("map");
+  window.scrollTo(0, 0);
+}
+
+/** An order as the bakery draws it. */
+const onOrder = (round: BakeryRound): OrderShown => ({
+  word: currentWord(round),
+  n: round.at + 1,
+  total: round.orders.length,
+  tray: round.tray,
+  placed: round.placed,
+  helped: round.helped,
+});
+
+/** Start five orders from a grade. */
+function startBaking(grade: number) {
+  showBakery();
+  $("bakery-shelf").hidden = false;
+  sound.play({ name: "start" });
+  loavesBefore = progress.words;
+  bakeryRound = newBakeryRound(grade, progress.words, rng);
+  bakeryView.showOrder(onOrder(bakeryRound));
+}
+
+/** Whether the bakery is waiting on the oven or a fresh loaf. */
+const ovenBusy = () => !bakeryRound || bakeryRound.baked || isFull(bakeryRound);
+
+function tapBun(bun: string) {
+  if (ovenBusy()) return;
+  const round = placeBun(bakeryRound!, bun);
+  if (round === bakeryRound) return;
+  bakeryRound = round;
+  sound.play({ name: "select" });
+  bakeryView.update(onOrder(round));
+  if (isFull(round)) bakeryTimer = setTimeout(bakeBuns, BAKE_MS);
+}
+
+function tapSlot(place: number) {
+  if (ovenBusy()) return;
+  const round = takeBack(bakeryRound!, place);
+  if (round === bakeryRound) return;
+  bakeryRound = round;
+  sound.play({ name: "select" });
+  bakeryView.update(onOrder(round));
+}
+
+/** What the bubble says after buns that are not the word, and then that
+ *  the first bun was placed, when it just was. */
+function missMessage(result: BakeResult, helpedNow: boolean): Bilingual {
+  const said =
+    result.kind === "swapped"
+      ? strings.swapBuns
+      : result.kind === "other"
+        ? strings.otherWord(result.word.word, wordReading(result.word), result.word.en, result.swapped)
+        : strings.notThatWord;
+  if (!helpedNow) return said;
+  const help = strings.firstBunHelp;
+  return { en: concat(said.en, text` `, help.en), ja: concat(said.ja, help.ja) };
+}
+
+function bakeBuns() {
+  if (!bakeryRound) return;
+  const wasHelped = bakeryRound.helped;
+  const { round, result } = bake(bakeryRound);
+  bakeryRound = round;
+  if (result.kind !== "right") {
+    sound.play({ name: "wrong" });
+    // The help is said once, when it comes.
+    return bakeryView.missed(onOrder(round), missMessage(result, round.helped && !wasHelped));
+  }
+  sound.play({ name: "bake" });
+  // Saved at once, so leaving before the panel opens keeps it.
+  keep(recordWord(progress, currentWord(round).word, round.results.at(-1)!));
+  bakeryView.baked(onOrder(round));
+  bakeryTimer = setTimeout(() => {
+    if (isBakingFinished(round)) return showBakeryEnd(round);
+    bakeryRound = nextOrder(round, rng);
+    bakeryView.showOrder(onOrder(bakeryRound));
+  }, BAKERY_NEXT_MS);
+}
+
+/** Open the panel after the last order of a round. */
+function showBakeryEnd(round: BakeryRound) {
+  const words = wordsByGrade[round.grade];
+  const sealed = allLoavesGolden(words, progress.words) && !allLoavesGolden(words, loavesBefore);
+  const allFirstTry = round.results.every((r) => r === "golden");
+  const munched = round.orders.map((w, i) => ({
+    cell: w.word,
+    right: round.results[i] === "golden",
+    note: `${wordReading(w)}: ${w.en}`,
+  }));
+  panel.show({
+    won: true,
+    title: strings.ordersDone,
+    lines: [allFirstTry ? strings.everyLoafFirstTry : strings.goldenHow, ...(sealed ? [strings.bakerySeal(round.grade)] : [])],
+    answers: [{ rule: strings.todaysOrders, munched, left: [] }],
+    buttons: [
+      { label: strings.bakeFive, onPress: () => startBaking(round.grade) },
+      { label: strings.shelf, onPress: () => openBakery(round.grade) },
+      { label: strings.village, onPress: () => openVillage("bakery") },
+    ],
+  });
 }
 
 /** Open the village's gear shop. */
@@ -883,6 +1035,8 @@ onButton("toworld", () => openWorld());
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
 onButton("mill-village", () => openVillage("mill"));
+onButton("bakery-shelf", () => openBakery(bakeryRound?.grade));
+onButton("bakery-village", () => openVillage("bakery"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
