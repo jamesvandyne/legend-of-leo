@@ -25,8 +25,8 @@ const all = Object.values(buildsByGrade).flat();
 const build = (k: string) => all.find((b) => b.kanji === k)!;
 
 describe("the workshop's kanji", () => {
-  it("has kanji for grades 1 to 3", () => {
-    expect(partGrades).toEqual([1, 2, 3]);
+  it("has kanji for every grade", () => {
+    expect(partGrades).toEqual([1, 2, 3, 4, 5, 6]);
     expect(buildsByGrade[1].length).toBeGreaterThanOrEqual(5);
   });
 
@@ -42,7 +42,7 @@ describe("the workshop's kanji", () => {
   it("lists the kanji of the selected grades, lowest grade first", () => {
     expect(buildsFor([2, 1])).toEqual([...buildsByGrade[1], ...buildsByGrade[2]]);
     expect(buildsFor([2]).every((b) => b.grade === 2)).toBe(true);
-    expect(buildsFor([5])).toEqual([]);
+    expect(buildsFor([7])).toEqual([]);
   });
 });
 

@@ -35,3 +35,13 @@ split is where a kanji came from.
   picked from the grade's two-part kanji whose parts a child can see, mostly
   kanji they know or common shapes (氵 扌 艹 竹 彳); kanji with parts such as
   艮 or 㐬 were left out.
+- **cjkvi-ids**, the same way, on 2026-12-19, for grades 4 (37 kanji), 5
+  (37) and 6 (35): every split matches. Kanji with odd parts (士 as 十 over
+  一) or with no taught reading (阪, 茨) were left out. Four kanji use another
+  taught reading than the first one tried, because that one is marked
+  `later`: 好 このむ, 試 こころみる, 牧 ぼく and 技 ぎ. 河 is read か (河口) so
+  it isn't confused with 川.
+- **JMdict** (through jisho.org), on 2026-12-19, for the example words of
+  grades 4 to 6 that are dictionary words: all 49 are there with their
+  readings. 胃袋 is written 胃ぶくろ, since 袋 isn't taught in elementary
+  school. Phrases such as 薬が□く were not looked up.

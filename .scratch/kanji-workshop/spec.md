@@ -1,6 +1,6 @@
 # The Kanji Workshop (漢字の工作室, かんじのこうさくしつ)
 
-Status: proposed on 2026-12-18, built on 2026-12-19 with grades 1 and 2, and grade 3 added the same day. Not playtested.
+Status: proposed on 2026-12-18, built on 2026-12-19 with grades 1 and 2, and grades 3 to 6 added the same day. Not playtested.
 
 A plan shows a kanji's reading and empty gaps. Leo fits wooden parts into the gaps to build the kanji. It teaches how kanji are put together, which is a first step to writing them.
 
