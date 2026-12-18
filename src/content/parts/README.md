@@ -30,3 +30,8 @@ split is where a kanji came from.
   and 2 matches its Japanese form: ⿰ is `side`, ⿱ is `stack`, ⿴ is `box`,
   and 森 is ⿱木林, which is `tri`. 糸 is used for the thread part of 絵 and 細,
   as in Japanese, rather than the Chinese 糹.
+- **cjkvi-ids**, the same way, on 2026-12-19, for grade 3's 38 kanji: every
+  split matches. 品 is ⿱口吅, so it is `tri` (口 above 口 口). They were
+  picked from the grade's two-part kanji whose parts a child can see, mostly
+  kanji they know or common shapes (氵 扌 艹 竹 彳); kanji with parts such as
+  艮 or 㐬 were left out.
