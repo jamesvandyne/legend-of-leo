@@ -30,7 +30,13 @@ as too hard for the age.
 
 ## Sources
 
-**Not checked in a dictionary yet.** The readings and meanings come from
-common knowledge and were checked by script against the kanji data only
-(2026-12-19). Each should be looked up before kids play it, for example in
-デジタル大辞泉 or 明鏡国語辞典, and the source noted here.
+- **JMdict** (the Electronic Dictionary Research and Development Group's
+  Japanese–English dictionary), through jisho.org's search, on 2026-12-19:
+  every grade 1 word's reading matches its JMdict entry, and its meaning
+  follows the entry's English. Three were changed to fit it better: 青虫
+  (a green caterpillar, JMdict "cabbageworm"), 花見 (looking at cherry
+  blossoms) and 竹林 (a bamboo grove). Several words have other readings in
+  JMdict (竹林 たけばやし, 早口 はやぐち, 大雨 たいう, 夕日 せきじつ, 水田 みずた);
+  the game asks for the common one listed here.
+
+Add a word only after looking it up, and note here where.
