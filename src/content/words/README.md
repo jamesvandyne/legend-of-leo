@@ -38,5 +38,10 @@ as too hard for the age.
   blossoms) and 竹林 (a bamboo grove). Several words have other readings in
   JMdict (竹林 たけばやし, 早口 はやぐち, 大雨 たいう, 夕日 せきじつ, 水田 みずた);
   the game asks for the common one listed here.
+- **JMdict**, the same way, on 2026-12-19, for grade 2's 36 words: every
+  reading matches. Three meanings were changed to fit the dictionary: 兄弟
+  (brothers and sisters), 外国 (a foreign country) and 親友 (a close friend).
+  JMdict doesn't mark 人魚, 子馬, 竹馬, 春風, 雨雲 and 雪山 as common words,
+  but they are familiar from children's stories and play.
 
 Add a word only after looking it up, and note here where.

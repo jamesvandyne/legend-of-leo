@@ -1,6 +1,6 @@
 # The Word Bakery (ことばのパン屋, ことばのパンや)
 
-Status: proposed on 2026-12-18, built on 2026-12-19 with grade 1 words only. Not playtested.
+Status: proposed on 2026-12-18, built on 2026-12-19 with grade 1 words, and grade 2 words added the same day. Not playtested.
 
 A villager orders a word by its reading. Leo picks two kanji buns, in order, and bakes them into it. The game teaches readings of single kanji; this puts them into real words.
 
@@ -97,6 +97,6 @@ As in the rooms, a distractor must never also be correct.
 
 ## To decide
 
-1. **How many grades at first?** Built with grade 1 only (30 words), as grade 2 has no word list yet. Grade 2 is next.
+1. **How many grades at first?** Grades 1 and 2 (30 and 36 words), as recommended. The rest once kids have tried it.
 2. ~~**Where does it go?**~~ Decided on 2026-12-19: the front row, left of the rose arch, by the pond, in layout C of `../village/five-buildings.html`.
 3. **Should golden loaves earn anything?** Built with no reward, as recommended. The Gear Shop's prices are set around mastered kanji.
