@@ -47,5 +47,11 @@ as too hard for the age.
   reading matches. Two meanings were changed to fit the dictionary: 虫歯 (a
   cavity) and 洋服 (Western-style clothes). JMdict doesn't mark 筆箱, 花畑
   and 大波 as common words, but children use all three.
+- **JMdict**, the same way, on 2026-12-19, for grades 4 (35 words), 5 (33)
+  and 6 (34): every reading matches. Six meanings were changed to fit the
+  dictionary: 卒業 (graduation), 牧場 (a ranch), 銀河 (the Milky Way), 夢中
+  (being absorbed in something), 鉄棒 (a horizontal bar) and 空腹 (an empty
+  stomach). 笑顔, 布団 and 素敵 were left out: they use readings not taught
+  in elementary school (笑 え, 団 とん, 素 す).
 
 Add a word only after looking it up, and note here where.
