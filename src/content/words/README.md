@@ -43,5 +43,9 @@ as too hard for the age.
   (brothers and sisters), 外国 (a foreign country) and 親友 (a close friend).
   JMdict doesn't mark 人魚, 子馬, 竹馬, 春風, 雨雲 and 雪山 as common words,
   but they are familiar from children's stories and play.
+- **JMdict**, the same way, on 2026-12-19, for grade 3's 38 words: every
+  reading matches. Two meanings were changed to fit the dictionary: 虫歯 (a
+  cavity) and 洋服 (Western-style clothes). JMdict doesn't mark 筆箱, 花畑
+  and 大波 as common words, but children use all three.
 
 Add a word only after looking it up, and note here where.
