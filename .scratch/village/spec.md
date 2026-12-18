@@ -2,6 +2,8 @@
 
 > **Look changed later:** the Village is now an English village green and the dojo is the **Kanji School** (漢字の学校), option A of `medieval-options.html`. Where this file describes the torii gate, the dojo or the scroll, that look has been replaced; how everything works is unchanged.
 
+> **Five buildings (2026-12-19):** to fit the Word Bakery and the Kanji Workshop, the user chose layout C of `five-buildings.html` (made by `five-buildings.gen.mjs`): the shop, school and mill move up the hill as a back row at 85% size, a stream comes down the hill on the right through the mill's wheel, and the bakery (left) and the workshop (right, on the stream's bank) stand in a front row either side of the rose arch, with the pond and the well between the rows. Not built yet.
+
 A calm hub on the world map, with no fighting and no quest progress. Its first building is the Kanji Book Dojo, where a child sees every grade's kanji and how well Leo knows each one.
 
 Designed with the user on 2026-12-12, without knowing that `origin/main` already had a Kanji Book and Dojo (merged 2026-12-08). The user then chose to keep **the published book**, so:
