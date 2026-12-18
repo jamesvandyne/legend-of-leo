@@ -1,0 +1,22 @@
+{
+  "明": {"layout": "side", "parts": ["日", "月"], "reading": "あかるい", "en": "bright"},
+  "時": {"layout": "side", "parts": ["日", "寺"], "reading": "とき", "en": "time"},
+  "話": {"layout": "side", "parts": ["言", "舌"], "reading": "はなす", "en": "to talk", "word": "□し合う", "wordReading": "はなしあう"},
+  "読": {"layout": "side", "parts": ["言", "売"], "reading": "よむ", "en": "to read"},
+  "計": {"layout": "side", "parts": ["言", "十"], "reading": "はかる", "en": "to measure", "word": "時間を□る", "wordReading": "じかんをはかる"},
+  "記": {"layout": "side", "parts": ["言", "己"], "reading": "き", "en": "to write down", "word": "日□", "wordReading": "にっき"},
+  "海": {"layout": "side", "parts": ["氵", "毎"], "reading": "うみ", "en": "the sea"},
+  "星": {"layout": "stack", "parts": ["日", "生"], "reading": "ほし", "en": "a star"},
+  "晴": {"layout": "side", "parts": ["日", "青"], "reading": "はれる", "en": "to clear up"},
+  "雲": {"layout": "stack", "parts": ["雨", "云"], "reading": "くも", "en": "a cloud"},
+  "絵": {"layout": "side", "parts": ["糸", "会"], "reading": "え", "en": "a picture", "word": "□本", "wordReading": "えほん"},
+  "細": {"layout": "side", "parts": ["糸", "田"], "reading": "ほそい", "en": "thin"},
+  "岩": {"layout": "stack", "parts": ["山", "石"], "reading": "いわ", "en": "a rock"},
+  "秋": {"layout": "side", "parts": ["禾", "火"], "reading": "あき", "en": "autumn"},
+  "答": {"layout": "stack", "parts": ["竹", "合"], "reading": "こたえ", "en": "an answer"},
+  "国": {"layout": "box", "parts": ["囗", "玉"], "reading": "くに", "en": "a country"},
+  "回": {"layout": "box", "parts": ["囗", "口"], "reading": "まわる", "en": "to turn"},
+  "思": {"layout": "stack", "parts": ["田", "心"], "reading": "おもう", "en": "to think"},
+  "鳴": {"layout": "side", "parts": ["口", "鳥"], "reading": "なく", "en": "to sing, of a bird", "word": "鳥が□く", "wordReading": "とりがなく"},
+  "姉": {"layout": "side", "parts": ["女", "市"], "reading": "あね", "en": "an older sister"}
+}

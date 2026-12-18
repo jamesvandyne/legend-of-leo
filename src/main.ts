@@ -19,6 +19,15 @@ import {
   type BakeryRound,
 } from "./app/bakeryRound";
 import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
+import {
+  currentBuild,
+  glowingPart,
+  isFinished as isBuildingFinished,
+  newWorkshopRound,
+  nextPlan,
+  tapPart,
+  type WorkshopRound,
+} from "./app/workshopRound";
 import { endChoices, nextRoute, type EndChoice, type Route } from "./app/flow";
 import { ALL_GRADES, toggleGrade } from "./app/grades";
 import {
@@ -45,6 +54,7 @@ import {
 import { dojoRoom } from "./content/dojo";
 import { bookKanji, taughtReadings } from "./content/kanji";
 import { fact, KIND_TEXT, paddleNumbers, wheelsFor, WHEEL_KINDS, wrongSack, type Wheel } from "./content/mill";
+import { buildsFor } from "./content/parts";
 import { wordGrades, wordReading, wordsByGrade, type BakeResult } from "./content/words";
 import {
   bossConfig,
@@ -72,6 +82,7 @@ import { concat, inline, text, type Bilingual } from "./text";
 import { placeName, regionText, strings } from "./text/strings";
 import { createBakeryView, type OrderShown } from "./view/bakeryView";
 import { createBookView } from "./view/bookView";
+import { createWorkshopView, formula, type PlanShown } from "./view/workshopView";
 import { createEndPanel, type Score } from "./view/endPanel";
 import { createGradePicker } from "./view/gradePicker";
 import { leoSvg } from "./view/leo";
@@ -119,6 +130,7 @@ import {
   loadProgress,
   recordFound,
   recordInkKingWin,
+  recordBuilt,
   recordWheel,
   recordWin as recordWinIn,
   recordWord,
@@ -128,7 +140,7 @@ import {
 } from "./world/progress";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -150,6 +162,8 @@ const MILL_NEXT_MS = 1500;
 const BAKE_MS = 500;
 /** How long a fresh loaf stays up before the next order. */
 const BAKERY_NEXT_MS = 2000;
+/** How long a finished kanji stays up before the next plan. */
+const WORKSHOP_NEXT_MS = 2000;
 
 const storage = (() => {
   try {
@@ -197,6 +211,9 @@ let bakeryRound: BakeryRound | null = null;
 /** The loaves as they stood when the round began, to tell a new seal. */
 let loavesBefore: Progress["words"] = {};
 let bakeryTimer: ReturnType<typeof setTimeout> | undefined;
+/** The kanji being built at the workshop, or null elsewhere. */
+let workshopRound: WorkshopRound | null = null;
+let workshopTimer: ReturnType<typeof setTimeout> | undefined;
 /** Whether free play is paused: the clock stops and the room takes no input. */
 let paused = false;
 /** The answers munched this room, by question, for the end panel. */
@@ -255,6 +272,7 @@ const bakeryView = createBakeryView($("bakerypage"), {
   bun: tapBun,
   slot: tapSlot,
 });
+const workshopView = createWorkshopView($("workshoppage"), { buildFive: () => startBuilding(), part: tapWorkshopPart });
 const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
@@ -303,10 +321,13 @@ function showScene(next: Scene) {
   millRound = null;
   clearTimeout(bakeryTimer);
   bakeryRound = null;
+  clearTimeout(workshopTimer);
+  workshopRound = null;
   $("book").hidden = next !== "book";
   $("shop").hidden = next !== "shop";
   $("mill").hidden = next !== "mill";
   $("bakery").hidden = next !== "bakery";
+  $("workshop").hidden = next !== "workshop";
   if (next !== "room") {
     dojo = null;
     setArea(null);
@@ -470,6 +491,93 @@ function enterBuilding(building: Building) {
   if (building.kind === "shop") openShop();
   if (building.kind === "mill") openMill();
   if (building.kind === "bakery") openBakery();
+  if (building.kind === "workshop") openWorkshop();
+}
+
+/** The kanji the workshop builds: those of the selected grades, or with
+ *  none there, every one up to the highest selected grade. */
+function workshopBuilds() {
+  const chosen = buildsFor(grades);
+  return chosen.length ? chosen : buildsFor(ALL_GRADES.filter((g) => g <= Math.max(...grades)));
+}
+
+/** Open the workshop's shelf. */
+function openWorkshop() {
+  showWorkshop();
+  $("workshop-shelf").hidden = true;
+  sound.play({ name: "select" });
+  workshopView.showShelf(workshopBuilds(), progress.built);
+}
+
+function showWorkshop() {
+  showScene("workshop");
+  setArea("workshop");
+  sound.music("map");
+  window.scrollTo(0, 0);
+}
+
+/** A plan as the workshop draws it. */
+const onPlan = (round: WorkshopRound): PlanShown => ({
+  build: currentBuild(round),
+  n: round.at + 1,
+  total: round.plans.length,
+  bench: round.bench,
+  filled: round.filled,
+  glow: glowingPart(round),
+});
+
+/** Start five plans. */
+function startBuilding() {
+  showWorkshop();
+  $("workshop-shelf").hidden = false;
+  sound.play({ name: "start" });
+  workshopRound = newWorkshopRound(workshopBuilds(), progress.built, rng);
+  workshopView.showPlan(onPlan(workshopRound));
+}
+
+function tapWorkshopPart(part: string) {
+  if (!workshopRound) return;
+  const { round, result } = tapPart(workshopRound, part);
+  if (result === "ignored") return;
+  workshopRound = round;
+  if (result === "wrong") {
+    sound.play({ name: "wrong" });
+    return workshopView.wrong(onPlan(round), part);
+  }
+  if (result === "fit") {
+    sound.play({ name: "select" });
+    return workshopView.fitted(onPlan(round));
+  }
+  sound.play({ name: "hammer" });
+  // Saved at once, so leaving before the panel opens keeps it.
+  keep(recordBuilt(progress, currentBuild(round).kanji, round.results.at(-1)!));
+  workshopView.fitted(onPlan(round));
+  workshopView.built(onPlan(round));
+  workshopTimer = setTimeout(() => {
+    if (isBuildingFinished(round)) return showWorkshopEnd(round);
+    workshopRound = nextPlan(round, rng);
+    workshopView.showPlan(onPlan(workshopRound));
+  }, WORKSHOP_NEXT_MS);
+}
+
+/** Open the panel after the last plan of a round. */
+function showWorkshopEnd(round: WorkshopRound) {
+  const munched = round.plans.map((b, i) => ({
+    cell: b.kanji,
+    right: round.results[i] === "golden",
+    note: `${formula(b)}, ${b.reading}: ${b.en}`,
+  }));
+  panel.show({
+    won: true,
+    title: strings.kanjiDone,
+    lines: [round.results.every((r) => r === "golden") ? strings.noWrongParts : strings.goldenBuildHow],
+    answers: [{ rule: strings.todaysKanji, munched, left: [] }],
+    buttons: [
+      { label: strings.buildFive, onPress: startBuilding },
+      { label: strings.shelf, onPress: openWorkshop },
+      { label: strings.village, onPress: () => openVillage("workshop") },
+    ],
+  });
 }
 
 /** Open the bakery's shelf of a grade's loaves: the one asked for, or the
@@ -1037,6 +1145,8 @@ onButton("mill-wheels", () => openMill(millRound?.wheel.id));
 onButton("mill-village", () => openVillage("mill"));
 onButton("bakery-shelf", () => openBakery(bakeryRound?.grade));
 onButton("bakery-village", () => openVillage("bakery"));
+onButton("workshop-shelf", openWorkshop);
+onButton("workshop-village", () => openVillage("workshop"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));

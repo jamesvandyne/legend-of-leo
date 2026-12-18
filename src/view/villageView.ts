@@ -69,12 +69,22 @@ const BAKERY = `<g fill="#fff" opacity=".85"><circle cx="-7.6" cy="-25.6" r="1.3
 <rect x="-8.2" y="-7.6" width="9.8" height="6" fill="#ffe9b0" stroke="#4a2f1c" stroke-width=".7"/><path d="M-8 -4.7H1.4" stroke="#7a4a24" stroke-width=".6"/><g fill="#d98a34" stroke="#8a4a14" stroke-width=".3"><ellipse cx="-6" cy="-5.8" rx="1.4" ry=".9"/><ellipse cx="-3" cy="-5.8" rx="1.2" ry=".9"/><ellipse cx="-.2" cy="-5.8" rx="1.2" ry=".9"/><rect x="-7.4" y="-3.6" width="3.8" height="1.7" rx=".8"/><rect x="-2.8" y="-3.6" width="3.8" height="1.7" rx=".8"/></g><path d="M-8.8 -1.3H2.2" stroke="#7a4a24" stroke-width="1"/><path d="M-13 -8.6Q-10.5 -12 -8 -18.2Q0 -19.8 8 -18.2Q10.5 -12 13 -8.6Q0 -11 -13 -8.6Z" fill="#c9a24e"/><path d="M-8 -18.2Q0 -19.8 8 -18.2L8.7 -16.4L6 -17.2L4 -16.2L2 -17.2L0 -16.2L-2 -17.2L-4 -16.2L-6 -17.2L-8.7 -16.4Z" fill="#a98136"/>
 <circle cy="-13.6" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><path d="M-2 -12.4V-13.6Q-2 -15 0 -15Q2 -15 2 -13.6V-12.4Z" fill="#d98a34" stroke="#8a4a14" stroke-width=".4"/><path d="M-.9 -14.5L-.5 -13.4M.4 -14.6L.8 -13.5" stroke="#8a4a14" stroke-width=".4"/>`;
 
+/** The Kanji Workshop: a timber barn with a slate roof, its doors open on a
+ *  bench with a 木 block, a hammer on its sign and logs at its side. */
+const WORKSHOP = `<rect x="-11.5" y="-11" width="22" height="11" fill="#b27a45"/><path d="M-9 -11V0M-6.6 -11V0M6.6 -11V0M8.6 -11V0" stroke="#8a5a30" stroke-width=".4"/>
+<rect x="-4.6" y="-8.4" width="9" height="8.4" fill="#2f1c10"/><path d="M-3.8 -2.6H3.6M-3 -2.6V0M2.8 -2.6V0" stroke="#c98f4a" stroke-width=".9"/><rect x="-2" y="-6.6" width="3.8" height="3.6" fill="#e8b873" stroke="#7a4a1f" stroke-width=".3"/><text x="-.1" y="-3.75" font-size="2.9" font-weight="700" text-anchor="middle" fill="#2f1a08">木</text>
+<g fill="#8d5a2d" stroke="#4a2f1c" stroke-width=".5"><path d="M-4.6 -8.6L-8.6 -7.8V.4L-4.6 0ZM4.4 -8.6L8.4 -7.8V.4L4.4 0Z"/><path d="M-4.6 -7.6L-8.6 -.8M4.4 -7.6L8.4 -.8"/></g>
+<path d="M-14 -10L-9.6 -19.4H8.6L13 -10Z" fill="#5b7480"/><path d="M-10.7 -17H9.7M-11.8 -14.7H10.8M-12.9 -12.4H11.9M-6 -19.4V-17M0 -19.4V-17M5 -19.4V-17M-8 -17V-14.7M-3 -17V-14.7M3 -17V-14.7M7 -17V-14.7M-10 -14.7V-12.4M-6 -14.7V-12.4M6 -14.7V-12.4M-8 -12.4V-10M8.5 -12.4V-10" stroke="#435963" stroke-width=".4"/>
+<circle cy="-13.8" r="3" fill="#fdf6dc" stroke="#4a2f1c" stroke-width=".7"/><g transform="translate(0 -13.8) rotate(40)"><path d="M0 -1V2.1" stroke="#a8682f" stroke-width=".8"/><rect x="-1.7" y="-2" width="3.4" height="1.4" rx=".3" fill="#5c6670"/></g>
+<g fill="#e0b987" stroke="#6b4526" stroke-width=".6"><circle cx="11.6" cy="-1.3" r="1.5"/><circle cx="14.6" cy="-1.3" r="1.5"/><circle cx="13.1" cy="-3.9" r="1.5"/></g>`;
+
 /** Each kind of building, drawn around the middle of its base. */
 const BUILDINGS: Record<BuildingKind, string> = {
   dojo: SCHOOL,
   shop: SHOP,
   mill: MILL,
   bakery: BAKERY,
+  workshop: WORKSHOP,
   comingSoon: cottage("#c9a24e", "#a98136"),
 };
 
@@ -86,6 +96,7 @@ const LABELS: Record<BuildingKind, Bilingual> = {
   shop: strings.shop,
   mill: strings.mill,
   bakery: strings.bakery,
+  workshop: strings.workshop,
   comingSoon: strings.buildingSoon,
 };
 

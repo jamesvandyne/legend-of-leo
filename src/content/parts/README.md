@@ -1,0 +1,32 @@
+# The Kanji Workshop's kanji
+
+Each `gradeN.json` lists the kanji of a grade that can be built at the Kanji
+Workshop, split into the parts a child can see. Files are picked up
+automatically.
+
+```json
+"休": { "layout": "side", "parts": ["亻", "木"], "reading": "やすむ", "en": "to rest" }
+```
+
+- `layout` is where the parts sit: `side` (left, right), `stack` (top,
+  bottom), `tri` (top, bottom left, bottom right) or `box` (around, inside).
+- `parts` are in writing order, one for each gap.
+- `reading` is a reading taught in elementary school, with okurigana written
+  out.
+- Where another kanji in the game's data has a taught reading the same as
+  `reading`, the entry also has `word`, a word with the kanji as a blank
+  (学□), and `wordReading` (がっこう).
+
+`tests/content/parts.test.ts` checks all of this, and that every bench has
+only one way to build its kanji.
+
+The split is about shape, not a kanji's history, and the game never says a
+split is where a kanji came from.
+
+## Sources
+
+- **cjkvi-ids** (<https://github.com/cjkvi/cjkvi-ids>, `ids.txt`, based on
+  the CHISE IDS database), looked up on 2026-12-19. Every split in grades 1
+  and 2 matches its Japanese form: ⿰ is `side`, ⿱ is `stack`, ⿴ is `box`,
+  and 森 is ⿱木林, which is `tri`. 糸 is used for the thread part of 絵 and 細,
+  as in Japanese, rather than the Chinese 糹.

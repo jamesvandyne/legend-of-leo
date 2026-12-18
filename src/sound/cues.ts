@@ -29,7 +29,9 @@ export type CueName =
   /** A wheel at the Number Mill finished, and spun round in the water. */
   | "splash"
   /** A word came out of the Word Bakery's oven. */
-  | "bake";
+  | "bake"
+  /** A kanji was finished at the Kanji Workshop. */
+  | "hammer";
 
 export interface Cue {
   readonly name: CueName;
