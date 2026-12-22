@@ -14,7 +14,7 @@
 <p><small data-text="pressStart"></small></p>
 </section>
 <section id="world" hidden>
-<h2 data-text="world"></h2>
+<div class="headed"><h2 data-text="world"></h2><button class="b" id="enter3d" data-text="world3d"></button></div>
 <p data-text="pickPlace"></p>
 <div id="places" class="overworld"></div>
 <p id="lantern" class="lantern"></p>
@@ -59,6 +59,11 @@
 <div class="board"><div id="grid"></div><p id="msg" class="bubble" aria-live="polite"></p><div id="paused" class="paused" hidden><p data-text="paused"></p><button class="b" id="resume" data-text="resume"></button></div></div>
 <div class="touch-only"><button class="b munch" id="eat" data-text="munch"></button></div>
 <p><small data-text="help" data-layout="stacked"></small></p>
+</section>
+<section id="world3d" hidden>
+<div class="stage3d" id="stage3d"><canvas id="canvas3d"></canvas><div class="touch-only"><div class="stick" id="stick"><span class="knob" id="knob"></span></div><button class="jump" id="jump" data-text="jump" data-layout="stacked"></button></div></div>
+<div class="no3d" id="no3d" hidden><p data-text="no3d" data-layout="stacked"></p><button class="b" id="no3d-world" data-text="world"></button></div>
+<p id="help3d"><small data-text="help3d" data-layout="stacked"></small></p>
 </section>
 <div id="panel" class="panel" hidden></div>
 </main>

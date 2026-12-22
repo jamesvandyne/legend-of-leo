@@ -138,9 +138,10 @@ import {
   seeKanji,
   type Progress,
 } from "./world/progress";
+import { createWorld3dScreen } from "./world3d";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room" | "world3d";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -274,6 +275,11 @@ const bakeryView = createBakeryView($("bakerypage"), {
 });
 const workshopView = createWorkshopView($("workshoppage"), { buildFive: () => startBuilding(), part: tapWorkshopPart });
 const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
+const world3d = createWorld3dScreen(
+  $("canvas3d") as HTMLCanvasElement,
+  { stick: $("stick"), knob: $("knob"), jump: $("jump") },
+  () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
+);
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
 /** Leo in the gear he uses, as an SVG string. */
@@ -334,7 +340,7 @@ function showScene(next: Scene) {
     setPhase(null);
   }
   $("title").hidden = next !== "title";
-  $("quit").hidden = next !== "room";
+  $("quit").hidden = next !== "room" && next !== "world3d";
   setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
@@ -343,6 +349,8 @@ function showScene(next: Scene) {
   $("dojo-count").hidden = !(next === "room" && dojo);
   $("clock").parentElement!.hidden = dojo !== null;
   $("room").hidden = next !== "room";
+  $("world3d").hidden = next !== "world3d";
+  if (next !== "world3d") world3d.close();
 }
 
 /** The title page. Its music begins with the first key or tap, like all sound. */
@@ -359,6 +367,25 @@ function openWorld(focus?: string) {
   overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom, focus);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
+}
+
+/** Walk around the 3D world, or say why not if this device can't draw it. */
+function openWorld3d() {
+  showScene("world3d");
+  setArea("world3d");
+  sound.music("map");
+  sound.play({ name: "select" });
+  const works = world3d.open(clock.now());
+  $("stage3d").hidden = !works;
+  $("help3d").hidden = !works;
+  $("no3d").hidden = works;
+  if (!works) $("no3d-world").focus();
+}
+
+/** Back to the world from the 3D one, with focus on the way in. */
+function closeWorld3d() {
+  openWorld();
+  $("enter3d").focus();
 }
 
 /** Open the Kanji School, where the Kanji Book is, at the lowest selected grade. */
@@ -1138,8 +1165,10 @@ onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
+onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
+onButton("enter3d", openWorld3d);
+onButton("no3d-world", closeWorld3d);
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
 onButton("mill-village", () => openVillage("mill"));
@@ -1174,7 +1203,8 @@ onButton("resume", () => setPaused(false));
 
 clock.start(onFrame);
 
-function onFrame() {
+function onFrame(now: number) {
+  world3d.frame(now);
   if (scene !== "room") return;
   dispatch({ type: "tick" });
   if (!dojo) showTime();

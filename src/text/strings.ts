@@ -23,6 +23,18 @@ export const strings = {
   soundEffects: { en: text`Sound`, ja: text`音{おと}` },
   music: { en: text`Music`, ja: text`音楽{おんがく}` },
 
+  // The 3D world
+  world3d: { en: text`3D World`, ja: text`3Dの世界{せかい}` },
+  jump: { en: text`Jump`, ja: text`ジャンプ` },
+  help3d: {
+    en: text`Walk: arrow keys, or drag on the left. Jump: K, or the Jump button.`,
+    ja: text`歩{ある}く：やじるしキーか、左{ひだり}がわをなぞる。ジャンプ：Kか「ジャンプ」。`,
+  },
+  no3d: {
+    en: text`Sorry, the 3D world can’t run on this device.`,
+    ja: text`ごめんね。3Dの世界{せかい}は、このきかいではうごかないよ。`,
+  },
+
   // Title page
   tagline: {
     en: text`Munch the right answers. Run from the monster!`,
