@@ -14,7 +14,7 @@ This is the thin first slice: it settles the dependency, the scene and the split
 
 **Dependency:** `three` and `@types/three`, both pinned at exactly 0.128.0, in their own commit. See the spec for why.
 
-**Where to look:** In the prototype: `genForest`, `buildTerrain`, `buildSmall` and `move` for the map, the `/* Leo */` section for his model, and `render` for the camera. In the game: `showScene` in `src/main.ts` for scenes, and `src/app/clock.ts` for time. Leo's colours are in `src/view/leo.ts`.
+**Where to look:** In the prototype: `genForest`, `buildTerrain`, `buildSmall` and `move` for the map, the `/* Leo */` section for his model, and `render` for the camera. In the game: `showScene` in `src/main.ts` for scenes, and `src/app/clock.ts` for time. He wears this game's starting gear, not the prototype's clothes: see `src/view/leo.ts`.
 
 **Blocked by:** None (can start immediately)
 

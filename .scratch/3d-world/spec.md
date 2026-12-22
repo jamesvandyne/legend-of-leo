@@ -19,17 +19,20 @@ These came from the user or his son while the prototype was made:
 - The cobra bites, and a right answer to a math question blocks the bite.
 - Leo and Sophie can ride the playground's slide, swings, seesaw and merry-go-round, and the camels.
 
-## Assumed, to check with the user
+On 2026-12-23, for this repo:
 
-The tickets are written for these. Each says what would change.
+- **The 3D world sits beside the picture world**, opened from its own button on the world screen. Regions, free play and the Ink King stay as they are.
+- **It has no effect on stars, hearts or the lantern.** Its bosses give no lantern piece or heart container, and Leo always has 3 hearts there.
+- **Names:** the forest's boss is the **Slime King** and the arcade's game is **Paddle Ball**. The prototype's "King Slime" and "Pong" belong to other companies, so they mustn't appear in the game.
+- **Leo wears this game's starting gear** (blue hooded cloak, rust tunic), so he is the same boy in both worlds. The prototype has him in a blue tunic and red scarf.
 
-1. **The 3D world sits beside the picture world.** It opens from its own button on the world screen. Regions, stars, lantern, Ink King and free play stay as they are. If it should replace the picture world one day, that is a new spec.
-2. **It gives nothing towards the map.** Its bosses give no lantern piece or heart container, so best times and stars stay fair. Leo has 3 hearts there.
-3. **The learning games are the same ones, with the same save.** A loaf baked in the 3D town is baked in the Village too.
-4. **Names.** "King Slime" is a well-known monster in another company's games, and "Pong" is Atari's trademark, and this project uses only original names. The tickets use **Slime King** and **Paddle Ball** until the artist picks. Every name is in `strings.ts`, so a change is one line.
-5. **Leo's parents are "Mum" and "Dad".** This repo and the live game are public, so their real names were taken out of the prototype here.
-6. **Leo wears this game's starting gear** (blue hooded cloak, rust tunic), so he is the same boy in both worlds. The prototype has him in a blue tunic and red scarf.
-7. **Gems have no use yet** and are not saved. Toy Shop tickets are saved, but there is nothing to spend them on.
+## Assumed
+
+The tickets are written for these. Say so if one is wrong.
+
+1. **The learning games are the same ones, with the same save.** A loaf baked in the 3D town is baked in the Village too, and stars earned at its Kanji School count in the Kanji Book as usual.
+2. **Leo's parents are "Mum" and "Dad".** This repo and the live game are public, so their real names were taken out of the prototype here.
+3. **Gems have no use yet** and are not saved. Toy Shop tickets are saved, but there is nothing to spend them on.
 
 ## How it fits the project
 

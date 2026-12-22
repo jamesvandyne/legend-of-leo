@@ -10,7 +10,7 @@
 
 **Saved:** wins against the computer.
 
-**Name:** see "Assumed" in the spec. The prototype calls it Pong.
+**Name:** Paddle Ball, chosen by the user. The prototype calls it Pong.
 
 **Where to look:** `buildArcade`, `animArcade` and the `pong…` functions in the prototype.
 

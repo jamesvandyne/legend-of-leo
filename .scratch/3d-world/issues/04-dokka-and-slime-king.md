@@ -11,7 +11,7 @@
 
 **Losing to him** starts again at him, not at the ten monsters. **Beating him** drops gems and hearts, and the forest fills again after a while.
 
-**Name:** see "Assumed" in the spec. The prototype calls him King Slime.
+**Name:** Slime King, chosen by the user. The prototype calls him King Slime, which must not appear in the game.
 
 **Where to look:** `makeDrum` and `drumFaceTex` (Dokka), and `makeKing`, `spawnKing`, `spitSlime`, `updateKingShots`, `updateKing` and `renderKing` in the prototype. Dokka's behaviour is in `update`, under `e.type==='drum'`.
 
