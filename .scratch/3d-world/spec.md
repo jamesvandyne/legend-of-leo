@@ -1,6 +1,6 @@
 # The 3D World
 
-Status: proposed on 2026-12-23. Tickets are in `issues/`. Nothing is built.
+Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 is built. Not playtested.
 
 Leo walks around in a 3D world seen from above: a forest and a desert with monsters and bosses, a small town, and a big city. The Village's learning games are inside its buildings.
 

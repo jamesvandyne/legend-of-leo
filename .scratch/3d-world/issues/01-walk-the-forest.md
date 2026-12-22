@@ -18,13 +18,24 @@ This is the thin first slice: it settles the dependency, the scene and the split
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 Design: `../spec.md`
 
-- [ ] Tests check the map (its start is free, every open square can be reached), walking into things, and jumping, with no DOM or three.js.
-- [ ] Nothing 3D is made until the scene is first opened, and opening it five times doesn't use more and more memory.
-- [ ] Keyboard and touch both work, touch without pointer events too.
-- [ ] With WebGL off, the message shows and the rest of the game works.
-- [ ] The build is still one file that opens from disk. Its size is written in this ticket's comments.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] Tests check the map (its start is free, every open square can be reached), walking into things, and jumping, with no DOM or three.js.
+- [x] Nothing 3D is made until the scene is first opened, and opening it five times doesn't use more and more memory.
+- [x] Keyboard and touch both work, touch without pointer events too.
+- [x] With WebGL off, the message shows and the rest of the game works.
+- [x] The build is still one file that opens from disk. Its size is written in this ticket's comments.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+
+## Comments
+
+**2026-12-23, Claude:** Built.
+
+- **Size:** `dist/index.html` went from 268 KB to 802 KB (84 KB to 218 KB gzipped).
+- **The map** is generated like the prototype's, from the same seed. Clearings with no way in are filled with trees, so every open square can be reached.
+- **The button** is beside the World heading. Below the grade picker it was off the bottom of a 760px high window.
+- **Touch** uses touch events only, since iOS 12 has no pointer events and every touch screen has these.
+- **Checked in Chromium** with a software renderer: walking, jumping, the outline behind trees, a 375px touch screen with two fingers, no WebGL, and reduced motion. Opening it five times made no new buffers, textures or programs, and nothing is drawn while it is closed.
+- **Not checked:** Safari, a real iPad, or how smooth it is on real graphics. That is ticket 19. Leo is about 60 small meshes, each drawn again for his outline and shadow, so joining them up is the first thing to try if an old iPad is slow.
