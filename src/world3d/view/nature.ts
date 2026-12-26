@@ -223,14 +223,22 @@ export function drawSmallThings(map: WorldMap, height: Height, rng: Rng): Mesh[]
   ];
 }
 
+interface WaterLook {
+  readonly css?: string;
+  readonly opacity?: number;
+  /** Where it is, by its middle, if not everywhere. */
+  readonly area?: { readonly x: number; readonly z: number; readonly width: number; readonly depth: number };
+}
+
 /** One sheet of water under the whole map, seen only where the ground dips. */
-export function drawWater(map: WorldMap): { mesh: Mesh; animate(seconds: number): void } {
-  const geometry = new PlaneGeometry(map.width, map.depth, map.width, map.depth);
+export function drawWater(map: WorldMap, look: WaterLook = {}): { mesh: Mesh; animate(seconds: number): void } {
+  const { css = "#2d6d8f", opacity = 0.8, area = { x: map.width / 2, z: map.depth / 2, width: map.width, depth: map.depth } } = look;
+  const geometry = new PlaneGeometry(area.width, area.depth, Math.round(area.width), Math.round(area.depth));
   geometry.rotateX(-Math.PI / 2);
-  geometry.translate(map.width / 2, -0.17, map.depth / 2);
+  geometry.translate(area.x, -0.17, area.z);
   const mesh = new Mesh(
     geometry,
-    material("#2d6d8f", { roughness: 0.06, metalness: 0.25, transparent: true, opacity: 0.8 }),
+    material(css, { roughness: 0.06, metalness: 0.25, transparent: true, opacity }),
   );
   mesh.receiveShadow = true;
   const p = geometry.attributes.position as BufferAttribute;

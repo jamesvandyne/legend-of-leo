@@ -44,6 +44,8 @@ export interface Placed {
   /** Width, height and depth, where 1 is as modelled. */
   readonly size: readonly [number, number, number];
   readonly turn?: number;
+  /** Tipped over to the south, and to the west. */
+  readonly tip?: readonly [number, number];
   readonly color: Color;
 }
 
@@ -53,7 +55,7 @@ export function many(geometry: BufferGeometry, mat: Material, placed: readonly P
   const at = new Object3D();
   placed.forEach((p, i) => {
     at.position.set(p.x, p.y, p.z);
-    at.rotation.set(0, p.turn ?? 0, 0);
+    at.rotation.set(p.tip?.[0] ?? 0, p.turn ?? 0, p.tip?.[1] ?? 0);
     at.scale.set(...p.size);
     at.updateMatrix();
     mesh.setMatrixAt(i, at.matrix);
