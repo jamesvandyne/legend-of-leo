@@ -20,7 +20,7 @@ import {
 import { pick, type Rng } from "../../rng";
 import type { WorldMap } from "../rules";
 import { groundShare, type Thing } from "../rules/map";
-import { hash, seededRng, smoothNoise } from "../rules/noise";
+import { hash, smoothNoise } from "../rules/noise";
 import { treesAround, type Height } from "./land";
 import { color, many, material, roughen, shadowed, type Placed } from "./make";
 

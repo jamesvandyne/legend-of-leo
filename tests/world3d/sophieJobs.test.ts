@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorld3d, type World3dState } from "../../src/world3d/rules";
+import { createWorld3d, goTo, type World3dState } from "../../src/world3d/rules";
 import { fits } from "../../src/world3d/rules/map";
 import { LEO_RADIUS } from "../../src/world3d/rules/walk";
 import { playFor } from "./helpers";
@@ -18,6 +18,12 @@ describe("fetch", () => {
     expect(fits(state.place.map, state.sophie.x, state.sophie.z, 0.2)).toBe(true);
     expect(state.sophie.task).toBeNull();
   });
+});
+
+it("the ball is in the place Leo goes to, and not where he comes from", () => {
+  const home = goTo(createWorld3d("town"), "home", { x: 7, z: 9, face: 0 });
+  expect(home.ball).toMatchObject(home.place.ball!);
+  expect(goTo(home, "bakery", { x: 7, z: 9, face: 0 }).ball).toBeNull();
 });
 
 describe("a nap", () => {

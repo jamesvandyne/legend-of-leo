@@ -5,6 +5,7 @@ import type { PlaceView } from "../types";
 import { drawCity } from "./city";
 import { drawBakery } from "./bakery";
 import { drawCafe } from "./cafe";
+import { drawArcade } from "./arcade";
 import { drawForest } from "./forest";
 import { drawHome } from "./home";
 import { drawLobby, drawSuite } from "./hotel";
@@ -23,6 +24,7 @@ const DRAW: Partial<Record<PlaceId, (place: Place) => PlaceView>> = {
   workshop: drawWorkshop,
   school: drawSchool,
   cafe: drawCafe,
+  arcade: drawArcade,
 };
 
 export function drawPlace(place: Place): PlaceView {

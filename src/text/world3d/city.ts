@@ -10,7 +10,6 @@ export const cityStrings = {
   statue: { en: text`The Big Statue`, ja: text`大{おお}きな像{ぞう}` },
   hotDogs: { en: text`Hot Dogs`, ja: text`ホットドッグ` },
   arcadeSign: { en: text`ARCADE`, ja: text`ゲームセンター` },
-  closed: { en: text`CLOSED`, ja: text`おやすみ` },
 
   doorman: { en: text`Doorman`, ja: text`ドアマン` },
   doormanSays: [

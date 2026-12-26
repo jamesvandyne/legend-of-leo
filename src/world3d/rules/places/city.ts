@@ -2,6 +2,7 @@
 // plaza with a statue between them.
 
 import { strings3d } from "../../../text/world3d";
+import { roomEntrance } from "./room";
 import type { Ground, Thing, WorldMap } from "../map";
 import { hash, seededRng } from "../noise";
 import type { Person, Place, Spot } from "../types";
@@ -46,6 +47,7 @@ export const OUTSIDE_HOTEL = { x: 19.5, z: 23.7, face: 0 };
 export const STATUE = { x: 50.5, z: 32.5 };
 export const HOT_DOG_CART = { x: 33.5, z: 23.5 };
 /** Beside the road, pointing the way to the arcade. */
+export const ARCADE_DOOR = { x: 22.5, z: 37.4 };
 export const ARCADE_SIGN = { x: 22.7, z: 27.4 };
 /** The hotel's plants, either side of its door. */
 export const HOTEL_PLANTS = [{ x: 17.5, z: 22.5 }, { x: 22.5, z: 22.5 }];
@@ -201,6 +203,7 @@ export const city = (): Place => ({
   exits: [
     { kind: "stone", x: 14.5, z: 22.7, to: "town", arrive: { x: 25.5, z: 24.7, face: 0 } },
     { kind: "door", ...HOTEL_DOOR, to: "lobby", arrive: LOBBY_ENTRANCE },
+    { kind: "door", ...ARCADE_DOOR, to: "arcade", arrive: roomEntrance(9) },
   ],
   stations: [],
   people: people(),

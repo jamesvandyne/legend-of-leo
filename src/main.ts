@@ -5,6 +5,8 @@
 import "./polyfills";
 import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
+import { createArcade, type ArcadeGameId } from "./arcade";
+import { clawCue, hockeyCue, paddleCue } from "./arcade/sounds";
 import {
   allGolden as allLoavesGolden,
   bake,
@@ -142,7 +144,7 @@ import { createWorld3dScreen } from "./world3d";
 import type { ScreenId } from "./world3d/rules";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room" | "world3d";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "arcade" | "room" | "world3d";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -285,6 +287,20 @@ const world3d = createWorld3dScreen(
   () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
   () => progress,
 );
+const arcade = createArcade(
+  $("arcade-name"),
+  $("arcadepage"),
+  {
+    fun: () => progress.fun3d,
+    keep: (fun3d) => keep({ ...progress, fun3d }),
+    calm: () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
+  },
+  {
+    paddle: (e) => sound.play({ name: paddleCue(e) }),
+    claw: (e) => sound.play({ name: clawCue(e) }),
+    hockey: (e) => sound.play({ name: hockeyCue(e) }),
+  },
+);
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
 /** Leo in the gear he uses, as an SVG string. */
@@ -356,6 +372,8 @@ function showScene(next: Scene) {
   $("room").hidden = next !== "room";
   $("world3d").hidden = next !== "world3d";
   if (next !== "world3d") world3d.close();
+  $("arcade").hidden = next !== "arcade";
+  if (next !== "arcade") arcade.close();
 }
 
 /** The title page. Its music begins with the first key or tap, like all sound. */
@@ -401,6 +419,9 @@ const SCREENS_3D: Partial<Record<ScreenId, () => void>> = {
   workshop: () => openWorkshop(),
   book: () => openBook(),
   mill: () => openMill(),
+  paddle: () => openArcade("paddle"),
+  claw: () => openArcade("claw"),
+  hockey: () => openArcade("hockey"),
 };
 
 function openFrom3d(screen: ScreenId) {
@@ -408,6 +429,14 @@ function openFrom3d(screen: ScreenId) {
   if (!open) return;
   setFrom3d(true);
   open();
+}
+
+/** Open one of the games on the arcade's machines. */
+function openArcade(game: ArcadeGameId) {
+  showScene("arcade");
+  setArea(game);
+  sound.play({ name: "select" });
+  arcade.open(game, clock.now());
 }
 
 /** Walk around the 3D world, or say why not if this device can't draw it. */
@@ -1219,6 +1248,7 @@ onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo(
 onButton("toworld", () => openWorld());
 onButton("enter3d", openWorld3d);
 onButton("no3d-world", closeWorld3d);
+onButton("arcade-back", openWorld3d);
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
 onButton("mill-village", () => leaveBuilding("mill"));
@@ -1255,6 +1285,7 @@ clock.start(onFrame);
 
 function onFrame(now: number) {
   world3d.frame(now);
+  arcade.frame(now);
   if (scene !== "room") return;
   dispatch({ type: "tick" });
   if (!dojo) showTime();

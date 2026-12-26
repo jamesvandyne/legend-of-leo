@@ -5,6 +5,7 @@ import { text } from "../index";
 import { cityStrings, hotelStrings } from "./city";
 import { fights } from "./fights";
 import { townStrings } from "./town";
+import { arcadeText } from "./arcade";
 
 export const strings3d = {
   // Places
@@ -22,4 +23,6 @@ export const strings3d = {
   ...fights,
 
   ...townStrings,
+
+  arcade: arcadeText,
 };

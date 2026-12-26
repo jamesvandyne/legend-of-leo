@@ -41,7 +41,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     sophie: sophieBeside(there.place.map, at),
     exitsOpen: false,
     danger: 0,
-    ball: restingBall(place),
+    ball: restingBall(there.place),
     sleep: null,
   };
 }

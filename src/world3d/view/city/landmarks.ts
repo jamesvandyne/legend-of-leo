@@ -116,8 +116,7 @@ export function drawHotel(tower: Tower, height: Height, rng: Rng): { group: Grou
   };
 }
 
-/** The arcade from outside. Its inside isn't built yet, so a sign on the
- *  door says it is closed: take `closed` out when it opens. */
+/** The arcade from outside. */
 export function drawArcadeFront(tower: Tower, rng: Rng): Group {
   const group = new Group();
   const x = tower.x + tower.width / 2;
@@ -130,8 +129,6 @@ export function drawArcadeFront(tower: Tower, rng: Rng): Group {
   picture(group, 3.2, 0.9, neon([toPlain(words.arcadeSign.en), toPlain(words.arcadeSign.ja)], "#ff3fa4", 512, 144), x, 2.12, z + 0.01);
   for (const [css, y] of [["#3fe0ff", 1.52], ["#7cff5a", 2.74]] as const)
     picture(group, tower.width - 0.3, 0.06, new MeshBasicMaterial({ color: color(css) }), x, y, z + 0.01);
-  const closed = signTexture(signLines(words.closed), "#f1e3c2", "#4a2e14", 256, 128);
-  picture(group, 0.7, 0.35, new MeshStandardMaterial({ map: closed, roughness: 0.8 }), x, 0.85, z + 0.02);
   return group;
 }
 
