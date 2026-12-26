@@ -53,7 +53,7 @@ export const holdsBall = ({ ball }: World3dState): boolean => ball?.state === "h
  *  too, the nearer one counts. */
 export function ballNear(world: World3dState): boolean {
   const { ball, leo } = world;
-  return ball?.state === "resting" && !leo.busy && Math.hypot(ball.x - leo.x, ball.z - leo.z) < REACH && !stationNear(world);
+  return ball?.state === "resting" && !leo.busy && !leo.carry && Math.hypot(ball.x - leo.x, ball.z - leo.z) < REACH && !stationNear(world);
 }
 
 /** The dog has the ball in its mouth, there. Call it as the dog moves. */

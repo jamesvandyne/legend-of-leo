@@ -1,6 +1,7 @@
 // Leo's shield. While it is up it stops anything from the front, he walks
 // slowly facing the same way, and he can't swing.
 
+import { holdsBall } from "./ball";
 import type { Emit, Leo, Spot, Step, World3dState } from "./types";
 import { turnTo } from "./walk";
 import { isSwimming } from "./water";
@@ -12,7 +13,7 @@ const PUSH_BACK = 3;
 
 export const stepShield: Step = (world, input) => {
   const { leo } = world;
-  const shield = input.shield && !leo.busy && !leo.carry && !isSwimming(leo);
+  const shield = input.shield && !leo.busy && !leo.carry && !holdsBall(world) && !isSwimming(leo);
   return shield === leo.shield ? world : { ...world, leo: { ...leo, shield } };
 };
 

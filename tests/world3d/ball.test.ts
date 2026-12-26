@@ -62,6 +62,14 @@ describe("the red ball", () => {
     expect(play(held, press, 0.05).events).toEqual(["ballThrown"]);
   });
 
+  it("isn't picked up with a rock in his hands, and stops him raising his shield", () => {
+    const near = createWorld3d(field, { x: 0.5, z: 1.5, face: east });
+    const full = { ...near, leo: { ...near.leo, carry: "rock" as const } };
+    expect(ballNear(full)).toBe(false);
+    expect(play(full, press, 0.05).events).toEqual(["threw"]);
+    expect(play(holding, { ...NO_INPUT, shield: true }, 0.1).world.leo.shield).toBe(false);
+  });
+
   it("is brought back by the dog", () => {
     const { world } = roll(play(holding, press, 0.05).world, 6);
     expect(world.ball!.thrown).not.toBeNull();

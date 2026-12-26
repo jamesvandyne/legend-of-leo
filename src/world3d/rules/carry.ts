@@ -2,6 +2,7 @@
 // far: another kind goes in `Carry`, and its look in view/carried.ts.
 
 import type { Rng } from "../../rng";
+import { holdsBall } from "./ball";
 import { cutBush } from "./bushes";
 import { FOES } from "./foes/kinds";
 import { hurtFoe } from "./foes/hurt";
@@ -77,7 +78,7 @@ export function aimTarget({ leo, here }: World3dState): Foe | null {
 export const stepCarry: Step = (world, input, seconds, emit, rng) => {
   let next = fly(world, seconds, emit, rng);
   const { leo } = next;
-  if (leo.busy || isSwimming(leo)) return next;
+  if (leo.busy || isSwimming(leo) || holdsBall(next)) return next;
   if (leo.carry) return input.grab || input.swing ? throwIt(next, leo.carry, emit) : next;
   if (!input.grab || leo.swing || stationNear(next)) return next;
   const thing = looseNear(next);

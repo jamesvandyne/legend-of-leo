@@ -51,8 +51,8 @@ describe("a rock", () => {
     expect(wet.state.here.loose).toEqual([]);
   });
 
-  it("isn't left behind when he goes somewhere else", () => {
-    expect(goTo(withRock(world), "home", { x: 7, z: 9, face: 0 }).leo.carry).toBe("rock");
+  it("is left behind when he goes somewhere else", () => {
+    expect(goTo(withRock(world), "home", { x: 7, z: 9, face: 0 }).leo.carry).toBeNull();
   });
 });
 
