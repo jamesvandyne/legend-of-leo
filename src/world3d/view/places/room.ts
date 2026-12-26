@@ -2,7 +2,7 @@
 // own furniture to the group.
 
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, type Texture } from "three";
-import { toPlain, type Bilingual } from "../../../text";
+import { concat, text, type Bilingual } from "../../../text";
 import type { Place } from "../../rules";
 import { ROOM_BACK, ROOM_LEFT, ROOM_WIDTH } from "../../rules/places/room";
 import { box, color, material, painted, signTexture } from "../make";
@@ -69,7 +69,7 @@ export function hangPicture(group: Group, map: Texture, width: number, height: n
 /** A room's own name, high on the back wall, in both languages on one line. */
 export function hangSign(group: Group, { en, ja }: Bilingual, background: string, ink: string, width: number): void {
   const height = 0.5;
-  const map = signTexture([`${toPlain(ja)}  ${toPlain(en)}`], background, ink, 768, Math.round((768 * height) / width));
+  const map = signTexture([concat(ja, text`  `, en)], background, ink, 768, Math.round((768 * height) / width));
   hangPicture(group, map, width, height, ROOM_LEFT + ROOM_WIDTH / 2, WALL_HEIGHT - 0.3);
 }
 

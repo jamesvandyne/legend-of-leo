@@ -14,7 +14,7 @@ import {
   type Material,
   type MeshStandardMaterialParameters,
 } from "three";
-import { toPlain, type Bilingual } from "../../text";
+import { pieces, type Bilingual, type Text } from "../../text";
 
 /** A colour as written in CSS, for three.js to light. */
 export const color = (css: string): Color => new Color(css).convertSRGBToLinear();
@@ -111,8 +111,9 @@ export function painted(width: number, height: number, paint: (g: CanvasRenderin
 
 const SIGN_FONT = 'system-ui,"Hiragino Maru Gothic ProN",sans-serif';
 
-/** A sign's board: lines of text in a frame, each as big as fits. */
-export function signTexture(lines: readonly string[], background: string, ink: string, width = 512, height = 160): CanvasTexture {
+/** A sign's board: lines of text in a frame, each as big as fits, with
+ *  furigana. */
+export function signTexture(lines: readonly (string | Text)[], background: string, ink: string, width = 512, height = 160): CanvasTexture {
   return painted(width, height, (g) => {
     g.fillStyle = background;
     g.fillRect(0, 0, width, height);
@@ -120,17 +121,33 @@ export function signTexture(lines: readonly string[], background: string, ink: s
     g.lineWidth = 10;
     g.strokeRect(5, 5, width - 10, height - 10);
     g.fillStyle = ink;
-    g.textAlign = "center";
     g.textBaseline = "middle";
     const row = (height * 0.8) / lines.length;
     lines.forEach((line, i) => {
-      let size = Math.round(row * 0.8);
+      const parts = typeof line === "string" ? [{ words: line }] : pieces(line);
+      const read = parts.some((p) => "reading" in p);
+      // Kanji are a little smaller, with room for their readings above.
+      let size = Math.round(row * (read ? 0.66 : 0.8));
+      const across = () => parts.reduce((sum, p) => sum + g.measureText(p.words).width, 0);
       do g.font = `bold ${size}px ${SIGN_FONT}`;
-      while (g.measureText(line).width > width * 0.88 && --size > 12);
-      g.fillText(line, width / 2, height * 0.1 + row * (i + 0.5) + 3);
+      while (across() > width * 0.88 && --size > 12);
+      let x = (width - across()) / 2;
+      const y = height * 0.1 + row * (i + 0.5) + 3 + (read ? size * 0.2 : 0);
+      for (const { words, reading } of parts as { words: string; reading?: string }[]) {
+        g.textAlign = "left";
+        g.font = `bold ${size}px ${SIGN_FONT}`;
+        const wide = g.measureText(words).width;
+        g.fillText(words, x, y);
+        if (reading) {
+          g.textAlign = "center";
+          g.font = `bold ${Math.round(size * 0.42)}px ${SIGN_FONT}`;
+          g.fillText(reading, x + wide / 2, y - size * 0.7);
+        }
+        x += wide;
+      }
     });
   });
 }
 
-/** Both languages of a sign, without furigana. */
-export const signLines = (label: Bilingual): string[] => [toPlain(label.en), toPlain(label.ja)];
+/** Both languages of a sign. */
+export const signLines = (label: Bilingual): Text[] => [label.en, label.ja];

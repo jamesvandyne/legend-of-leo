@@ -67,7 +67,7 @@ export function drawHotel(tower: Tower, height: Height, rng: Rng): { group: Grou
   still.add(shadowed(new Mesh(towerShape(tower, wall, "#7a2f2a"), windowWall(wall, 0.6, rng))));
   const red = material("#a8232a", { roughness: 0.7 });
   const brass = material("#d4a64a", { metalness: 0.8, roughness: 0.3 });
-  const sign = signTexture([toPlain(words.hotelSign.en), toPlain(words.hotelSign.ja)], "#3a1f1a", "#f4c542", 768, 170);
+  const sign = signTexture(signLines(words.hotelSign), "#3a1f1a", "#f4c542", 768, 170);
   picture(still, 4.2, 0.93, new MeshStandardMaterial({ map: sign, emissive: color("#3a2a10"), roughness: 0.5 }), x, 2.75, front + 0.03);
   // The canopy over the door, and the carpet under it.
   box(still, [2.6, 0.14, 1.35], red, x, 1.65, front + 0.67);

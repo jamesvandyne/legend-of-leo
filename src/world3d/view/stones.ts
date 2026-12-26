@@ -50,7 +50,7 @@ export function drawStones(place: Place, height: Height): { group: Group; animat
     const wood = material("#7a5532");
     part(stone, new CylinderGeometry(0.05, 0.06, 1.3, 8), material("#6b4a2e"), 0.95, 0.65, 0);
     const { name } = getPlace(to);
-    const words = signTexture([`→ ${toPlain(name.en)}`, toPlain(name.ja)], "#f1e3c2", "#4a2e14");
+    const words = signTexture([`→ ${toPlain(name.en)}`, name.ja], "#f1e3c2", "#4a2e14");
     const board = box(stone, [1.3, 0.42, 0.06], wood, 0.95, 1.18, 0);
     board.material = [wood, wood, wood, wood, new MeshStandardMaterial({ map: words, roughness: 0.8 }), wood];
     return { ring, glow, sparks };
