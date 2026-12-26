@@ -3,7 +3,7 @@
 
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, type Texture } from "three";
 import type { Place } from "../../rules";
-import { ROOM_BACK, ROOM_LEFT, ROOM_WIDTH } from "../../rules/places/room";
+import { ROOM_BACK, ROOM_LEFT } from "../../rules/places/room";
 import { box, color, material, painted } from "../make";
 import type { PlaceView } from "../types";
 
@@ -14,6 +14,8 @@ export interface RoomLook {
   readonly floor?: Texture;
   readonly doormat?: string;
   readonly lamp?: { readonly color: string; readonly brightness: number };
+  /** How high the walls are, if not as high as usual. */
+  readonly tall?: number;
   /** The dark around the room. */
   readonly haze?: string;
 }
@@ -56,18 +58,20 @@ export function onFloor(group: Group, width: number, depth: number, mat: MeshSta
 
 export function drawRoom({ map }: Place, look: RoomLook): PlaceView {
   const group = new Group();
+  const wide = map.width - 2;
   const deep = map.depth - 2;
-  const middleX = ROOM_LEFT + ROOM_WIDTH / 2;
+  const tall = look.tall ?? WALL_HEIGHT;
+  const middleX = ROOM_LEFT + wide / 2;
   const middleZ = ROOM_BACK + deep / 2;
-  const right = ROOM_LEFT + ROOM_WIDTH;
+  const right = ROOM_LEFT + wide;
   const front = ROOM_BACK + deep + 0.1;
   const sides = surface(look.sideWalls);
   onFloor(group, 120, 120, material("#120e0b", { roughness: 1 }), middleX, middleZ, -0.02);
-  onFloor(group, ROOM_WIDTH, deep, new MeshStandardMaterial({ map: look.floor ?? planks(), roughness: 0.7 }), middleX, middleZ, 0);
-  box(group, [ROOM_WIDTH + 0.4, WALL_HEIGHT, 0.2], surface(look.backWall), middleX, WALL_HEIGHT / 2, ROOM_BACK - 0.1);
-  for (const x of [ROOM_LEFT - 0.1, right + 0.1]) box(group, [0.2, WALL_HEIGHT, deep + 0.4], sides, x, WALL_HEIGHT / 2, middleZ);
+  onFloor(group, wide, deep, new MeshStandardMaterial({ map: look.floor ?? planks(), roughness: 0.7 }), middleX, middleZ, 0);
+  box(group, [wide + 0.4, tall, 0.2], surface(look.backWall), middleX, tall / 2, ROOM_BACK - 0.1);
+  for (const x of [ROOM_LEFT - 0.1, right + 0.1]) box(group, [0.2, tall, deep + 0.4], sides, x, tall / 2, middleZ);
   // The front wall is low, so the camera sees over it, with a gap to leave by.
-  const beside = ROOM_WIDTH / 2 - 0.9;
+  const beside = wide / 2 - 0.9;
   for (const x of [ROOM_LEFT + beside / 2, right - beside / 2]) box(group, [beside, 0.5, 0.2], sides, x, 0.25, front);
   onFloor(group, 1.6, 0.7, material(look.doormat ?? "#5a3a24", { roughness: 1 }), middleX, front - 0.5);
   const { color: glow, brightness } = look.lamp ?? { color: "#ffd89a", brightness: 0.7 };
