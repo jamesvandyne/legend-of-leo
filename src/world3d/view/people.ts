@@ -5,6 +5,7 @@ import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, SphereGeometry, To
 import { stacked } from "../../text";
 import type { Person, PersonLook, Place } from "../rules";
 import { turnTo } from "../rules/walk";
+import { bakeJoints } from "./bake";
 import { material, part } from "./make";
 import type { Frame } from "./types";
 
@@ -223,5 +224,7 @@ function drawPerson(look: PersonLook): Body {
   head.traverse((o) => {
     o.receiveShadow = false;
   });
+  // A person is about fifty shapes, which is a lot to draw one by one.
+  bakeJoints(root, material("#ffffff", { vertexColors: true, roughness: 0.75 }));
   return { root, arms, elbows, head };
 }
