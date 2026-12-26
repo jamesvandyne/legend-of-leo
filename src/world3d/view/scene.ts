@@ -15,6 +15,8 @@ import {
   WebGLRenderer,
 } from "three";
 import type { PlaceId, World3dEvent, World3dState } from "../rules";
+import { drawBall } from "./ball";
+import { drawFloats } from "./floats";
 import { createHud } from "./hud";
 import { drawLeo } from "./leo";
 import { color } from "./make";
@@ -65,7 +67,7 @@ export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, c
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo()];
+  const layers: readonly Layer[] = [drawLeo(), drawBall(), drawFloats()];
   scene.add(...layers.map((l) => l.group));
   const hud = createHud(stage);
 

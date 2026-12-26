@@ -15,6 +15,8 @@ How its parts fit together, for whoever builds the next ticket. The design is in
 A place has a map, ways out, stations, and people. List it in `rules/places/index.ts` and `view/places/index.ts`. `tests/world3d/places.test.ts` then checks it. An exit must lead somewhere that is listed and has a way back.
 
 - **Rooms** use `room()` and `drawRoom()`. They are 12 squares wide. The prototype's rooms start at (25, 19), so take 25 from its x and 19 from its z.
+- **Streets** use `view/buildings.ts` (houses, shop signs, `drawSign`) and `view/streets.ts` (ground, lamps, benches, tables). `wayInto` in `rules/buildings.ts` makes a house's front door a way in.
+- **Many small shapes** go in one `createPile()`, which makes a single mesh of them.
 - **Stations** are what Leo uses with grab: `Use` in `types.ts` says what each one does. The hint shows by itself.
 - **People** stand on a "solid" square and say a line when he comes near.
 

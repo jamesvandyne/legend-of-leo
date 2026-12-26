@@ -4,7 +4,9 @@
 
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
+import type { Ball } from "./ball";
 import type { WorldMap } from "./map";
+import type { Bed, Sleep } from "./sleep";
 
 export interface Spot {
   readonly x: number;
@@ -53,7 +55,10 @@ export interface Station extends Spot {
 }
 
 /** What using a station does. Each part of the game adds its own. */
-export type Use = { readonly type: "open"; readonly screen: ScreenId };
+export type Use =
+  | { readonly type: "open"; readonly screen: ScreenId }
+  /** Leo gets up again where the station is. */
+  | { readonly type: "sleep"; readonly bed: Bed };
 
 /** Someone who says something when Leo comes near. They stand on a square
  *  that the map marks "solid". */
@@ -90,6 +95,8 @@ export interface Place {
   readonly exits: readonly Exit[];
   readonly stations: readonly Station[];
   readonly people: readonly Person[];
+  /** Where the red ball is, in places that have it. */
+  readonly ball?: Spot;
 }
 
 /** What the player asks for, from the keyboard or a touch screen. */
@@ -135,6 +142,10 @@ export interface World3dState {
   readonly exitsOpen: boolean;
   /** Out of hearts. Nothing moves until he tries again. */
   readonly lost: boolean;
+  /** The red ball, in places that have it. */
+  readonly ball: Ball | null;
+  /** While `leo.busy` is "sleeping". */
+  readonly sleep: Sleep | null;
 }
 
 export type World3dEvent =
@@ -145,7 +156,15 @@ export type World3dEvent =
   | { readonly type: "opened"; readonly screen: ScreenId }
   | { readonly type: "hurt" }
   | { readonly type: "healed" }
-  | { readonly type: "lost" };
+  | { readonly type: "lost" }
+  | { readonly type: "asleep" }
+  /** All his hearts are back. `nap` if none were missing. */
+  | { readonly type: "rested"; readonly nap: boolean }
+  | { readonly type: "awake" }
+  | { readonly type: "ballTaken" }
+  | { readonly type: "ballThrown" }
+  | { readonly type: "ballBounced" }
+  | { readonly type: "ballFetched" };
 
 export type Emit = (event: World3dEvent) => void;
 

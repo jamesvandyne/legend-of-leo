@@ -14,12 +14,15 @@ import {
   TorusGeometry,
   Vector2,
 } from "three";
+import { holdsBall } from "../rules/ball";
 import { color, material, part } from "./make";
 import type { Layer } from "./types";
 
 const SCALE = 1.08;
 /** How long he squashes for when he lands, in seconds. */
 const LANDING = 0.16;
+/** How long his arms take to throw. */
+const THROW = 0.2;
 
 /** An arm or a leg: `top` turns at the shoulder or hip, `bend` at the elbow
  *  or knee. */
@@ -68,7 +71,7 @@ export function drawLeo(): Layer {
   const hem = part(body, new CylinderGeometry(0.13, 0.17, 0.14, 16, 1, true), tunic.clone(), 0, -0.02, 0);
   (hem.material as typeof tunic).side = DoubleSide;
   hem.scale.z = 0.8;
-  const outline = [
+  const profile = [
     [0.001, 0],
     [0.125, 0],
     [0.12, 0.08],
@@ -79,7 +82,7 @@ export function drawLeo(): Layer {
     [0.05, 0.37],
     [0.001, 0.37],
   ].map(([r, y]) => new Vector2(r, y));
-  part(body, new LatheGeometry(outline, 20), tunic, 0, 0, 0).scale.set(1.03, 0.88, 0.76);
+  part(body, new LatheGeometry(profile, 20), tunic, 0, 0, 0).scale.set(1.03, 0.88, 0.76);
   part(body, new CylinderGeometry(0.132, 0.132, 0.04, 20), leather, 0, 0.05, 0).scale.z = 0.76;
   part(body, new BoxGeometry(0.05, 0.045, 0.02), gold, 0, 0.05, 0.1);
   part(body, new BoxGeometry(0.055, 0.06, 0.035), cuff, 0.085, 0.005, 0.1);
@@ -140,16 +143,20 @@ export function drawLeo(): Layer {
   part(sword, new BoxGeometry(0.045, 0.36, 0.012), steel, 0, 0.2, 0);
   part(sword, new ConeGeometry(0.023, 0.05, 4), steel, 0, 0.405, 0);
 
-  addOutline(group);
+  const outline = addOutline(group);
   group.rotation.order = "YXZ";
 
   let stride = 0;
   let sinceLanding = LANDING;
+  let throwing = 0;
 
   return {
     group,
-    draw({ state: { leo, lost }, events, seconds, time, calm, height }) {
+    draw({ state, events, seconds, time, calm, height }) {
+      const { leo, lost } = state;
       if (events.some((e) => e.type === "landed")) sinceLanding = 0;
+      if (events.some((e) => e.type === "ballThrown")) throwing = THROW;
+      throwing = Math.max(0, throwing - seconds);
       const ground = height(leo.x, leo.z);
       // He flickers while nothing can hurt him.
       group.visible = leo.safe <= 0 || lost || calm || Math.floor(time * 16) % 2 === 0;
@@ -177,6 +184,21 @@ export function drawLeo(): Layer {
         top.rotation.z = side * (inAir ? 0.35 : 0.12);
         bend.rotation.x = inAir ? -0.15 : -0.3;
       });
+      // Both arms up with the ball, and down in front to throw it.
+      if (holdsBall(state) || throwing > 0) {
+        const up = holdsBall(state) ? -2.9 : -1.4 - (throwing / THROW) * 1.2;
+        arms.forEach(({ top, bend }, i) => {
+          top.rotation.x = up;
+          top.rotation.z = i ? 0.15 : -0.15;
+          bend.rotation.x = -0.15;
+        });
+      }
+      const asleep = leo.busy === "sleeping";
+      group.rotation.x = asleep ? -Math.PI / 2 : 0;
+      sword.visible = shield.visible = !asleep;
+      // He sinks into the covers, which don't hide him.
+      outline.visible = !asleep;
+      if (asleep) for (const { top, bend } of [...legs, ...arms]) top.rotation.x = bend.rotation.x = 0;
       cape.rotation.x = (leo.walking ? 0.22 + Math.sin(stride * 2) * 0.04 : 0.04) + (inAir ? 0.25 : 0);
     },
   };
@@ -226,7 +248,7 @@ function drawHead(head: Group, { skin, hair, eye, white, mouthColor }: Record<"s
 }
 
 /** Show him as a gold shape where something is in front of him. */
-function addOutline(group: Group): void {
+function addOutline(group: Group): MeshBasicMaterial {
   const gold = new MeshBasicMaterial({ color: color("#d9a93a"), depthFunc: GreaterDepth, depthWrite: false, fog: false, side: DoubleSide });
   const meshes: Mesh[] = [];
   group.traverse((o) => {
@@ -239,4 +261,5 @@ function addOutline(group: Group): void {
     shape.renderOrder = 4;
     mesh.add(shape);
   }
+  return gold;
 }

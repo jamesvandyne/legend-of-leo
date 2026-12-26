@@ -20,5 +20,9 @@ export const home = (): Place =>
       "............",
       "...........#",
     ],
+    stations: [
+      { x: 3.55, z: 2.4, reach: 1.2, hint: strings3d.sleep, use: { type: "sleep", bed: { x: 2, z: 2.95, height: 0.62 } } },
+    ],
+    ball: { x: 4.6, z: 7.2 },
     out: { to: "town", arrive: outsideShop("home") },
   });

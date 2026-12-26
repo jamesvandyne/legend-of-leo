@@ -17,6 +17,7 @@ export interface RoomPlan {
   readonly exits?: readonly Exit[];
   readonly stations?: readonly Station[];
   readonly people?: readonly Person[];
+  readonly ball?: Spot;
 }
 
 export const ROOM_WIDTH = 12;
@@ -46,5 +47,6 @@ export function room(plan: RoomPlan): Place {
     exits: [{ kind: "door", ...door, ...out }, ...(plan.exits ?? [])],
     stations: plan.stations ?? [],
     people: plan.people ?? [],
+    ball: plan.ball,
   };
 }

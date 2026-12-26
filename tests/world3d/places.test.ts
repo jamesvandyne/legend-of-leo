@@ -45,6 +45,10 @@ describe.each(placeIds)("%s", (id) => {
     }
   });
 
+  it("has room to get up beside every bed", () => {
+    for (const s of place.stations) if (s.use.type === "sleep") expect(fits(map, s.x, s.z, LEO_RADIUS)).toBe(true);
+  });
+
   it("keeps people from being walked through", () => {
     for (const p of place.people) {
       expect(isOpen(map, squareAt(map, p.x, p.z)), toHtml(p.name.en)).toBe(false);

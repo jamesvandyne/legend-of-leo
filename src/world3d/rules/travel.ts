@@ -1,6 +1,8 @@
 // Going from place to place, and using what is near.
 
+import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
+import { fallAsleep } from "./sleep";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
 
 /** How near the middle of a way out Leo has to be to take it, and how far
@@ -23,16 +25,21 @@ export const stepTravel: Step = (world, _input, _seconds, emit) => {
 
 /** Leo in another place, or somewhere else in this one, standing still. */
 export function goTo(world: World3dState, id: World3dState["place"]["id"], at: Stance): World3dState {
+  const place = getPlace(id);
   return {
     ...world,
-    place: getPlace(id),
+    place,
     leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null },
     exitsOpen: false,
+    ball: restingBall(place),
+    sleep: null,
   };
 }
 
-/** The nearest thing Leo can use from where he is. */
-export function stationNear({ place, leo }: World3dState): Station | null {
+/** The nearest thing Leo can use from where he is, unless his hands are full. */
+export function stationNear(world: World3dState): Station | null {
+  if (holdsBall(world)) return null;
+  const { place, leo } = world;
   let best: Station | null = null;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
@@ -46,10 +53,13 @@ export const stepStations: Step = (world, input, _seconds, emit) => {
   return station ? useStation(world, station, emit) : world;
 };
 
-function useStation(world: World3dState, { use }: Station, emit: Emit): World3dState {
+function useStation(world: World3dState, station: Station, emit: Emit): World3dState {
+  const { use } = station;
   switch (use.type) {
     case "open":
       emit({ type: "opened", screen: use.screen });
       return world;
+    case "sleep":
+      return fallAsleep(world, use.bed, station, emit);
   }
 }

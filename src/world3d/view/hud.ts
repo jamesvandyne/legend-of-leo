@@ -2,8 +2,8 @@
 // button does here at the bottom. HTML, so it stays sharp and readable.
 
 import { inline, stacked } from "../../text";
+import { hintFor } from "../hints";
 import { messageFor3d } from "../messages";
-import { stationNear } from "../rules";
 import type { Frame } from "./types";
 
 const MESSAGE_SECONDS = 2.6;
@@ -20,6 +20,8 @@ export function createHud(stage: HTMLElement): Hud {
     stage.append(el);
     return el;
   };
+  const night = add("night3d");
+  night.hidden = false;
   const fade = add("fade3d");
   fade.hidden = false;
   fade.onanimationend = () => fade.classList.remove("now");
@@ -42,8 +44,9 @@ export function createHud(stage: HTMLElement): Hud {
       left -= seconds;
       message.hidden = left <= 0;
 
-      const station = state.leo.busy ? null : stationNear(state);
-      const says = station ? `<kbd>E</kbd> ${inline(station.hint)}` : "";
+      night.classList.toggle("on", state.sleep !== null);
+      const here = hintFor(state);
+      const says = here ? `<kbd>E</kbd> ${inline(here)}` : "";
       if (says !== hinted) hint.innerHTML = hinted = says;
       hint.hidden = !says;
     },

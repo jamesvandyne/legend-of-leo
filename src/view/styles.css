@@ -309,6 +309,9 @@ body[data-area=world3d] main{max-width:1240px}
 .bubble3d b{display:block;color:#8a4a1e;font-size:12px}
 .message3d[hidden],.hint3d[hidden],.bubble3d[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.hint3d{bottom:178px}.hint3d kbd{display:none}}
+.night3d{position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,30,70,.25),rgba(5,10,35,.75));opacity:0;pointer-events:none;transition:opacity 1.2s}
+.night3d.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.night3d{transition:none}}
 .fade3d{position:absolute;left:0;top:0;right:0;bottom:0;background:#0b140e;opacity:0;pointer-events:none}
 .fade3d.now{animation:fade3d .7s ease-out}
 @keyframes fade3d{0%,25%{opacity:1}100%{opacity:0}}

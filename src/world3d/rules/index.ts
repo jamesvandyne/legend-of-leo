@@ -3,8 +3,10 @@
 // state and plays the events.
 
 import type { Rng } from "../../rng";
+import { restingBall, stepBall } from "./ball";
 import { MAX_HALVES } from "./hearts";
 import { getPlace } from "./places";
+import { stepSleep } from "./sleep";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
@@ -18,7 +20,7 @@ export { goTo, stationNear } from "./travel";
 const LONGEST_STEP = 0.05;
 
 /** Played in this order every step. */
-const STEPS: readonly Step[] = [stepStations, stepWalk, stepTravel];
+const STEPS: readonly Step[] = [stepStations, stepBall, stepWalk, stepSleep, stepTravel];
 
 /** Leo at the start of a place, or at a spot in it. */
 export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): World3dState {
@@ -37,6 +39,8 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     },
     exitsOpen: false,
     lost: false,
+    ball: restingBall(place),
+    sleep: null,
   };
 }
 

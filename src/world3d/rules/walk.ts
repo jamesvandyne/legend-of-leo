@@ -1,5 +1,6 @@
 // How Leo walks, turns, jumps and is knocked back.
 
+import { holdsBall } from "./ball";
 import { fits } from "./map";
 import type { Leo, Step } from "./types";
 
@@ -7,6 +8,7 @@ import type { Leo, Step } from "./types";
 export const LEO_RADIUS = 0.28;
 /** Squares a second. */
 export const WALK_SPEED = 4.2;
+const CARRY_SPEED = 3.5;
 const TURN_SPEED = 16;
 const JUMP_SPEED = 7.2;
 const GRAVITY = 22;
@@ -23,7 +25,7 @@ export const stepWalk: Step = (world, input, seconds, emit) => {
   const held = Math.hypot(input.x, input.z);
   const walking = held > DEAD_ZONE;
   // Going diagonally is no faster.
-  const speed = walking ? WALK_SPEED / Math.max(1, held) : 0;
+  const speed = walking ? (holdsBall(world) ? CARRY_SPEED : WALK_SPEED) / Math.max(1, held) : 0;
   const goX = (input.x * speed + leo.push.x) * seconds;
   const goZ = (input.z * speed + leo.push.z) * seconds;
   let { x, z, face, height, rise } = leo;
