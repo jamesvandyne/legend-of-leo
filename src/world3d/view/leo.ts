@@ -253,7 +253,7 @@ export function drawLeo(): Layer {
         arms[0].top.rotation.z = 0.3 * raised;
       }
       const asleep = leo.busy === "sleeping";
-      group.rotation.x = asleep ? -Math.PI / 2 : 0;
+      if (asleep) group.rotation.x = -Math.PI / 2;
       if (asleep) sword.visible = shield.visible = false;
       // He sinks into the covers, which don't hide him.
       outline.visible = !asleep;
