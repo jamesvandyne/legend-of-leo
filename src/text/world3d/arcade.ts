@@ -69,7 +69,7 @@ export const arcadeText = {
     prizes: {
       sophie: { en: text`Sophie plush`, ja: text`ソフィーのぬいぐるみ` },
       dokka: { en: text`Dokka plush`, ja: text`ドッカのぬいぐるみ` },
-      slimeKing: { en: text`Slime King plush`, ja: text`スライムキングのぬいぐるみ` },
+      slimeKing: { en: text`Slime King plush`, ja: text`スライムの王{おう}のぬいぐるみ` },
       leo: { en: text`Leo plush`, ja: text`レオのぬいぐるみ` },
       bear: { en: text`teddy bear`, ja: text`クマのぬいぐるみ` },
       duck: { en: text`rubber duck`, ja: text`アヒルのおもちゃ` },
