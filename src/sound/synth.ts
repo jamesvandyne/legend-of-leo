@@ -268,35 +268,39 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     src.stop(end);
   }
 
-  function startTrack(name: TrackName) {
-    const c = ctx!;
+  /** Plays a track over and over into `dest`, from a moment on. Call what it
+   *  gives back often, with the moment to schedule notes up to. */
+  function loop(name: TrackName, dest: AudioNode, from: number): (until: number) => void {
     const track = tracks[name];
     const eighth = 60 / track.bpm / 2;
     const voices = track.voices.map((v) => ({ voice: v, notes: parseVoice(v), length: voiceLength(v) }));
-    const bus = c.createGain();
-    bus.connect(musicBus);
-    const loopStart = c.currentTime + 0.05;
     // Each voice remembers the next note it has not scheduled yet.
     const next = voices.map(() => ({ loop: 0, index: 0 }));
-    const schedule = () => {
-      const until = c.currentTime + LOOKAHEAD;
+    return (until) =>
       voices.forEach((v, i) => {
         if (!v.notes.length) return;
         const pos = next[i];
         for (;;) {
           const note: Note = v.notes[pos.index];
-          const at = loopStart + (pos.loop * v.length + note.start) * eighth;
+          const at = from + (pos.loop * v.length + note.start) * eighth;
           if (at > until) break;
           // Leave a small gap so repeated notes stay separate.
           const dur = note.length * eighth * 0.9;
-          tone(bus, { wave: v.voice.wave, freq: note.freq, at: 0, dur, gain: v.voice.gain }, at);
+          tone(dest, { wave: v.voice.wave, freq: note.freq, at: 0, dur, gain: v.voice.gain }, at);
           if (++pos.index === v.notes.length) {
             pos.index = 0;
             pos.loop++;
           }
         }
       });
-    };
+  }
+
+  function startTrack(name: TrackName) {
+    const c = ctx!;
+    const bus = c.createGain();
+    bus.connect(musicBus);
+    const play = loop(name, bus, c.currentTime + 0.05);
+    const schedule = () => play(c.currentTime + LOOKAHEAD);
     schedule();
     const timer = target.setInterval(schedule, 50);
     return {
