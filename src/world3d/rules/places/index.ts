@@ -1,13 +1,18 @@
 // Every place in the 3D world. Each is made the first time Leo goes there.
 
 import type { Place, PlaceId } from "../types";
+import { city } from "./city";
 import { forest } from "./forest";
 import { home } from "./home";
+import { lobby, suite } from "./hotel";
 
 /** Places not listed here aren't built yet, and nothing may lead to them. */
 const MAKE: Partial<Record<PlaceId, () => Place>> = {
   forest,
   home,
+  city,
+  lobby,
+  suite,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];
