@@ -32,7 +32,7 @@ const SMALLEST = 200;
 
 /** Put a game's page in `page`, in place of what was there. */
 export function createStage(page: HTMLElement, { name, width, height, widest }: StageOptions): GameStage {
-  page.innerHTML = `<div class="arcade-stage${height > width ? " tall" : ""}"><div class="arcade-screen"><canvas tabindex="0" role="img"></canvas></div><div class="arcade-side"><p class="say" aria-live="polite"></p><div class="arcade-controls"></div></div></div>`;
+  page.innerHTML = `<div class="arcade-stage${height > width * 0.8 ? " tall" : ""}"><div class="arcade-screen"><canvas tabindex="0" role="img"></canvas></div><div class="arcade-side"><p class="say" aria-live="polite"></p><div class="arcade-controls"></div></div></div>`;
   const find = <E extends HTMLElement>(selector: string) => page.querySelector<E>(selector)!;
   const stage = find(".arcade-stage");
   const frame = find(".arcade-screen");

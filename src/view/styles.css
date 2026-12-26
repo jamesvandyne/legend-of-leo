@@ -483,10 +483,12 @@ body[data-area=workshop]{min-height:100vh;background:#38474b radial-gradient(cir
 /* The arcade's games: a neon room, with each machine's own colour. */
 body[data-area=paddle]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b0614}
 body[data-area=paddle]{background-image:linear-gradient(#ff3fa40d 1px,transparent 1px),linear-gradient(90deg,#3fe0ff0d 1px,transparent 1px);background-size:24px 24px}
-body[data-area=paddle] main{max-width:960px}
-.arcade-sign{color:var(--neon);text-shadow:0 0 12px var(--neon);font-size:20px;line-height:1.6}
+body[data-area=paddle] main,body[data-area=claw] main{max-width:960px}
+body[data-area=claw]{min-height:100vh;--neon:#ff3fa4;--rim:#ff3fa4;background:#140a24 radial-gradient(#ff3fa422 1.5px,transparent 2px);background-size:22px 22px}
+.arcade-sign{color:var(--neon);text-shadow:0 0 12px var(--neon);font-size:clamp(16px,4.4vw,20px);line-height:1.6}
 /* The name goes up beside the sound buttons, to leave the picture more room. */
-#arcade .headed{justify-content:flex-start;margin-top:-40px;pointer-events:none}
+#arcade .headed{justify-content:flex-start;pointer-events:none}
+@media (min-width:360px){#arcade .headed{margin-top:-40px}}
 #arcade .headed>*{pointer-events:auto}
 #arcade .headed h2{margin:2px 10px 2px 0}
 #arcade .b{min-height:44px;box-sizing:border-box;font-size:15px;padding:4px 14px;line-height:1.4}
@@ -505,7 +507,17 @@ body[data-area=paddle] main{max-width:960px}
 .arcade-side{box-sizing:border-box;width:100%;max-width:560px;padding-top:4px}
 .arcade-side .say{min-height:60px;margin:6px 0 2px}
 .arcade-side .say:empty{visibility:hidden}
-.arcade-controls .b{margin:4px}
+.arcade-controls .b{margin:4px;vertical-align:middle}
+.claw-pad{display:flex;justify-content:center}
+#arcade .claw-pad .b{padding:4px 8px}
+#arcade .claw-arrow{min-width:64px;height:64px;font-size:26px;background:#3fe0ff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#arcade .claw-drop{min-width:92px;height:64px;font-size:18px;font-weight:700;background:#ff3fa4;color:#fff;text-shadow:0 1px 2px #5a0033}
+.prizes-name{font-size:13px;line-height:1.8}
+.prizes{display:flex;flex-wrap:wrap;justify-content:center;min-height:46px}
+.prize{position:relative;width:42px;height:46px}
+.prize canvas{display:block;width:40px;height:40px}
+.prize b{position:absolute;right:0;bottom:0;padding:0 3px;border-radius:6px;background:#0b0614d0;color:#ffe14a;font-size:12px;line-height:16px}
 /* Words beside the picture, where there is more room across than down. */
-@media (orientation:landscape) and (max-height:480px){.arcade-stage{flex-direction:row;justify-content:center}.arcade-side{flex:none;width:190px;padding:0 0 0 10px}}
-@media (orientation:landscape) and (min-width:620px){.arcade-stage.tall{flex-direction:row;justify-content:center}.arcade-stage.tall .arcade-side{flex:none;width:200px;padding:0 0 0 14px}}
+@media (orientation:landscape) and (max-height:480px){.arcade-stage{flex-direction:row;align-items:flex-start;justify-content:center}.arcade-side{flex:none;width:250px;padding:0 0 0 10px}}
+@media (orientation:landscape) and (min-width:620px){.arcade-stage.tall{flex-direction:row;align-items:flex-start;justify-content:center}.arcade-stage.tall .arcade-side{flex:none;width:250px;padding:0 0 0 14px}}
+@media (max-height:480px){.arcade-side .say{min-height:48px;font-size:13px;line-height:1.5;padding:2px 8px}.prizes-name{display:none}#arcade .claw-arrow,#arcade .claw-drop{height:50px;padding:2px 8px}#arcade .claw-drop{font-size:15px;line-height:1.25}}

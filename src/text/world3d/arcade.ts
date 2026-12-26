@@ -1,6 +1,6 @@
 // The arcade in Skyline City, and the games in it.
 
-import { text } from "../index";
+import { concat, text, type Bilingual } from "../index";
 
 export const arcadeText = {
   name: { en: text`Skyline Arcade`, ja: text`スカイラインのゲームセンター` },
@@ -9,9 +9,11 @@ export const arcadeText = {
   max: { en: text`Arcade Max`, ja: text`ゲーセンのマックス` },
   welcome: { en: text`Welcome to the Skyline Arcade!`, ja: text`ゲームセンターへようこそ！` },
   tryPaddle: { en: text`Try Paddle Ball on the big blue machine.`, ja: text`大{おお}きな青{あお}い台{だい}で、パドルボールをやってみて。` },
+  tryClaw: { en: text`Try the claw machine for a Sophie plush!`, ja: text`クレーンゲームで、ソフィーのぬいぐるみをねらってみて！` },
   bringFriend: { en: text`Bring a friend for a game for two!`, ja: text`友{とも}だちとふたりでも遊{あそ}べるよ！` },
 
   // What the grab button does at each machine.
+  playClaw: { en: text`Play the claw machine`, ja: text`クレーンゲームをする` },
   playPaddle: { en: text`Play Paddle Ball`, ja: text`パドルボールをする` },
 
   // Choosing a game
@@ -51,4 +53,26 @@ export const arcadeText = {
   },
   leftWins: { en: text`The left player wins!`, ja: text`左{ひだり}の人{ひと}の勝{か}ち！` },
   rightWins: { en: text`The right player wins!`, ja: text`右{みぎ}の人{ひと}の勝{か}ち！` },
+
+  claw: {
+    name: { en: text`Claw Machine`, ja: text`クレーンゲーム` },
+    how: { en: text`Move the claw with ◀ ▶ (or ← →), then press DROP (Space).`, ja: text`◀ ▶（← →）で動{うご}かして、「おとす」（スペース）でおろそう！` },
+    left: { en: text`Left`, ja: text`左{ひだり}` },
+    right: { en: text`Right`, ja: text`右{みぎ}` },
+    drop: { en: text`DROP`, ja: text`おとす` },
+    missed: { en: text`Nothing this time. Try again!`, ja: text`つかめなかった。もう一回{いっかい}！` },
+    slipped: { en: text`Oh no, it slipped!`, ja: text`あっ、おちちゃった！` },
+    won: (prize: Bilingual) => ({ en: concat(text`You won a `, prize.en, text`!`), ja: concat(prize.ja, text`をゲット！`) }),
+    yours: { en: text`Your prizes`, ja: text`もらった景品{けいひん}` },
+    prizes: {
+      sophie: { en: text`Sophie plush`, ja: text`ソフィーのぬいぐるみ` },
+      dokka: { en: text`Dokka plush`, ja: text`ドッカのぬいぐるみ` },
+      slimeKing: { en: text`Slime King plush`, ja: text`スライムキングのぬいぐるみ` },
+      leo: { en: text`Leo plush`, ja: text`レオのぬいぐるみ` },
+      bear: { en: text`teddy bear`, ja: text`クマのぬいぐるみ` },
+      duck: { en: text`rubber duck`, ja: text`アヒルのおもちゃ` },
+      slime: { en: text`slime plush`, ja: text`スライムのぬいぐるみ` },
+      star: { en: text`star pillow`, ja: text`星{ほし}のクッション` },
+    },
+  },
 };

@@ -293,7 +293,7 @@ const arcade = createArcade(
     calm: () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
   },
   // Each game's sounds go here.
-  { paddle: () => {} },
+  { paddle: () => {}, claw: () => {} },
 );
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
@@ -414,6 +414,7 @@ const SCREENS_3D: Partial<Record<ScreenId, () => void>> = {
   book: () => openBook(),
   mill: () => openMill(),
   paddle: () => openArcade("paddle"),
+  claw: () => openArcade("claw"),
 };
 
 function openFrom3d(screen: ScreenId) {

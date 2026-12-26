@@ -4,15 +4,18 @@
 import { inline, type Bilingual } from "../text";
 import { arcadeText } from "../text/world3d/arcade";
 import type { ScreenId } from "../world3d/rules";
+import type { ClawEvent } from "./claw/rules";
+import { createClaw } from "./claw/view";
 import type { PaddleEvent } from "./paddle/rules";
 import { createPaddle } from "./paddle/view";
 import type { ArcadeGame, ArcadeHost } from "./types";
 
-export type ArcadeGameId = Extract<ScreenId, "paddle">;
+export type ArcadeGameId = Extract<ScreenId, "paddle" | "claw">;
 
 /** What just happened in each game, for its sounds. */
 export interface ArcadeEvents {
   paddle(event: PaddleEvent): void;
+  claw(event: ClawEvent): void;
 }
 
 export interface Arcade {
@@ -21,11 +24,12 @@ export interface Arcade {
   frame(now: number): void;
 }
 
-const NAMES: Record<ArcadeGameId, Bilingual> = { paddle: arcadeText.paddle };
+const NAMES: Record<ArcadeGameId, Bilingual> = { paddle: arcadeText.paddle, claw: arcadeText.claw.name };
 
 export function createArcade(heading: HTMLElement, page: HTMLElement, host: ArcadeHost, onEvent: ArcadeEvents): Arcade {
   const games: Record<ArcadeGameId, ArcadeGame> = {
     paddle: createPaddle(page, host, onEvent.paddle),
+    claw: createClaw(page, host, onEvent.claw),
   };
   let playing: ArcadeGame | null = null;
   let last = 0;
