@@ -74,14 +74,17 @@ export function drawArcade(place: Place): PlaceView {
   const screen = livePaddleBall();
   drawCabinets(group, [PADDLE_BALL, ...OTHERS], screen.texture);
   group.add(clawMachine(12.1, 6.6, -EAST));
+  const table = hockeyTable();
+  group.add(table.group);
   // A counter for tokens.
   box(group, [1.4, 0.9, 0.5], material("#3fe0ff", { roughness: 0.5, emissive: color("#0b4a5a") }), 3.8, 0.45, 8.6);
 
   return {
     ...view,
-    animate({ seconds, calm }) {
+    animate({ seconds, time, calm }) {
       if (calm) return;
       screen.play(seconds);
+      table.play(time);
     },
   };
 }
@@ -157,6 +160,72 @@ function drawCabinets(group: Group, cabinets: readonly Cabinet[], live: CanvasTe
     group.add(front);
   });
 }
+
+/** An air hockey table, whose puck slides about by itself. */
+function hockeyTable() {
+  const group = new Group();
+  group.position.set(4.8, 0, 5.6);
+  const blue = material("#2f3fd8", { roughness: 0.5 });
+  const legs = material("#222", { metalness: 0.5, roughness: 0.4 });
+  box(group, [1.2, 0.5, 2.1], blue, 0, 0.55, 0);
+  const top = new Mesh(new PlaneGeometry(1.06, 1.96), new MeshStandardMaterial({ map: rink(), roughness: 0.25 }));
+  top.rotation.x = -Math.PI / 2;
+  top.position.y = 0.81;
+  group.add(top);
+  for (const side of [-1, 1]) {
+    box(group, [0.07, 0.08, 2.1], blue, side * 0.565, 0.84, 0);
+    box(group, [1.2, 0.08, 0.07], blue, 0, 0.84, side * 1.03);
+    for (const end of [-0.9, 0.9]) box(group, [0.08, 0.3, 0.08], legs, side * 0.5, 0.15, end);
+  }
+  const puck = part(group, new CylinderGeometry(0.045, 0.045, 0.02, 16), material("#1a1a1a"), 0, 0.82, 0);
+  const round = new CylinderGeometry(0.07, 0.07, 0.05, 16);
+  const knob = new CylinderGeometry(0.03, 0.03, 0.07, 10);
+  const mallets = [
+    ["#3f8fd6", 0.7],
+    ["#e74c3c", -0.7],
+  ].map(([css, z]) => {
+    const look = material(css as string);
+    const mallet = part(group, round, look, 0, 0.84, z as number);
+    part(mallet, knob, look, 0, 0.05, 0);
+    return mallet;
+  });
+  neonSign(group, "HOCKEY", NEON[1], 0.9, 0.24, 0, 0.55, 1.06);
+  return {
+    group,
+    play(time: number) {
+      const x = Math.sin(time * 2.1) * 0.4;
+      puck.position.x = x;
+      puck.position.z = Math.sin(time * 1.3) * 0.8;
+      mallets[0].position.x = x * 0.8;
+      mallets[1].position.x = x * 0.7;
+    },
+  };
+}
+
+/** The top of the table. */
+const rink = () =>
+  painted(128, 224, (g) => {
+    const arc = (y: number, radius: number, from: number, to: number) => {
+      g.beginPath();
+      g.arc(64, y, radius, from, to);
+      g.stroke();
+    };
+    g.fillStyle = "#dff3ff";
+    g.fillRect(0, 0, 128, 224);
+    g.lineWidth = 3;
+    g.strokeStyle = "#e74c3c";
+    g.beginPath();
+    g.moveTo(0, 112);
+    g.lineTo(128, 112);
+    g.stroke();
+    arc(112, 22, 0, Math.PI * 2);
+    g.strokeStyle = "#3f8fd6";
+    arc(0, 32, 0, Math.PI);
+    arc(224, 32, Math.PI, Math.PI * 2);
+    g.fillStyle = "#1a1030";
+    g.fillRect(40, 0, 48, 5);
+    g.fillRect(40, 219, 48, 5);
+  });
 
 /** Pink, with a glass box full of prizes. */
 function clawMachine(x: number, z: number, turn: number): Group {

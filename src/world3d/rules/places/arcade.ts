@@ -26,6 +26,7 @@ export const arcade = (): Place =>
     stations: [
       { x: 7, z: 3.2, reach: 1.1, hint: words.playPaddle, use: { type: "open", screen: "paddle" } },
       { x: 11.25, z: 6.6, reach: 1.1, hint: words.playClaw, use: { type: "open", screen: "claw" } },
+      { x: 4.8, z: 7.35, reach: 1.1, hint: words.playHockey, use: { type: "open", screen: "hockey" } },
     ],
     people: [
       {
@@ -34,7 +35,7 @@ export const arcade = (): Place =>
         x: 5.4,
         z: 3.2,
         face: 0.4,
-        lines: [words.welcome, words.tryPaddle, words.tryClaw, words.bringFriend],
+        lines: [words.welcome, words.tryPaddle, words.tryClaw, words.tryHockey, words.bringFriend],
       },
     ],
   });
