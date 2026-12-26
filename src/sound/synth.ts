@@ -7,13 +7,15 @@
 // while the tab is hidden, like the game clock.
 
 import type { Cue } from "./cues";
-import { parseVoice, tracks, voiceLength, type Note, type TrackName, type Wave } from "./music";
+import { effects3d } from "./effects3d";
+import { parseVoice, tracks, voiceLength, type Note, type TrackName, type Tune, type Wave } from "./music";
 import type { SoundSettings } from "./settings";
 
 export interface Sound {
   play(cue: Cue): void;
-  /** Start a looping track, or stop the music with null. */
-  music(track: TrackName | null): void;
+  /** Start a looping track, or a tune whose danger may change as it plays, or
+   *  stop the music with null. What is playing already just goes on. */
+  music(music: TrackName | Tune | null): void;
   set(settings: SoundSettings): void;
 }
 
@@ -21,8 +23,13 @@ const EFFECTS_VOLUME = 0.35;
 const MUSIC_VOLUME = 0.12;
 /** How far ahead music notes are scheduled, in seconds. */
 const LOOKAHEAD = 0.25;
+/** How quickly a battle track comes in, and how gently it goes, in seconds. */
+const TO_BATTLE = 0.12;
+const FROM_BATTLE = 0.9;
+/** A change of danger smaller than this waits, so a fade is a few steps. */
+const DANGER_STEP = 0.03;
 
-interface Tone {
+export interface Tone {
   wave: Wave;
   /** Start frequency, and optionally where it slides to. */
   freq: number;
@@ -30,6 +37,8 @@ interface Tone {
   at: number;
   dur: number;
   gain?: number;
+  /** Dies away from the start, like something plucked, instead of holding. */
+  fades?: boolean;
 }
 
 interface Noise {
@@ -41,7 +50,14 @@ interface Noise {
   to: number;
 }
 
-type Sfx = { tones?: Tone[]; noises?: Noise[] };
+/** Music that is on now. */
+interface Playing {
+  readonly tune: Tune;
+  endanger(danger: number): void;
+  stop(): void;
+}
+
+type Sfx = { tones?: readonly Tone[]; noises?: Noise[] };
 
 /** A run of notes, one after another: [frequency, length in seconds]. */
 function run(wave: Wave, notes: [number, number][], gain = 1, at = 0): Tone[] {
@@ -178,6 +194,12 @@ function effect(cue: Cue): Sfx {
       };
     case "newBest":
       return { tones: run("square", [[C6, 0.07], [E6, 0.07], [G6, 0.07], [C7, 0.07], [G6, 0.07], [C7, 0.3]], 0.4) };
+    case "sleepHeart": {
+      const up = 1 + ((cue.level ?? 0) * 80) / 660;
+      return { tones: effects3d.sleepHeart.map((t) => ({ ...t, freq: t.freq * up, to: t.to! * up })) };
+    }
+    default:
+      return { tones: effects3d[cue.name] };
   }
 }
 
@@ -190,8 +212,8 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
   let effectsBus: GainNode;
   let musicBus: GainNode;
   let noiseBuffer: AudioBuffer;
-  let wanted: TrackName | null = null;
-  let playing: { name: TrackName; stop(): void } | null = null;
+  let wanted: Tune | null = null;
+  let playing: Playing | null = null;
 
   function unlock() {
     if (!AudioCtx) return;
@@ -239,8 +261,11 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     const peak = t.gain ?? 1;
     env.gain.setValueAtTime(0, start);
     env.gain.linearRampToValueAtTime(peak, start + 0.005);
-    env.gain.setValueAtTime(peak, Math.max(start + 0.005, end - 0.03));
-    env.gain.linearRampToValueAtTime(0, end);
+    if (t.fades) env.gain.exponentialRampToValueAtTime(0.001, end);
+    else {
+      env.gain.setValueAtTime(peak, Math.max(start + 0.005, end - 0.03));
+      env.gain.linearRampToValueAtTime(0, end);
+    }
     // Not chained: older Safari's connect() returns nothing.
     osc.connect(env);
     env.connect(dest);
@@ -268,55 +293,135 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
     src.stop(end);
   }
 
-  function startTrack(name: TrackName) {
+  /** A tick as quick as a brushed cymbal. */
+  function tick(dest: AudioNode, gain: number, at: number) {
     const c = ctx!;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = c.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 6000;
+    const env = c.createGain();
+    env.gain.setValueAtTime(gain, at);
+    env.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(dest);
+    src.start(at);
+    src.stop(at + 0.05);
+  }
+
+  /** Plays a track over and over into `dest`, from a moment on. Call what it
+   *  gives back often, with the moment to schedule notes up to. */
+  function loop(name: TrackName, dest: AudioNode, from: number): (until: number) => void {
     const track = tracks[name];
     const eighth = 60 / track.bpm / 2;
     const voices = track.voices.map((v) => ({ voice: v, notes: parseVoice(v), length: voiceLength(v) }));
-    const bus = c.createGain();
-    bus.connect(musicBus);
-    const loopStart = c.currentTime + 0.05;
     // Each voice remembers the next note it has not scheduled yet.
     const next = voices.map(() => ({ loop: 0, index: 0 }));
-    const schedule = () => {
-      const until = c.currentTime + LOOKAHEAD;
+    const ticks = track.ticks ?? [];
+    let nextTick = 0;
+    return (until) => {
       voices.forEach((v, i) => {
         if (!v.notes.length) return;
         const pos = next[i];
         for (;;) {
           const note: Note = v.notes[pos.index];
-          const at = loopStart + (pos.loop * v.length + note.start) * eighth;
+          const at = from + (pos.loop * v.length + note.start) * eighth;
           if (at > until) break;
-          // Leave a small gap so repeated notes stay separate.
-          const dur = note.length * eighth * 0.9;
-          tone(bus, { wave: v.voice.wave, freq: note.freq, at: 0, dur, gain: v.voice.gain }, at);
+          const dur = note.length * eighth * (v.voice.hold ?? 0.9);
+          tone(dest, { wave: v.voice.wave, freq: note.freq, at: 0, dur, gain: v.voice.gain }, at);
           if (++pos.index === v.notes.length) {
             pos.index = 0;
             pos.loop++;
           }
         }
       });
+      for (; ticks.length && from + nextTick * eighth <= until; nextTick++) {
+        const gain = ticks[nextTick % ticks.length];
+        if (gain) tick(dest, gain, from + nextTick * eighth);
+      }
     };
-    schedule();
-    const timer = target.setInterval(schedule, 50);
+  }
+
+  /** The way into `dest` for soft tracks: duller, with an echo three notes
+   *  behind. Gives back the way in and how to take it all apart. */
+  function soften(dest: AudioNode, bpm: number): { into: AudioNode; end(): void } {
+    const c = ctx!;
+    const dull = c.createBiquadFilter();
+    dull.type = "lowpass";
+    dull.frequency.value = 2800;
+    const echo = c.createDelay();
+    echo.delayTime.value = (3 * 60) / bpm / 2;
+    const again = c.createGain();
+    again.gain.value = 0.22;
+    const faint = c.createGain();
+    faint.gain.value = 0.15;
+    dull.connect(dest);
+    dull.connect(echo);
+    echo.connect(again);
+    again.connect(echo);
+    echo.connect(faint);
+    faint.connect(dest);
     return {
-      name,
-      stop() {
-        target.clearInterval(timer);
-        bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
-        bus.gain.linearRampToValueAtTime(0, c.currentTime + 0.15);
-        target.setTimeout(() => bus.disconnect(), 300);
+      into: dull,
+      end() {
+        for (const node of [dull, echo, again, faint]) node.disconnect();
       },
     };
   }
 
-  /** Make the playing track match what the game wants and the settings allow. */
+  function startTune(tune: Tune): Playing {
+    const c = ctx!;
+    const bus = c.createGain();
+    bus.connect(musicBus);
+    const { bpm, soft } = tracks[tune.track];
+    const softened = soft ? soften(bus, bpm) : null;
+    const from = c.currentTime + 0.05;
+    const parts = [tune.track, ...(tune.battle ? [tune.battle] : [])].map((name) => {
+      const level = c.createGain();
+      level.connect(softened?.into ?? bus);
+      return { level, play: loop(name, level, from) };
+    });
+    let danger = tune.danger ?? 0;
+    parts[0].level.gain.value = 1 - danger;
+    if (parts[1]) parts[1].level.gain.value = danger;
+    const schedule = () => parts.forEach((p) => p.play(c.currentTime + LOOKAHEAD));
+    schedule();
+    const timer = target.setInterval(schedule, 50);
+    return {
+      tune,
+      endanger(next) {
+        const settled = next === 0 || next === 1;
+        if (!parts[1] || next === danger || (!settled && Math.abs(next - danger) < DANGER_STEP)) return;
+        const slowness = next > danger ? TO_BATTLE : FROM_BATTLE;
+        danger = next;
+        parts[0].level.gain.setTargetAtTime(1 - next, c.currentTime, slowness);
+        parts[1].level.gain.setTargetAtTime(next, c.currentTime, slowness);
+      },
+      stop() {
+        target.clearInterval(timer);
+        bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+        bus.gain.linearRampToValueAtTime(0, c.currentTime + 0.15);
+        target.setTimeout(() => {
+          bus.disconnect();
+          softened?.end();
+        }, 300);
+      },
+    };
+  }
+
+  /** Make what is playing match what the game wants and the settings allow. */
   function syncMusic() {
     if (!ctx) return;
-    const name = settings.music ? wanted : null;
-    if (playing?.name === name) return;
+    const tune = settings.music ? wanted : null;
+    if (playing && tune && playing.tune.track === tune.track && playing.tune.battle === tune.battle) {
+      playing.endanger(tune.danger ?? 0);
+      return;
+    }
+    if (!playing && !tune) return;
     playing?.stop();
-    playing = name ? startTrack(name) : null;
+    playing = tune ? startTune(tune) : null;
   }
 
   return {
@@ -327,8 +432,8 @@ export function createSound(target: Window & typeof globalThis, initial: SoundSe
       for (const t of sfx.tones ?? []) tone(effectsBus, t, now);
       for (const n of sfx.noises ?? []) noise(effectsBus, n, now);
     },
-    music(track) {
-      wanted = track;
+    music(music) {
+      wanted = typeof music === "string" ? { track: music } : music;
       syncMusic();
     },
     set(next) {

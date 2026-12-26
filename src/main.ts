@@ -5,6 +5,8 @@
 import "./polyfills";
 import { askQuestion, recordMunches, withLeft, type AnswerGroup } from "./app/answers";
 import { createClock } from "./app/clock";
+import { createArcade, type ArcadeGameId } from "./arcade";
+import { clawCue, hockeyCue, paddleCue } from "./arcade/sounds";
 import {
   allGolden as allLoavesGolden,
   bake,
@@ -19,6 +21,17 @@ import {
   type BakeryRound,
 } from "./app/bakeryRound";
 import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
+import {
+  cleanBoards,
+  currentBoard,
+  isLastBoard,
+  MUNCH_BOARDS,
+  munchConfig,
+  munched,
+  newMunchRound,
+  nextBoard,
+  type MunchRound,
+} from "./app/munchRound";
 import {
   currentBuild,
   glowingPart,
@@ -80,6 +93,7 @@ import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./soun
 import { createSound } from "./sound/synth";
 import { concat, inline, text, type Bilingual } from "./text";
 import { placeName, regionText, strings } from "./text/strings";
+import { desertText } from "./text/world3d/desert";
 import { createBakeryView, type OrderShown } from "./view/bakeryView";
 import { createBookView } from "./view/bookView";
 import { createWorkshopView, formula, type PlanShown } from "./view/workshopView";
@@ -138,9 +152,12 @@ import {
   seeKanji,
   type Progress,
 } from "./world/progress";
+import { addFairRound } from "./world/fairWins";
+import { createWorld3dScreen } from "./world3d";
+import type { ScreenId } from "./world3d/rules";
 import { village, type Building, type BuildingKind } from "./world/village";
 
-type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room";
+type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "arcade" | "room" | "world3d";
 
 const $ = (id: string) => document.getElementById(id)!;
 const rng = Math.random;
@@ -201,6 +218,10 @@ let state: RoomState;
 /** The Dojo round being played, or null outside the Dojo. */
 let dojo: DojoRound | null = null;
 let dojoTimer: ReturnType<typeof setTimeout> | undefined;
+/** The round of Number Munch being played, or null elsewhere. */
+let munchRound: MunchRound | null = null;
+/** Whether the room is one of those with no monster, clock or pause. */
+const isCalm = () => dojo !== null || munchRound !== null;
 /** The mill's wheels left part-way, by id. Kept until the page is closed. */
 const millRounds = new Map<string, MillRound>();
 /** The wheel being turned at the mill, or null elsewhere. */
@@ -249,7 +270,8 @@ const bookView = createBookView($("bookpage"), {
   practiceTen: (grade) =>
     startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
-  village: () => openVillage(),
+  leave: () => leaveBuilding("dojo"),
+  leaveLabel,
 });
 const shopView = createShopView($("shoppage"), {
   trade(piece) {
@@ -274,6 +296,29 @@ const bakeryView = createBakeryView($("bakerypage"), {
 });
 const workshopView = createWorkshopView($("workshoppage"), { buildFive: () => startBuilding(), part: tapWorkshopPart });
 const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
+const world3d = createWorld3dScreen(
+  { stage: $("stage3d"), canvas: $("canvas3d") as HTMLCanvasElement },
+  { stick: $("stick"), knob: $("knob"), jump: $("jump"), swing: $("swing"), grab: $("grab"), shield: $("shield") },
+  sound,
+  (screen) => openFrom3d(screen),
+  () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
+  () => progress,
+  (result) => keep({ ...progress, fun3d: addFairRound(progress.fun3d, result) }),
+);
+const arcade = createArcade(
+  $("arcade-name"),
+  $("arcadepage"),
+  {
+    fun: () => progress.fun3d,
+    keep: (fun3d) => keep({ ...progress, fun3d }),
+    calm: () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
+  },
+  {
+    paddle: (e) => sound.play({ name: paddleCue(e) }),
+    claw: (e) => sound.play({ name: clawCue(e) }),
+    hockey: (e) => sound.play({ name: hockeyCue(e) }),
+  },
+);
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 
 /** Leo in the gear he uses, as an SVG string. */
@@ -330,35 +375,112 @@ function showScene(next: Scene) {
   $("workshop").hidden = next !== "workshop";
   if (next !== "room") {
     dojo = null;
+    munchRound = null;
     setArea(null);
     setPhase(null);
   }
   $("title").hidden = next !== "title";
-  $("quit").hidden = next !== "room";
+  $("quit").hidden = next !== "room" && next !== "world3d";
   setPaused(false);
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
   $("village").hidden = next !== "village";
-  $("pause").hidden = !(next === "room" && !dojo && route.kind === "free");
-  $("dojo-count").hidden = !(next === "room" && dojo);
-  $("clock").parentElement!.hidden = dojo !== null;
+  $("pause").hidden = !(next === "room" && !isCalm() && route.kind === "free");
+  $("dojo-count").hidden = !(next === "room" && isCalm());
+  $("clock").parentElement!.hidden = isCalm();
   $("room").hidden = next !== "room";
+  $("world3d").hidden = next !== "world3d";
+  if (next !== "world3d") world3d.close();
+  $("arcade").hidden = next !== "arcade";
+  if (next !== "arcade") arcade.close();
 }
 
 /** The title page. Its music begins with the first key or tap, like all sound. */
 function openTitle() {
+  setFrom3d(false);
   showScene("title");
   sound.music("map");
 }
 
 /** Open the world map, with keyboard focus on a place to start from. */
 function openWorld(focus?: string) {
+  setFrom3d(false);
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
   overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom, focus);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
+}
+
+/** Whether the building Leo is in was entered from the 3D world, so that is
+ *  where leaving it goes. */
+let from3d = false;
+
+function setFrom3d(on: boolean) {
+  from3d = on;
+  for (const id of ["mill-village", "bakery-village", "workshop-village"]) $(id).innerHTML = inline(leaveLabel());
+}
+
+function leaveLabel(): Bilingual {
+  return from3d ? strings.world3d : strings.village;
+}
+
+/** Leave a building for where he came from: the Village, or the 3D world. */
+function leaveBuilding(kind: BuildingKind) {
+  if (from3d) openWorld3d();
+  else openVillage(kind);
+}
+
+/** Open one of the games that Leo can walk up to in the 3D world. Screens
+ *  not listed can't be opened yet. */
+const SCREENS_3D: Partial<Record<ScreenId, () => void>> = {
+  bakery: () => openBakery(),
+  workshop: () => openWorkshop(),
+  book: () => openBook(),
+  mill: () => openMill(),
+  munch: () => startMunch(),
+  paddle: () => openArcade("paddle"),
+  claw: () => openArcade("claw"),
+  hockey: () => openArcade("hockey"),
+};
+
+function openFrom3d(screen: ScreenId) {
+  const open = SCREENS_3D[screen];
+  if (!open) return;
+  setFrom3d(true);
+  open();
+}
+
+/** Open one of the games on the arcade's machines. */
+function openArcade(game: ArcadeGameId) {
+  showScene("arcade");
+  setArea(game);
+  sound.play({ name: "select" });
+  arcade.open(game, clock.now());
+}
+
+/** Walk around the 3D world, or say why not if this device can't draw it. */
+function openWorld3d() {
+  showScene("world3d");
+  setArea("world3d");
+  // A long shelf or book may have been scrolled down.
+  window.scrollTo(0, 0);
+  sound.play({ name: "select" });
+  const works = world3d.open(clock.now());
+  $("stage3d").hidden = !works;
+  $("help3d").hidden = !works;
+  $("no3d").hidden = works;
+  // The 3D world has its own music.
+  if (works) return;
+  sound.music("map");
+  $("no3d-title").focus();
+}
+
+/** Back to the title page from the 3D world, with focus on the way in. */
+function closeWorld3d() {
+  openTitle();
+  $("enter3d").focus();
 }
 
 /** Open the Kanji School, where the Kanji Book is, at the lowest selected grade. */
@@ -420,12 +542,17 @@ function dojoStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
     // A mastered kanji glows in the book, like one just found.
     keep(addBookNews({ ...progress, kanji: result.book }, mastered ? [kanji] : []));
   }
+  showCalmStep(previous, events);
+  if (state.over && !previous.over) dojoTimer = setTimeout(nextDojoBoard, DOJO_NEXT_MS);
+}
+
+/** Say, draw and sound a step in a room with no monster. */
+function showCalmStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
   const message = messageFor(events, { explainWrong: room.explainWrong, bossDefeated: undefined });
   if (message?.length) view.say(toneFor(events) ?? "news", ...message);
   view.update(previous, state, events);
   const cues = cuesFor(events, { swordStreak: state.config.swordStreak, moved: state.player !== previous.player });
   for (const cue of cues) sound.play(cue);
-  if (state.over && !previous.over) dojoTimer = setTimeout(nextDojoBoard, DOJO_NEXT_MS);
 }
 
 function nextDojoBoard() {
@@ -458,7 +585,60 @@ function nextDojoBoard() {
     ],
     cards,
     chime: mastered.length ? { afterMs: 600, play: () => sound.play({ name: "newInBook" }) } : undefined,
-    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: () => openWorld() }],
+    buttons: [
+      again,
+      { label: strings.backToBook, onPress: closeDojo },
+      from3d ? { label: strings.world3d, onPress: openWorld3d } : { label: strings.world, onPress: () => openWorld() },
+    ],
+  });
+}
+
+/** Play five boards of Number Munch, in the 3D world's desert. */
+function startMunch() {
+  munchRound = newMunchRound(grades, rng);
+  route = { kind: "free" };
+  subject = "math";
+  showScene("room");
+  setArea(null);
+  window.scrollTo(0, 0);
+  view.showLantern(null);
+  view.showBest(null);
+  showMunchBoard();
+  sound.music(trackFor("room", null));
+  sound.play({ name: "start" });
+}
+
+function showMunchBoard() {
+  if (!munchRound) return;
+  room = currentBoard(munchRound);
+  view.showRoom(room.rule, GRID_STYLE.math, null, munchConfig.board);
+  state = createRoom(room, clock.now(), munchConfig);
+  view.render(state);
+  $("dojo-count").innerHTML = inline(desertText.munchCount(munchRound.at + 1, MUNCH_BOARDS));
+}
+
+function munchStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
+  munchRound = munched(munchRound!, events);
+  showCalmStep(previous, events);
+  if (state.over && !previous.over) dojoTimer = setTimeout(nextMunchBoard, DOJO_NEXT_MS);
+}
+
+function nextMunchBoard() {
+  if (!munchRound) return;
+  if (!isLastBoard(munchRound)) {
+    munchRound = nextBoard(munchRound);
+    return showMunchBoard();
+  }
+  sound.music(null);
+  panel.show({
+    won: true,
+    title: desertText.munchDone,
+    lines: [desertText.munchClean(cleanBoards(munchRound), MUNCH_BOARDS)],
+    answers: [...munchRound.answers],
+    buttons: [
+      { label: strings.playAgain, onPress: startMunch },
+      { label: strings.world3d, onPress: openWorld3d },
+    ],
   });
 }
 
@@ -479,6 +659,7 @@ function enterPlace(place: Place) {
 
 /** Open the village, with keyboard focus on one of its buildings. */
 function openVillage(focus: BuildingKind = "dojo") {
+  setFrom3d(false);
   celebrateFrom = undefined;
   showScene("village");
   sound.music("map");
@@ -575,7 +756,7 @@ function showWorkshopEnd(round: WorkshopRound) {
     buttons: [
       { label: strings.buildFive, onPress: startBuilding },
       { label: strings.shelf, onPress: openWorkshop },
-      { label: strings.village, onPress: () => openVillage("workshop") },
+      { label: leaveLabel(), onPress: () => leaveBuilding("workshop") },
     ],
   });
 }
@@ -692,7 +873,7 @@ function showBakeryEnd(round: BakeryRound) {
     buttons: [
       { label: strings.bakeFive, onPress: () => startBaking(round.grade) },
       { label: strings.shelf, onPress: () => openBakery(round.grade) },
-      { label: strings.village, onPress: () => openVillage("bakery") },
+      { label: leaveLabel(), onPress: () => leaveBuilding("bakery") },
     ],
   });
 }
@@ -907,6 +1088,7 @@ function dispatch(action: Action) {
   const previous = state;
   state = result.state;
   if (dojo) return dojoStep(previous, result.events);
+  if (munchRound) return munchStep(previous, result.events);
   if (subject === "kanji") findKanji(result.events);
   // Before a new wave replaces the question these munches answered.
   answers = recordMunches(answers, result.events, room);
@@ -1130,6 +1312,8 @@ const onButton = (id: string, action: () => void) => {
 bindKeyboard(window, dispatch, () => scene === "room" && !panel.isOpen() && !paused);
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
+  // A button with focus is pressed instead, such as the 3D world's.
+  if (e.target instanceof HTMLButtonElement) return;
   e.preventDefault();
   openWorld();
 });
@@ -1138,15 +1322,19 @@ onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("quit", () => (dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
+onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo() : munchRound ? openWorld3d() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
+onButton("totitle", openTitle);
+onButton("enter3d", openWorld3d);
+onButton("no3d-title", closeWorld3d);
+onButton("arcade-back", openWorld3d);
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
-onButton("mill-village", () => openVillage("mill"));
+onButton("mill-village", () => leaveBuilding("mill"));
 onButton("bakery-shelf", () => openBakery(bakeryRound?.grade));
-onButton("bakery-village", () => openVillage("bakery"));
+onButton("bakery-village", () => leaveBuilding("bakery"));
 onButton("workshop-shelf", openWorkshop);
-onButton("workshop-village", () => openVillage("workshop"));
+onButton("workshop-village", () => leaveBuilding("workshop"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));
@@ -1160,7 +1348,7 @@ openTitle();
  *  focused so Space or Enter resumes. */
 function setPaused(on: boolean) {
   if (on === paused) return;
-  if (on && (scene !== "room" || dojo || route.kind !== "free" || state.over)) return;
+  if (on && (scene !== "room" || isCalm() || route.kind !== "free" || state.over)) return;
   paused = on;
   if (on) clock.stop();
   else clock.start(onFrame);
@@ -1174,8 +1362,10 @@ onButton("resume", () => setPaused(false));
 
 clock.start(onFrame);
 
-function onFrame() {
+function onFrame(now: number) {
+  world3d.frame(now);
+  arcade.frame(now);
   if (scene !== "room") return;
   dispatch({ type: "tick" });
-  if (!dojo) showTime();
+  if (!isCalm()) showTime();
 }

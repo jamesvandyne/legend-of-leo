@@ -55,6 +55,15 @@ export function toPlain(t: Text): string {
     .join("");
 }
 
+/** One piece of text cut where its furigana goes, for drawing on a canvas. */
+export function pieces(t: Text): { readonly words: string; readonly reading?: string }[] {
+  return t.strings.flatMap((s, i) => {
+    const cut = s.split(RUBY);
+    const found = cut.flatMap((words, k) => (k % 3 === 0 ? [{ words }] : k % 3 === 1 ? [{ words, reading: cut[k + 1] }] : []));
+    return [...found, { words: i < t.values.length ? String(t.values[i]) : "" }].filter((p) => p.words);
+  });
+}
+
 /** "English / 日本語" on one line. Several messages are joined with a space. */
 export function inline(...messages: Bilingual[]): string {
   return messages.map((m) => `${toHtml(m.en)} / ${toHtml(m.ja)}`).join(" ");

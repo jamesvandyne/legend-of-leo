@@ -36,5 +36,20 @@
   "指": {"layout": "side", "parts": ["扌", "旨"], "reading": "ゆび", "en": "a finger"},
   "物": {"layout": "side", "parts": ["牛", "勿"], "reading": "もの", "en": "a thing", "word": "食べ□", "wordReading": "たべもの"},
   "味": {"layout": "side", "parts": ["口", "未"], "reading": "あじ", "en": "a taste"},
-  "鉄": {"layout": "side", "parts": ["金", "失"], "reading": "てつ", "en": "iron"}
+  "鉄": {"layout": "side", "parts": ["金", "失"], "reading": "てつ", "en": "iron"},
+  "洋": {"layout": "side", "parts": ["氵", "羊"], "reading": "よう", "en": "the ocean", "word": "太平□", "wordReading": "たいへいよう"},
+  "注": {"layout": "side", "parts": ["氵", "主"], "reading": "そそぐ", "en": "to pour"},
+  "他": {"layout": "side", "parts": ["亻", "也"], "reading": "た", "en": "other", "word": "□人", "wordReading": "たにん"},
+  "神": {"layout": "side", "parts": ["礻", "申"], "reading": "かみ", "en": "a god", "word": "□さま", "wordReading": "かみさま"},
+  "球": {"layout": "side", "parts": ["王", "求"], "reading": "きゅう", "en": "a ball", "word": "野□", "wordReading": "やきゅう"},
+  "動": {"layout": "side", "parts": ["重", "力"], "reading": "うごく", "en": "to move"},
+  "問": {"layout": "gate", "parts": ["門", "口"], "reading": "もん", "en": "a question", "word": "□題", "wordReading": "もんだい"},
+  "談": {"layout": "side", "parts": ["言", "炎"], "reading": "だん", "en": "to talk over", "word": "相□", "wordReading": "そうだん"},
+  "帳": {"layout": "side", "parts": ["巾", "長"], "reading": "ちょう", "en": "a notebook", "word": "手□", "wordReading": "てちょう"},
+  "炭": {"layout": "stack", "parts": ["山", "灰"], "reading": "すみ", "en": "charcoal"},
+  "暑": {"layout": "stack", "parts": ["日", "者"], "reading": "あつい", "en": "hot, of weather", "word": "□い夏", "wordReading": "あついなつ"},
+  "意": {"layout": "stack", "parts": ["音", "心"], "reading": "い", "en": "a meaning", "word": "□見", "wordReading": "いけん"},
+  "想": {"layout": "stack", "parts": ["相", "心"], "reading": "そう", "en": "a thought", "word": "感□", "wordReading": "かんそう"},
+  "守": {"layout": "stack", "parts": ["宀", "寸"], "reading": "まもる", "en": "to protect"},
+  "打": {"layout": "side", "parts": ["扌", "丁"], "reading": "うつ", "en": "to hit"}
 }

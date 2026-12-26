@@ -9,7 +9,8 @@ automatically.
 ```
 
 - `layout` is where the parts sit: `side` (left, right), `stack` (top,
-  bottom), `tri` (top, bottom left, bottom right) or `box` (around, inside).
+  bottom), `tri` (top, bottom left, bottom right), `box` (around, inside) or `gate`
+  (門 around, inside lower down).
 - `parts` are in writing order, one for each gap.
 - `reading` is a reading taught in elementary school, with okurigana written
   out.
@@ -41,6 +42,14 @@ split is where a kanji came from.
   taught reading than the first one tried, because that one is marked
   `later`: 好 このむ, 試 こころみる, 牧 ぼく and 技 ぎ. 河 is read か (河口) so
   it isn't confused with 川.
+- **cjkvi-ids**, the same way, on 2026-12-19, for more kanji in grades 1 (3),
+  2 (20) and 3 (15): every split matches. Grade 1 has few left with parts a
+  child can see; 空 is ⿱穴工, 四 is ⿴囗儿 (`box`) and 正 is ⿱一止. 間, 聞
+  and 問 are ⿵ (門 over a part), which is `gate`. 紙 uses 糸, as in Japanese.
+  酒 and the kanji with odd parts (学, 先, 青, 元, 里 as one part) were left
+  out. The new example words (地図, 会社, 理科, 生活, 手紙, 野原, 日本語, 太平洋,
+  他人, 神さま, 野球, 問題, 相談, 手帳, 意見, 感想) are common words and were not
+  looked up.
 - **JMdict** (through jisho.org), on 2026-12-19, for the example words of
   grades 4 to 6 that are dictionary words: all 49 are there with their
   readings. 胃袋 is written 胃ぶくろ, since 袋 isn't taught in elementary

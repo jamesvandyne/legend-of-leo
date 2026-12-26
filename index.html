@@ -10,11 +10,11 @@
 <h1 data-text="title" data-layout="stacked"></h1>
 <div id="title-art" class="title-art"></div>
 <p data-text="tagline" data-layout="stacked"></p>
-<button class="b start" id="start" data-text="start"></button>
+<div class="starts"><button class="b start" id="start" data-text="start" data-layout="stacked"></button><button class="b start" id="enter3d" data-text="start3d" data-layout="stacked"></button></div>
 <p><small data-text="pressStart"></small></p>
 </section>
 <section id="world" hidden>
-<h2 data-text="world"></h2>
+<div class="headed"><h2 data-text="world"></h2><button class="b" id="totitle" data-text="titlePage"></button></div>
 <p data-text="pickPlace"></p>
 <div id="places" class="overworld"></div>
 <p id="lantern" class="lantern"></p>
@@ -59,6 +59,15 @@
 <div class="board"><div id="grid"></div><p id="msg" class="bubble" aria-live="polite"></p><div id="paused" class="paused" hidden><p data-text="paused"></p><button class="b" id="resume" data-text="resume"></button></div></div>
 <div class="touch-only"><button class="b munch" id="eat" data-text="munch"></button></div>
 <p><small data-text="help" data-layout="stacked"></small></p>
+</section>
+<section id="world3d" hidden>
+<div class="stage3d" id="stage3d"><canvas id="canvas3d"></canvas><div class="touch-only"><div class="stick" id="stick"><span class="knob" id="knob"></span></div><div class="pads"><button id="shield" data-text="shield3d" data-layout="stacked"></button><button id="grab" data-text="grab3d" data-layout="stacked"></button><button id="jump" data-text="jump" data-layout="stacked"></button><button id="swing" data-text="swing3d" data-layout="stacked"></button></div></div></div>
+<div class="no3d" id="no3d" hidden><p data-text="no3d" data-layout="stacked"></p><button class="b" id="no3d-title" data-text="titlePage"></button></div>
+<p id="help3d"><small data-text="help3d" data-layout="stacked"></small></p>
+</section>
+<section id="arcade" hidden>
+<div class="headed"><h2 class="arcade-sign" id="arcade-name"></h2><button class="b" id="arcade-back" data-text="world3d"></button></div>
+<div id="arcadepage"></div>
 </section>
 <div id="panel" class="panel" hidden></div>
 </main>
