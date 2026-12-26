@@ -84,6 +84,7 @@ export function forest(): Place {
     exits: [{ kind: "stone", x: 9.5, z: 22.5, to: "home", arrive: roomEntrance(9) }],
     stations: [],
     people: [],
+    rocks: 45,
     foes: {
       groups: [
         { kind: "slime", count: 5, away: 9 },

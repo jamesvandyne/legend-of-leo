@@ -62,6 +62,8 @@ export interface FoeRules {
   readonly touch: number;
   /** How high Leo has to be to pass over it. */
   readonly clear: number;
+  /** Rocks higher than this fly over it. */
+  readonly tall: number;
   /** How near it has to be for the sword. */
   readonly swordReach: number;
   /** How far a hit knocks it, where 1 is as usual. */

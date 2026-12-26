@@ -13,6 +13,7 @@ export const slime: FoeRules = {
   radius: 0.3,
   touch: 0.62,
   clear: 0.4,
+  tall: 1,
   swordReach: 1.75,
   knock: 1,
   start: (rng) => ({ left: rng() }),

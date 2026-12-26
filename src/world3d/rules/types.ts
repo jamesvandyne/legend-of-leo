@@ -4,6 +4,7 @@
 
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
+import type { Carry } from "./carry";
 import type { FoeKind, FoePlan } from "./foes/types";
 import type { Here } from "./here";
 import type { WorldMap } from "./map";
@@ -94,6 +95,8 @@ export interface Place {
   readonly people: readonly Person[];
   /** The monsters that live here, if any. */
   readonly foes?: FoePlan;
+  /** How many small rocks lie about, to throw. */
+  readonly rocks?: number;
 }
 
 /** What the player asks for, from the keyboard or a touch screen. */
@@ -129,6 +132,12 @@ export interface Leo extends Stance {
   /** A swing of the sword: seconds since it began, and the monsters it has
    *  hit. It lasts a little past the swing, until he can swing again. */
   readonly swing: { readonly time: number; readonly hit: readonly number[] } | null;
+  /** Behind his shield. */
+  readonly shield: boolean;
+  /** Over his head. */
+  readonly carry: Carry | null;
+  /** How deep in water he is, from 0 to 1. See `isSwimming`. */
+  readonly swim: number;
 }
 
 /** Each part of the game that takes hold of Leo adds its own. */
@@ -170,7 +179,18 @@ export type World3dEvent =
   | { readonly type: "foeBeaten"; readonly kind: FoeKind; readonly at: Spot }
   /** The last monster is beaten. */
   | { readonly type: "cleared" }
-  | { readonly type: "gem"; readonly worth: number };
+  | { readonly type: "gem"; readonly worth: number }
+  /** The shield stopped something. */
+  | { readonly type: "clang" }
+  | { readonly type: "bushCut"; readonly at: Spot }
+  | { readonly type: "pickedUp"; readonly what: Carry }
+  | { readonly type: "threw"; readonly what: Carry }
+  | { readonly type: "rockBroke"; readonly at: Spot; readonly height: number }
+  | { readonly type: "rockLanded"; readonly at: Spot }
+  /** Leo starts or stops swimming. */
+  | { readonly type: "swam"; readonly in: boolean }
+  /** Something small fell in the water. */
+  | { readonly type: "splash"; readonly at: Spot };
 
 export type Emit = (event: World3dEvent) => void;
 

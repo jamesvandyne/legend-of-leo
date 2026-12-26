@@ -12,6 +12,7 @@ export const thornling: FoeRules = {
   radius: 0.3,
   touch: 0.62,
   clear: 0.6,
+  tall: 1,
   swordReach: 1.75,
   knock: 1,
   play(foe, moment) {

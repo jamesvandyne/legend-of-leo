@@ -4,27 +4,44 @@
 
 import type { Rng } from "../../rng";
 import { stepLost } from "./again";
+import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
 import { stepFoes, stepRoom } from "./foes";
 import { MAX_HALVES } from "./hearts";
 import { NOTHING_HERE } from "./here";
 import { getPlace } from "./places";
+import { stepShield } from "./shield";
 import { stepSword } from "./sword";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
+import { stepWater } from "./water";
 
+export { aimTarget, looseNear, type Carry } from "./carry";
 export { nearestFoe, type Foe, type FoeKind } from "./foes";
 export type { WorldMap } from "./map";
 export * from "./types";
 export { goTo, stationNear } from "./travel";
+export { isSwimming } from "./water";
 
 /** The longest a single step may be, in seconds, so nothing skips past a
  *  corner after a slow frame. */
 const LONGEST_STEP = 0.05;
 
 /** Played in this order every step. */
-const STEPS: readonly Step[] = [stepRoom, stepStations, stepWalk, stepSword, stepFoes, stepDrops, stepTravel];
+const STEPS: readonly Step[] = [
+  stepRoom,
+  stepStations,
+  stepShield,
+  stepWalk,
+  stepWater,
+  // Before `stepCarry`, so the press that throws a rock isn't a swing too.
+  stepSword,
+  stepCarry,
+  stepFoes,
+  stepDrops,
+  stepTravel,
+];
 
 /** Leo at the start of a place, or at a spot in it. */
 export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): World3dState {
@@ -41,6 +58,9 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
       push: { x: 0, z: 0 },
       busy: null,
       swing: null,
+      shield: false,
+      carry: null,
+      swim: 0,
     },
     exitsOpen: false,
     lost: false,

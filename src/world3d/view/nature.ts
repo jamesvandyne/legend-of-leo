@@ -1,5 +1,5 @@
 // Pieces of the outdoors, for every place that has them: the ground, grass,
-// trees, bushes, rocks, flowers, water and fireflies.
+// trees, rocks, flowers, water and fireflies.
 
 import {
   AdditiveBlending,
@@ -19,9 +19,9 @@ import {
 } from "three";
 import { pick, type Rng } from "../../rng";
 import type { WorldMap } from "../rules";
-import type { Thing } from "../rules/map";
+import { groundShare, type Thing } from "../rules/map";
 import { hash, seededRng, smoothNoise } from "../rules/noise";
-import { groundShare, treesAround, type Height } from "./land";
+import { treesAround, type Height } from "./land";
 import { color, many, material, roughen, shadowed, type Placed } from "./make";
 
 /** How far the ground goes on past the edge of the map. */
@@ -193,17 +193,8 @@ export function drawTrees(map: WorldMap, height: Height, rng: Rng, share: { outs
   ];
 }
 
-/** The map's bushes, rocks and flowers. */
+/** The map's rocks and flowers. Bushes can be cut, so they are in bushes.ts. */
 export function drawSmallThings(map: WorldMap, height: Height, rng: Rng): Mesh[] {
-  const greens = ["#2d6a2b", "#3b7d33", "#346f2c"].map(color);
-  const bushes = spotsOf(map, "bush").map(({ x, z }): Placed => ({
-    x,
-    y: height(x, z) + 0.2,
-    z,
-    size: [1, 0.75, 1],
-    turn: rng() * 6,
-    color: pick(rng, greens),
-  }));
   const darkStone = color("#7a8086");
   const lightStone = color("#a3a8a6");
   const rocks = spotsOf(map, "rock").map(({ x, z }): Placed => {
@@ -227,7 +218,6 @@ export function drawSmallThings(map: WorldMap, height: Height, rng: Rng): Mesh[]
     });
   });
   return [
-    shadowed(many(roughen(new IcosahedronGeometry(0.45, 1), 0.4, "soft"), material(WHITE, { roughness: 0.85 }), bushes)),
     shadowed(many(roughen(new DodecahedronGeometry(0.38, 1), 0.38, "hard"), material(WHITE, { roughness: 0.9 }), rocks)),
     many(new SphereGeometry(0.055, 6, 4), material(WHITE, { roughness: 0.6 }), flowers),
   ];

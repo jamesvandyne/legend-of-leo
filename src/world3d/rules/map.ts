@@ -50,6 +50,20 @@ export function fits(map: WorldMap, x: number, z: number, radius: number): boole
   return everySquare(map, x, z, radius, isOpen);
 }
 
+/** The four spots close around one. */
+export const AROUND = [
+  [-0.3, -0.3],
+  [0.3, -0.3],
+  [-0.3, 0.3],
+  [0.3, 0.3],
+] as const;
+
+/** The share of a kind of ground around a spot, from 0 to 1, so the edges
+ *  between kinds are soft. */
+export function groundShare(map: WorldMap, x: number, z: number, kind: Ground): number {
+  return AROUND.filter(([dx, dz]) => map.ground[squareAt(map, x + dx, z + dz)] === kind).length / AROUND.length;
+}
+
 /** Every square that can be walked to from a spot. */
 export function reachableFrom(map: WorldMap, from: Spot): Set<number> {
   const first = squareAt(map, from.x, from.z);

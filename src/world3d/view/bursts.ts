@@ -1,7 +1,7 @@
 // Bits that fly up when something is hit, breaks or splashes.
 
 import { BoxGeometry, Color, Group, InstancedMesh, MeshStandardMaterial, Object3D } from "three";
-import type { FoeKind, World3dEvent } from "../rules";
+import type { FoeKind, Stance, World3dEvent } from "../rules";
 import { color, shadowed } from "./make";
 import type { Layer } from "./types";
 
@@ -25,15 +25,28 @@ const FOE_COLORS: Readonly<Record<FoeKind, readonly string[]>> = {
   thornling: ["#a9764d", "#3f9b3c", "#ffffff"],
 };
 
+const DROPS = ["#bfe6ff", "#ffffff", "#6fb8ee"];
+
 /** The bits that go with an event, if any. */
-function burstFor(event: World3dEvent, leo: { x: number; z: number }): Burst | null {
+function burstFor(event: World3dEvent, leo: Stance): Burst | null {
   switch (event.type) {
     case "landed":
-      return { ...leo, up: 0.08, colors: ["#9a7448", "#c9a878", "#6e8f45"], count: 8, speed: 1.6 };
+      return { x: leo.x, z: leo.z, up: 0.08, colors: ["#9a7448", "#c9a878", "#6e8f45"], count: 8, speed: 1.6 };
     case "foeHit":
       return { ...event.at, up: 0.4, colors: ["#ffffff", "#ffe38a"], count: 6, speed: 2.5 };
     case "foeBeaten":
       return { ...event.at, up: 0.4, colors: FOE_COLORS[event.kind], count: 16, speed: 3 };
+    case "clang":
+      // Off the middle of the shield.
+      return { x: leo.x + Math.sin(leo.face) * 0.35, z: leo.z + Math.cos(leo.face) * 0.35, up: 0.7, colors: ["#ffffff", "#ffe38a"], count: 6, speed: 2 };
+    case "bushCut":
+      return { ...event.at, up: 0.3, colors: ["#3d8f3a", "#6cc455", "#2b6b2b"], count: 14, speed: 2.8 };
+    case "rockBroke":
+      return { ...event.at, up: event.height, colors: ["#8d9296", "#b9bcb6", "#5f6468"], count: 10, speed: 2.2 };
+    case "swam":
+      return { x: leo.x, z: leo.z, up: event.in ? 0.4 : 0.1, colors: DROPS, count: event.in ? 14 : 8, speed: event.in ? 2.2 : 1.4 };
+    case "splash":
+      return { ...event.at, up: 0.4, colors: DROPS, count: 10, speed: 1.5 };
     default:
       return null;
   }

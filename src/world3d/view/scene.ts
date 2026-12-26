@@ -15,8 +15,11 @@ import {
   WebGLRenderer,
 } from "three";
 import type { Input, PlaceId, World3dEvent, World3dState } from "../rules";
+import { getPlace } from "../rules/places";
 import { createArrow } from "./arrow";
 import { drawBursts } from "./bursts";
+import { drawBushes } from "./bushes";
+import { drawCarried } from "./carried";
 import { drawDrops } from "./drops";
 import { drawFoes } from "./foes";
 import { createHud } from "./hud";
@@ -24,6 +27,7 @@ import { drawLeo } from "./leo";
 import { color } from "./make";
 import { drawPeople, type PeopleView } from "./people";
 import { drawPlace } from "./places";
+import { drawRipples } from "./ripples";
 import { createStatus } from "./status";
 import { drawStones } from "./stones";
 import type { Frame, Layer, PlaceView } from "./types";
@@ -38,9 +42,10 @@ export interface SceneView {
   draw(state: World3dState, events: readonly World3dEvent[], seconds: number): void;
 }
 
-/** A place with what every place has: stones and people. */
+/** A place with what every place has: stones, bushes and people. */
 interface Shown extends PlaceView {
   readonly stones: ReturnType<typeof drawStones>;
+  readonly bushes: ReturnType<typeof drawBushes>;
   readonly people: PeopleView;
 }
 
@@ -76,7 +81,7 @@ export function createSceneView(
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo(), drawFoes(), drawDrops(), drawBursts()];
+  const layers: readonly Layer[] = [drawLeo(), drawFoes(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
   const overlays = [createHud(stage), createArrow(stage), createStatus(stage, press)];
 
@@ -90,8 +95,8 @@ export function createSceneView(
     let next = places.get(place.id);
     if (!next) {
       const view = drawPlace(place);
-      next = { ...view, stones: drawStones(place, view.height), people: drawPeople(place, view.height, stage) };
-      view.group.add(next.stones.group, next.people.group);
+      next = { ...view, stones: drawStones(place, view.height), bushes: drawBushes(getPlace(place.id), view.height), people: drawPeople(place, view.height, stage) };
+      view.group.add(next.stones.group, next.bushes.mesh, next.people.group);
       scene.add(view.group);
       places.set(place.id, next);
     }
@@ -140,6 +145,7 @@ export function createSceneView(
       const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera };
       place.animate?.(frame);
       place.stones.animate(frame);
+      place.bushes.animate(frame);
       place.people.animate(frame);
       for (const layer of layers) layer.draw(frame);
       for (const overlay of overlays) overlay.draw(frame);

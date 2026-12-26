@@ -30,7 +30,10 @@ export const stepLost: Step = (world, input, seconds, emit) => {
       push: { x: 0, z: 0 },
       busy: null,
       swing: null,
+      shield: false,
+      carry: null,
+      swim: 0,
     },
-    here: { ...world.here, drops: [], fresh: true },
+    here: { ...world.here, drops: [], thrown: [], fresh: true },
   };
 };
