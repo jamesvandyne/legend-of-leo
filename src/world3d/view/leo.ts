@@ -19,6 +19,7 @@ import {
 import { isSwimming } from "../rules";
 import { SWING_SECONDS } from "../rules/sword";
 import { holdsBall } from "../rules/ball";
+import { bakeJoints } from "./bake";
 import { color, material, part } from "./make";
 import type { Layer } from "./types";
 
@@ -157,6 +158,8 @@ export function drawLeo(): Layer {
   part(drawn, new BoxGeometry(0.06, 0.015, 0.62), steel, 0, 0, 0.5);
   part(drawn, new ConeGeometry(0.03, 0.08, 4), steel, 0, 0, 0.85).rotation.x = Math.PI / 2;
 
+  // He is about seventy shapes, each drawn again for his shadow and outline.
+  bakeJoints(group, material("#ffffff", { vertexColors: true, roughness: 0.7, side: DoubleSide }));
   const outline = addOutline(group);
   const sweep = new RingGeometry(0.3, 1.02, TRAIL_PARTS, 1, -SWING - Math.PI / 2, SWING * 2);
   sweep.rotateX(-Math.PI / 2);
