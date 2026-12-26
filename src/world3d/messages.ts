@@ -14,6 +14,7 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
     case "foeMet":
       return event.kind === "dokka" ? strings3d.dokkaAppears : null;
     case "bossArrived":
+      if (event.kind === "cobra" && !event.again) return strings3d.desert.cobraRises;
       return (event.again ? strings3d.bossIsBack : strings3d.bossAppears)(bossName(event.kind));
     case "bossBeaten":
       return strings3d.bossBeaten(bossName(event.kind));
@@ -21,6 +22,8 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
       return event.nap ? strings3d.nap : strings3d.rested;
     case "ate":
       return strings3d.ate(event.snack, event.healed);
+    case "biteOver":
+      return strings3d.desert.biteOver[event.end](event.fact);
     case "pricked":
       return strings3d.desert.ouch;
     case "mounted":
@@ -32,7 +35,7 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
   }
 }
 
-const BOSS_NAMES: Partial<Record<FoeKind, Bilingual>> = { slimeKing: strings3d.slimeKing };
+const BOSS_NAMES: Partial<Record<FoeKind, Bilingual>> = { slimeKing: strings3d.slimeKing, cobra: strings3d.desert.cobra };
 
 export function bossName(kind: FoeKind): Bilingual {
   const name = BOSS_NAMES[kind];

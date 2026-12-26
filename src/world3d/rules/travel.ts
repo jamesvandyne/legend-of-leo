@@ -44,6 +44,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     danger: 0,
     ball: restingBall(there.place),
     sleep: null,
+    bite: null,
   };
 }
 

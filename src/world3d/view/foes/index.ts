@@ -4,7 +4,10 @@ import { Color, Group } from "three";
 import type { Foe, FoeKind } from "../../rules";
 import { keeper } from "../keep";
 import type { Layer } from "../types";
+import { drawCactling } from "./cactling";
+import { drawCobra } from "./cobra";
 import { drawDokka } from "./dokka";
+import { drawScorpion } from "./scorpion";
 import { drawSlime } from "./slime";
 import { drawSlimeKing } from "./slimeKing";
 import { drawThornling } from "./thornling";
@@ -15,6 +18,10 @@ const LOOKS: Readonly<Record<FoeKind, () => FoeLook>> = {
   thornling: drawThornling,
   dokka: drawDokka,
   slimeKing: drawSlimeKing,
+  scorpion: drawScorpion,
+  cactling: drawCactling,
+  sandSlime: () => drawSlime("#e0b45a", "#4a320a", "#b07a2a"),
+  cobra: drawCobra,
 };
 const WHITE = new Color("#ffffff");
 

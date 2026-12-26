@@ -72,7 +72,7 @@ export function createWorld3dScreen(
           const events: World3dEvent[] = [];
           for (let left = seconds; left > 1e-6; left -= 0.05) {
             const next = stepWorld3d(state, { ...NO_INPUT, ...input }, Math.min(left, 0.05));
-            input = { ...input, jump: false, swing: false, grab: false };
+            input = { ...input, jump: false, swing: false, grab: false, answer: undefined };
             state = next.state;
             events.push(...next.events);
           }
@@ -115,6 +115,7 @@ export function createWorld3dScreen(
     },
     close() {
       isOpen = false;
+      pressed = {};
       controls.release();
     },
     frame(now) {

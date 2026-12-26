@@ -1,14 +1,13 @@
-import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry } from "three";
-import { color, material, part } from "../make";
+import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, Mesh, SphereGeometry } from "three";
+import { material, part } from "../make";
+import { RED_EYE, redEyes } from "./parts";
 import type { FoeLook } from "./types";
 
 const LEG = new BoxGeometry(0.09, 0.16, 0.1);
 const TRUNK = new CylinderGeometry(0.2, 0.27, 0.52, 10);
 const FACE = new SphereGeometry(0.13, 10, 8);
-const EYE = new SphereGeometry(0.045, 8, 6);
 const HAT = new ConeGeometry(0.38, 0.22, 9);
 const STEM = new CylinderGeometry(0.015, 0.015, 0.14, 5);
-const eyes = new MeshStandardMaterial({ color: color("#ff3b2a"), emissive: color("#ff2a1a"), emissiveIntensity: 1.6 });
 const wood = material("#a9764d");
 
 export function drawThornling(): FoeLook {
@@ -19,7 +18,7 @@ export function drawThornling(): FoeLook {
   part(group, TRUNK, bark, 0, 0.42, 0);
   part(group, FACE, wood, 0, 0.47, 0.15).scale.set(1, 0.8, 0.5);
   for (const side of [-1, 1]) {
-    const eye = new Mesh(EYE, eyes);
+    const eye = new Mesh(RED_EYE, redEyes);
     eye.position.set(side * 0.065, 0.5, 0.21);
     group.add(eye);
   }

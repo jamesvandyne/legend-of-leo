@@ -2,6 +2,7 @@
 // Sophie, rides...) has its own file with a `Step`, and index.ts plays them
 // in turn.
 
+import type { Bite } from "./bite";
 import type { CamelPark } from "./camels";
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
@@ -140,6 +141,8 @@ export interface Input {
   readonly grab: boolean;
   /** Held down. */
   readonly shield: boolean;
+  /** Which answer was pressed, from 0, if one was. */
+  readonly answer?: number;
 }
 
 export const NO_INPUT: Input = { x: 0, z: 0, jump: false, swing: false, grab: false, shield: false };
@@ -213,6 +216,10 @@ export interface World3dState {
   readonly snackWait: number;
   /** Seconds until a cactus can prick him again. */
   readonly prickWait: number;
+  /** The King Cobra's bite, until its question is over. */
+  readonly bite: Bite | null;
+  /** The questions asked already, oldest first. */
+  readonly factsAsked: readonly string[];
 }
 
 export type World3dEvent =
@@ -271,6 +278,11 @@ export type World3dEvent =
   /** Leo and Sophie got on a camel, or off it. */
   | { readonly type: "mounted"; readonly at: Spot }
   | { readonly type: "dismounted" }
+  /** The King Cobra's bite landed, and a question is up. */
+  | { readonly type: "asked" }
+  | { readonly type: "answered"; readonly right: boolean }
+  /** The answer has been shown, and the fight goes on. */
+  | { readonly type: "biteOver"; readonly fact: string; readonly end: "blocked" | "wrong" | "late" }
   /** A tumbleweed rolled into Leo. */
   | { readonly type: "weedBumped"; readonly at: Spot }
   /** `healed` if it gave anything back. */

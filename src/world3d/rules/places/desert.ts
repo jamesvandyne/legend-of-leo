@@ -128,6 +128,16 @@ export const desert = (): Place => ({
   stations: [],
   people: [],
   rocks: 45,
+  foes: {
+    groups: [
+      { kind: "scorpion", count: 4, away: 9 },
+      { kind: "cactling", count: 3, away: 9 },
+      { kind: "sandSlime", count: 3, away: 9 },
+    ],
+    // The Camel Park is a quiet place to arrive in.
+    notOn: "grass",
+    boss: "cobra",
+  },
   weeds: 7,
   camels: {
     camels: [

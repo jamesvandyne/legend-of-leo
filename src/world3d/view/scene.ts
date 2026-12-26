@@ -33,12 +33,17 @@ import { drawPeople, type PeopleView } from "./people";
 import { drawPlace } from "./places";
 import { drawSophie } from "./sophie";
 import { drawRipples } from "./ripples";
+import { createBitePanel } from "./bite";
 import { createStatus } from "./status";
 import { drawStones } from "./stones";
 import type { Frame, Layer, PlaceView } from "./types";
 
 /** How far around the camera's target shadows are drawn. */
 const SHADOW_REACH = 15;
+/** The furthest the camera goes to the north of Leo for the King Cobra. */
+const MOST_ROOM = 1.8;
+/** And how much further back it stands. */
+const COBRA_BACK = 0.25;
 
 export interface SceneView {
   /** Fit the picture to the canvas's size on the page. */
@@ -89,7 +94,7 @@ export function createSceneView(
   /** Drawn in every place, in this order. */
   const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawBall(), drawFloats(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press)];
+  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createBitePanel(stage, press)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;
@@ -116,12 +121,23 @@ export function createSceneView(
     return next;
   };
 
+  /** The King Cobra is so tall that to the north of Leo his head would be
+   *  under the words at the top. As he rises, from 0 to 1, the camera stands
+   *  back and looks a little to the north. */
+  const cobraIn = ({ here: { foes } }: World3dState) => foes.find((f) => f.kind === "cobra");
+  const risen = (state: World3dState) => Math.max(0, 1 + (cobraIn(state)?.height ?? -3) / 3);
+  const roomAbove = (state: World3dState) =>
+    Math.max(0, Math.min(MOST_ROOM, (state.leo.z - (cobraIn(state)?.z ?? state.leo.z)) * 0.5)) * risen(state);
+  let standBack = 0;
+
   /** What the camera looks at: Leo, but not past the edge of the map, or the
    *  middle of the room he is in. */
-  const goal = ({ leo, place: { map, camera, roam } }: World3dState) =>
-    camera
+  const goal = (state: World3dState) => {
+    const { leo, place: { map, camera, roam } } = state;
+    return camera
       ? new Vector3(near(camera.x, leo.x, roam?.x), 0, near(camera.z, leo.z - 1.6, roam?.z))
-      : new Vector3(Math.max(4, Math.min(map.width - 4, leo.x)), 0, Math.max(5, Math.min(map.depth - 2, leo.z)));
+      : new Vector3(Math.max(4, Math.min(map.width - 4, leo.x)), 0, Math.max(5, Math.min(map.depth - 2, leo.z - roomAbove(state))));
+  };
   const near = (home: number, wanted: number, reach = 0) => Math.max(home - reach, Math.min(home + reach, wanted));
   const target = new Vector3();
   let shownPlace: PlaceId | undefined;
@@ -142,7 +158,8 @@ export function createSceneView(
       shownPlace = state.place.id;
       target.lerp(goal(state), calm || arrived ? 1 : Math.min(1, seconds * 5));
       // Rooms are 12 squares wide: on a narrow screen, stand further back.
-      const back = state.place.camera ? Math.max(1, 1.35 / camera.aspect) : 1;
+      standBack += (risen(state) - standBack) * (calm || arrived ? 1 : Math.min(1, seconds * 5));
+      const back = state.place.camera ? Math.max(1, 1.35 / camera.aspect) : 1 + COBRA_BACK * standBack;
       camera.position.set(target.x, 9.2 * back, target.z + 9.4 * back);
       camera.lookAt(target.x, 0.3, target.z - 0.6);
       camera.updateMatrixWorld();

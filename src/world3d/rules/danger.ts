@@ -27,4 +27,8 @@ export const dangerStep =
     return { ...world, danger: Math.abs(goal - next) < 0.03 ? goal : next };
   };
 
-export const stepDanger: Step = dangerStep((world, from) => nearestFoe(world, from)?.foe ?? null);
+/** The King Cobra has music of his own, so he isn't danger. */
+export const stepDanger: Step = dangerStep((world, from) => {
+  const foe = nearestFoe(world, from)?.foe;
+  return foe && foe.kind !== "cobra" ? foe : null;
+});

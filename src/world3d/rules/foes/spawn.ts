@@ -2,7 +2,7 @@
 // to him.
 
 import { pick, type Rng } from "../../../rng";
-import { fits, reachableFrom } from "../map";
+import { fits, reachableFrom, squareAt } from "../map";
 import type { Spot, World3dState } from "../types";
 import { FOES } from "./kinds";
 import type { Foe, FoeKind, FoePlan } from "./types";
@@ -11,10 +11,11 @@ import type { Foe, FoeKind, FoePlan } from "./types";
  *  this far away. */
 const TOO_CLOSE = 4;
 const PUT_AWAY = 6;
-/** How far from Leo a boss lands, and how wide a space it needs. */
+/** How far from Leo a boss lands, and how much more room than its own width
+ *  it needs. */
 const BOSS_NEAREST = 4;
 const BOSS_FURTHEST = 6;
-const BOSS_ROOM = 0.7;
+const BOSS_ROOM = 0.1;
 /** Within this to each side, so he is in the picture on a narrow phone. */
 const BOSS_ASIDE = 2.5;
 
@@ -58,7 +59,8 @@ function farSpot(spots: readonly Spot[], leo: Spot, away: number, rng: Rng): Spo
 }
 
 export function spawnFoes(world: World3dState, plan: FoePlan, rng: Rng): World3dState {
-  const spots = openSpots(world);
+  const { map } = world.place;
+  const spots = openSpots(world).filter((s) => map.ground[squareAt(map, s.x, s.z)] !== plan.notOn);
   let { nextId } = world;
   const foes = plan.groups.flatMap(({ kind, count, away }) =>
     Array.from({ length: count }, () => newFoe(kind, nextId++, farSpot(spots, world.leo, away, rng), rng)),
@@ -68,11 +70,11 @@ export function spawnFoes(world: World3dState, plan: FoePlan, rng: Rng): World3d
 
 /** Where a boss lands: a few squares from Leo, away from the camera if it can
  *  be, with no water or trees under it. */
-function bossSpot(world: World3dState, rng: Rng): Spot {
+function bossSpot(world: World3dState, kind: FoeKind, rng: Rng): Spot {
   const { leo, place } = world;
   const spots = openSpots(world);
   const roomy = spots
-    .filter((s) => fits(place.map, s.x, s.z, BOSS_ROOM))
+    .filter((s) => fits(place.map, s.x, s.z, FOES[kind].radius + BOSS_ROOM))
     .map((s) => ({ ...s, away: Math.hypot(s.x - leo.x, s.z - leo.z) }))
     .filter((s) => s.away >= BOSS_NEAREST);
   const near = roomy.filter((s) => s.away <= BOSS_FURTHEST);
@@ -83,7 +85,7 @@ function bossSpot(world: World3dState, rng: Rng): Spot {
 
 export function spawnBoss(world: World3dState, kind: FoeKind, rng: Rng): World3dState {
   const { leo, here, nextId } = world;
-  const at = bossSpot(world, rng);
+  const at = bossSpot(world, kind, rng);
   const boss = { ...newFoe(kind, nextId, at, rng), face: Math.atan2(leo.x - at.x, leo.z - at.z) };
   return { ...world, nextId: nextId + 1, here: { ...here, foes: [boss] } };
 }

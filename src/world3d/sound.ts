@@ -3,17 +3,21 @@
 
 import type { Cue, CueName } from "../sound/cues";
 import type { TrackName, Tune } from "../sound/music";
-import type { PlaceId, World3dEvent, World3dState } from "./rules";
+import { bossOf, type FoeKind, type PlaceId, type World3dEvent, type World3dState } from "./rules";
 import type { FoeDeed } from "./rules/foes";
-/** The desert's boss has a tune of his own. He isn't built yet. */
-const cobraIsHere = (_world: World3dState) => false;
+
+/** The desert's boss has a tune of his own, until Leo is out of hearts. */
+const cobraIsHere = (world: World3dState) => !world.lost && bossOf(world)?.kind === "cobra";
 
 type EventType = World3dEvent["type"];
-type CueFor<T extends EventType> = CueName | ((event: Extract<World3dEvent, { type: T }>) => Cue);
+type CueFor<T extends EventType> = CueName | ((event: Extract<World3dEvent, { type: T }>) => Cue | null);
 
 /** What monsters are heard to do. */
-const DOKKA: Partial<Record<FoeDeed, CueName>> = { winds: "dokkaShakes", charges: "dokkaCharges", bonks: "dokkaBumps" };
-const KING: Partial<Record<FoeDeed, CueName>> = { spits: "kingSpits", jumps: "kingJumps", lands: "kingStomps" };
+const DEEDS: Partial<Record<FoeKind, Partial<Record<FoeDeed, CueName>>>> = {
+  dokka: { winds: "dokkaShakes", charges: "dokkaCharges", bonks: "dokkaBumps" },
+  slimeKing: { spits: "kingSpits", jumps: "kingJumps", lands: "kingStomps" },
+  cobra: { hisses: "cobraHisses", strikes: "cobraStrikes" },
+};
 
 /** The effect for each event, by name, or worked out from the event. An
  *  event not listed is silent. The names are in src/sound/effects3d.ts, with
@@ -29,8 +33,11 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   swung: "sword",
   foeHit: "hit",
   foeBeaten: "foeBeaten",
-  foeDid: (e) => ({ name: (e.kind === "slimeKing" ? KING : DOKKA)[e.did] ?? "slimePops" }),
-  bossArrived: "kingComes",
+  foeDid: (e) => {
+    const name = DEEDS[e.kind]?.[e.did];
+    return name ? { name } : null;
+  },
+  bossArrived: (e) => ({ name: e.kind === "cobra" ? "cobraComes" : "kingComes" }),
   bossBeaten: "bossBeaten",
   cleared: "allBeaten",
   gem: "gem",
@@ -53,6 +60,8 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   mounted: "camelRide",
   dismounted: "camelOff",
   weedBumped: "tumbleweed",
+  asked: "cobraAsks",
+  answered: (e) => ({ name: e.right ? "clang" : "cobraBites" }),
 };
 
 /** The effects for what just happened. The same one twice at once is only
@@ -63,7 +72,7 @@ export function cuesFor3d(events: readonly World3dEvent[]): Cue[] {
     const pick = CUES[event.type] as CueFor<EventType> | undefined;
     if (!pick) continue;
     const cue = typeof pick === "string" ? { name: pick } : pick(event as never);
-    if (!cues.some((c) => c.name === cue.name)) cues.push(cue);
+    if (cue && !cues.some((c) => c.name === cue.name)) cues.push(cue);
   }
   return cues;
 }

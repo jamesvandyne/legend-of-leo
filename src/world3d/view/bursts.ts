@@ -25,6 +25,10 @@ const FOE_COLORS: Readonly<Record<FoeKind, readonly string[]>> = {
   thornling: ["#a9764d", "#3f9b3c", "#ffffff"],
   dokka: ["#2f6fd8", "#b8262a", "#ffffff"],
   slimeKing: ["#6fd84a", "#f2d43a", "#ffffff", "#a6f07a"],
+  scorpion: ["#9a3f1c", "#5a2410", "#ffffff"],
+  cactling: ["#4a8a3e", "#ff5e8a", "#ffffff"],
+  sandSlime: ["#e0b45a", "#f2d9a8", "#ffffff"],
+  cobra: ["#d6cdb2", "#2b2724", "#f3ead2", "#ffffff"],
 };
 
 const DROPS = ["#bfe6ff", "#ffffff", "#6fb8ee"];
@@ -42,6 +46,7 @@ function burstFor(event: World3dEvent, leo: Stance): Burst | null {
       return { ...event.at, up: 1.2, colors: FOE_COLORS[event.kind], count: 40, speed: 5 };
     case "foeDid":
       if (event.did === "lands") return { ...event.at, up: 0.2, colors: FOE_COLORS[event.kind], count: 24, speed: 4 };
+      if (event.did === "digs") return { ...event.at, up: 0.2, colors: ["#e0b45a", "#c9a06a", "#f2d9a8"], count: 3, speed: 2.5 };
       if (event.did === "bonks") return { ...event.at, up: 0.4, colors: ["#cfd2d6", "#ffffff"], count: 6, speed: 1.5 };
       return null;
     case "splat":
@@ -57,6 +62,8 @@ function burstFor(event: World3dEvent, leo: Stance): Burst | null {
       return { x: leo.x, z: leo.z, up: event.in ? 0.4 : 0.1, colors: DROPS, count: event.in ? 14 : 8, speed: event.in ? 2.2 : 1.4 };
     case "splash":
       return { ...event.at, up: 0.4, colors: DROPS, count: 10, speed: 1.5 };
+    case "biteOver":
+      return event.end === "blocked" ? { x: leo.x, z: leo.z, up: 1, colors: ["#ffe14a", "#ffffff"], count: 12, speed: 2.5 } : null;
     case "mounted":
       return { ...event.at, up: 2, colors: ["#ff7aa2", "#ffb3c8", "#ffffff"], count: 10, speed: 1.6 };
     case "weedBumped":

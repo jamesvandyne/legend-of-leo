@@ -1,16 +1,17 @@
 // What a monster is, and what every kind of monster has to say about itself.
 
 import type { Rng } from "../../../rng";
+import type { Ground } from "../map";
 import type { Emit, Spot, Stance, World3dState } from "../types";
 
 /** Each has its rules listed in kinds.ts and its look in view/foes/. */
-export type FoeKind = "slime" | "thornling" | "dokka" | "slimeKing";
+export type FoeKind = "slime" | "thornling" | "dokka" | "slimeKing" | "scorpion" | "cactling" | "sandSlime" | "cobra";
 
 /** What a monster is busy with. Each kind uses the ones it needs. */
-export type Mood = "walk" | "hop" | "wind" | "charge" | "rest" | "enter" | "spit" | "again";
+export type Mood = "walk" | "hop" | "wind" | "charge" | "rest" | "enter" | "spit" | "again" | "rear" | "bite" | "back" | "dizzy";
 
 /** What it was seen to do. */
-export type FoeDeed = "winds" | "charges" | "bonks" | "spits" | "jumps" | "lands";
+export type FoeDeed = "winds" | "charges" | "bonks" | "spits" | "jumps" | "lands" | "digs" | "hisses" | "strikes";
 
 /** Every kind has the same fields, and its own file says how it uses them. */
 export interface Foe extends Stance {
@@ -94,6 +95,8 @@ export interface FoePlan {
     /** How far from Leo they start. */
     readonly away: number;
   }[];
+  /** They don't start on this ground. */
+  readonly notOn?: Ground;
   /** Who comes when they are all beaten. */
   readonly boss?: FoeKind;
 }

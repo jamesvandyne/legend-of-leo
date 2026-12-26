@@ -5,6 +5,7 @@
 import type { Rng } from "../../rng";
 import { stepDanger } from "./danger";
 import { stepLost } from "./again";
+import { stepBite } from "./bite";
 import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
@@ -99,6 +100,8 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     sleep: null,
     snackWait: 0,
     prickWait: 0,
+    bite: null,
+    factsAsked: [],
   };
 }
 
@@ -116,9 +119,10 @@ export function stepWorld3d(
   for (let left = seconds; left > 1e-9; left -= LONGEST_STEP) {
     const step = Math.min(left, LONGEST_STEP);
     if (state.lost) state = stepLost(state, now, step, emit, rng);
-    else for (const play of STEPS) if (!state.lost) state = play(state, now, step, emit, rng);
+    else if (state.bite) state = stepBite(state, now, step, emit, rng);
+    else for (const play of STEPS) if (!state.lost && !state.bite) state = play(state, now, step, emit, rng);
     // A press counts once.
-    now = { ...now, jump: false, swing: false, grab: false };
+    now = { ...now, jump: false, swing: false, grab: false, answer: undefined };
   }
   return { state, events };
 }
