@@ -11,7 +11,10 @@ import { turnTo } from "./walk";
 
 /** Something for her to do instead of following Leo. She does it until she
  *  is told something else, or null, or goes to another place with him. */
-export type SophieTask =
+export type SophieTask = {
+  /** Which of her own jobs it is part of (sophieJobs.ts), if it is. */
+  readonly job?: "ball" | "nap";
+} & (
   /** Run there and wait. */
   | ({ readonly type: "goTo" } & Spot)
   /** Walk there, lie down and sleep. */
@@ -25,7 +28,8 @@ export type SophieTask =
       readonly lean?: number;
       /** Doesn't bark for joy. */
       readonly quiet?: boolean;
-    } & Stance);
+    } & Stance)
+);
 
 export interface Sophie extends Stance {
   /** How high she is above the ground, and how fast she is rising. */

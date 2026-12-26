@@ -1,5 +1,6 @@
 // How Leo walks, turns, jumps and is knocked back.
 
+import { holdsBall } from "./ball";
 import { everySquare, isOpen, type WorldMap } from "./map";
 import { SWING_SECONDS } from "./sword";
 import type { Leo, Step } from "./types";
@@ -35,7 +36,7 @@ export const stepWalk: Step = (world, input, seconds, emit) => {
   // Going diagonally is no faster.
   const swinging = leo.swing !== null && leo.swing.time < SWING_SECONDS;
   const swimming = isSwimming(leo);
-  const fastest = swimming ? SWIM_SPEED : leo.shield ? SHIELD_SPEED : swinging ? SWING_SPEED : leo.carry ? CARRY_SPEED : WALK_SPEED;
+  const fastest = swimming ? SWIM_SPEED : leo.shield ? SHIELD_SPEED : swinging ? SWING_SPEED : leo.carry || holdsBall(world) ? CARRY_SPEED : WALK_SPEED;
   const speed = walking ? fastest / Math.max(1, held) : 0;
   const goX = (input.x * speed + leo.push.x) * seconds;
   const goZ = (input.z * speed + leo.push.z) * seconds;

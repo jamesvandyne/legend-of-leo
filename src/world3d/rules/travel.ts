@@ -1,8 +1,12 @@
 // Going from place to place, and using what is near.
 
 import { NOTHING_HERE, settled } from "./here";
+import type { Rng } from "../../rng";
+import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
 import { sophieBeside } from "./sophie";
+import { fallAsleep } from "./sleep";
+import { eatSnack } from "./snack";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
 
 /** How near the middle of a way out Leo has to be to take it, and how far
@@ -37,12 +41,15 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     sophie: sophieBeside(there.place.map, at),
     exitsOpen: false,
     danger: 0,
+    ball: restingBall(place),
+    sleep: null,
   };
 }
 
-/** The nearest thing Leo can use from where he is. His hands have to be free. */
-export function stationNear({ place, leo }: World3dState): Station | null {
-  if (leo.carry) return null;
+/** The nearest thing Leo can use from where he is, unless his hands are full. */
+export function stationNear(world: World3dState): Station | null {
+  const { place, leo } = world;
+  if (leo.carry || holdsBall(world)) return null;
   let best: Station | null = null;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
@@ -50,16 +57,21 @@ export function stationNear({ place, leo }: World3dState): Station | null {
 }
 
 /** Use the station Leo is at, if he asked to. Each kind of `Use` has a line here. */
-export const stepStations: Step = (world, input, _seconds, emit) => {
+export const stepStations: Step = (world, input, _seconds, emit, rng) => {
   if (!input.grab || world.leo.busy) return world;
   const station = stationNear(world);
-  return station ? useStation(world, station, emit) : world;
+  return station ? useStation(world, station, emit, rng) : world;
 };
 
-function useStation(world: World3dState, { use }: Station, emit: Emit): World3dState {
+function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng): World3dState {
+  const { use } = station;
   switch (use.type) {
     case "open":
       emit({ type: "opened", screen: use.screen });
       return world;
+    case "sleep":
+      return fallAsleep(world, use.bed, station, emit);
+    case "snack":
+      return eatSnack(world, emit, rng);
   }
 }

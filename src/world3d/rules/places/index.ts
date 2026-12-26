@@ -2,9 +2,14 @@
 
 import type { Place, PlaceId } from "../types";
 import { city } from "./city";
+import { bakery } from "./bakery";
+import { cafe } from "./cafe";
 import { forest } from "./forest";
 import { home } from "./home";
 import { lobby, suite } from "./hotel";
+import { school } from "./school";
+import { town } from "./town";
+import { workshop } from "./workshop";
 
 /** Places not listed here aren't built yet, and nothing may lead to them. */
 const MAKE: Partial<Record<PlaceId, () => Place>> = {
@@ -13,6 +18,11 @@ const MAKE: Partial<Record<PlaceId, () => Place>> = {
   city,
   lobby,
   suite,
+  town,
+  bakery,
+  workshop,
+  school,
+  cafe,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];

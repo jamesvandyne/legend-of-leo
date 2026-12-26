@@ -18,6 +18,7 @@ import {
 } from "three";
 import { isSwimming } from "../rules";
 import { SWING_SECONDS } from "../rules/sword";
+import { holdsBall } from "../rules/ball";
 import { color, material, part } from "./make";
 import type { Layer } from "./types";
 
@@ -77,7 +78,7 @@ export function drawLeo(): Layer {
   const hem = part(body, new CylinderGeometry(0.13, 0.17, 0.14, 16, 1, true), tunic.clone(), 0, -0.02, 0);
   (hem.material as typeof tunic).side = DoubleSide;
   hem.scale.z = 0.8;
-  const outline = [
+  const profile = [
     [0.001, 0],
     [0.125, 0],
     [0.12, 0.08],
@@ -88,7 +89,7 @@ export function drawLeo(): Layer {
     [0.05, 0.37],
     [0.001, 0.37],
   ].map(([r, y]) => new Vector2(r, y));
-  part(body, new LatheGeometry(outline, 20), tunic, 0, 0, 0).scale.set(1.03, 0.88, 0.76);
+  part(body, new LatheGeometry(profile, 20), tunic, 0, 0, 0).scale.set(1.03, 0.88, 0.76);
   part(body, new CylinderGeometry(0.132, 0.132, 0.04, 20), leather, 0, 0.05, 0).scale.z = 0.76;
   part(body, new BoxGeometry(0.05, 0.045, 0.02), gold, 0, 0.05, 0.1);
   part(body, new BoxGeometry(0.055, 0.06, 0.035), cuff, 0.085, 0.005, 0.1);
@@ -156,7 +157,7 @@ export function drawLeo(): Layer {
   part(drawn, new BoxGeometry(0.06, 0.015, 0.62), steel, 0, 0, 0.5);
   part(drawn, new ConeGeometry(0.03, 0.08, 4), steel, 0, 0, 0.85).rotation.x = Math.PI / 2;
 
-  addOutline(group);
+  const outline = addOutline(group);
   const sweep = new RingGeometry(0.3, 1.02, TRAIL_PARTS, 1, -SWING - Math.PI / 2, SWING * 2);
   sweep.rotateX(-Math.PI / 2);
   const glow = new MeshBasicMaterial({ color: "#fffbe6", transparent: true, side: DoubleSide, blending: AdditiveBlending, depthWrite: false });
@@ -174,8 +175,11 @@ export function drawLeo(): Layer {
 
   return {
     group,
-    draw({ state: { leo, lost }, events, seconds, time, calm, height }) {
+    draw({ state, events, seconds, time, calm, height }) {
+      const { leo, lost } = state;
       if (events.some((e) => e.type === "landed")) sinceLanding = 0;
+      if (events.some((e) => e.type === "ballThrown")) throwing = THROW;
+      throwing = Math.max(0, throwing - seconds);
       const ground = height(leo.x, leo.z);
       // He flickers while nothing can hurt him.
       group.visible = leo.safe <= 0 || lost || calm || Math.floor(time * 16) % 2 === 0;
@@ -218,8 +222,8 @@ export function drawLeo(): Layer {
         arms[1].top.rotation.x = -1.2;
       }
 
-      throwing = events.some((e) => e.type === "threw") ? THROW : throwing - seconds;
-      if (leo.carry)
+      throwing = events.some((e) => e.type === "threw" || e.type === "ballThrown") ? THROW : throwing - seconds;
+      if (leo.carry || holdsBall(state))
         arms.forEach(({ top, bend }, i) => {
           top.rotation.set(-2.9, 0, i ? 0.15 : -0.15);
           bend.rotation.x = -0.15;
@@ -248,6 +252,12 @@ export function drawLeo(): Layer {
         arms[0].top.rotation.x = -1.35 * raised;
         arms[0].top.rotation.z = 0.3 * raised;
       }
+      const asleep = leo.busy === "sleeping";
+      group.rotation.x = asleep ? -Math.PI / 2 : 0;
+      if (asleep) sword.visible = shield.visible = false;
+      // He sinks into the covers, which don't hide him.
+      outline.visible = !asleep;
+      if (asleep) for (const { top, bend } of [...legs, ...arms]) top.rotation.x = bend.rotation.x = 0;
       cape.rotation.x = (leo.walking ? 0.22 + Math.sin(stride * 2) * 0.04 : 0.04) + (inAir ? 0.25 : 0);
     },
   };
@@ -297,7 +307,7 @@ function drawHead(head: Group, { skin, hair, eye, white, mouthColor }: Record<"s
 }
 
 /** Show him as a gold shape where something is in front of him. */
-function addOutline(group: Group): void {
+function addOutline(group: Group): MeshBasicMaterial {
   const gold = new MeshBasicMaterial({ color: color("#d9a93a"), depthFunc: GreaterDepth, depthWrite: false, fog: false, side: DoubleSide });
   const meshes: Mesh[] = [];
   group.traverse((o) => {
@@ -310,4 +320,5 @@ function addOutline(group: Group): void {
     shape.renderOrder = 4;
     mesh.add(shape);
   }
+  return gold;
 }

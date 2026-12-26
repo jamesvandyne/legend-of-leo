@@ -2,9 +2,10 @@
 // own furniture to the group.
 
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, type Texture } from "three";
+import { toPlain, type Bilingual } from "../../../text";
 import type { Place } from "../../rules";
-import { ROOM_BACK, ROOM_LEFT } from "../../rules/places/room";
-import { box, color, material, painted } from "../make";
+import { ROOM_BACK, ROOM_LEFT, ROOM_WIDTH } from "../../rules/places/room";
+import { box, color, material, painted, signTexture } from "../make";
 import type { PlaceView } from "../types";
 
 export interface RoomLook {
@@ -21,12 +22,14 @@ export interface RoomLook {
 }
 
 const WALL_HEIGHT = 2.7;
+/** For kanji painted in a room. */
+export const KANJI_FONT = '"Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif';
 
-/** Wooden boards. */
-export function planks(): Texture {
+/** Wooden boards, in four shades. */
+export function planks(shades: readonly string[] = ["#b07c4f", "#a8744a", "#b8855a", "#9f6d44"]): Texture {
   const texture = painted(256, 256, (g) => {
     for (let i = 0; i < 8; i++) {
-      g.fillStyle = ["#b07c4f", "#a8744a", "#b8855a", "#9f6d44"][i % 4];
+      g.fillStyle = shades[i % 4];
       g.fillRect(0, i * 32, 256, 32);
       g.fillStyle = "rgba(60,35,15,.5)";
       g.fillRect(0, i * 32, 256, 2);
@@ -54,6 +57,20 @@ export function onFloor(group: Group, width: number, depth: number, mat: MeshSta
   mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
+}
+
+/** A picture hung on the back wall, by its middle. */
+export function hangPicture(group: Group, map: Texture, width: number, height: number, x: number, y: number, z = ROOM_BACK + 0.03): void {
+  const mesh = new Mesh(new PlaneGeometry(width, height), new MeshStandardMaterial({ map, roughness: 0.9 }));
+  mesh.position.set(x, y, z);
+  group.add(mesh);
+}
+
+/** A room's own name, high on the back wall, in both languages on one line. */
+export function hangSign(group: Group, { en, ja }: Bilingual, background: string, ink: string, width: number): void {
+  const height = 0.5;
+  const map = signTexture([`${toPlain(ja)}  ${toPlain(en)}`], background, ink, 768, Math.round((768 * height) / width));
+  hangPicture(group, map, width, height, ROOM_LEFT + ROOM_WIDTH / 2, WALL_HEIGHT - 0.3);
 }
 
 export function drawRoom({ map }: Place, look: RoomLook): PlaceView {

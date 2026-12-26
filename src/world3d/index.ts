@@ -4,6 +4,7 @@
 // he was.
 
 import type { Sound } from "../sound/synth";
+import type { Progress } from "../world/progress";
 import { bindControls, type TouchParts } from "./controls";
 import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
 import { cuesFor3d, tuneFor } from "./sound";
@@ -24,13 +25,15 @@ export interface Stage {
 }
 
 /** Its effects and music go to `sound`, and `openScreen` puts up a game that
- *  covers the world, such as the bakery. */
+ *  covers the world, such as the bakery. `progress` gives what is saved now,
+ *  for places that show some of it. */
 export function createWorld3dScreen(
   { stage, canvas }: Stage,
   touch: TouchParts,
   sound: Pick<Sound, "play" | "music">,
   openScreen: (screen: ScreenId) => void,
   reducedMotion: () => boolean,
+  progress: () => Progress,
 ): World3d {
   let isOpen = false;
   let state = createWorld3d();
@@ -97,7 +100,7 @@ export function createWorld3dScreen(
     open(now) {
       if (!view) {
         try {
-          view = createSceneView(canvas, stage, reducedMotion(), (input) => (pressed = { ...pressed, ...input }));
+          view = createSceneView(canvas, stage, reducedMotion(), progress, (input) => (pressed = { ...pressed, ...input }));
         } catch (e) {
           console.warn("The 3D world can't be drawn here.", e);
           return false;

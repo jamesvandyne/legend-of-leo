@@ -4,11 +4,16 @@
 import type { Cue, CueName } from "../sound/cues";
 import type { TrackName, Tune } from "../sound/music";
 import type { PlaceId, World3dEvent, World3dState } from "./rules";
+import type { FoeDeed } from "./rules/foes";
 /** The desert's boss has a tune of his own. He isn't built yet. */
 const cobraIsHere = (_world: World3dState) => false;
 
 type EventType = World3dEvent["type"];
 type CueFor<T extends EventType> = CueName | ((event: Extract<World3dEvent, { type: T }>) => Cue);
+
+/** What monsters are heard to do. */
+const DOKKA: Partial<Record<FoeDeed, CueName>> = { winds: "dokkaShakes", charges: "dokkaCharges", bonks: "dokkaBumps" };
+const KING: Partial<Record<FoeDeed, CueName>> = { spits: "kingSpits", jumps: "kingJumps", lands: "kingStomps" };
 
 /** The effect for each event, by name, or worked out from the event. An
  *  event not listed is silent. The names are in src/sound/effects3d.ts, with
@@ -21,6 +26,29 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   healed: "heart",
   lost: "lost",
   barked: "bark",
+  swung: "sword",
+  foeHit: "hit",
+  foeBeaten: "foeBeaten",
+  foeDid: (e) => ({ name: (e.kind === "slimeKing" ? KING : DOKKA)[e.did] ?? "slimePops" }),
+  bossArrived: "kingComes",
+  bossBeaten: "bossBeaten",
+  cleared: "allBeaten",
+  gem: "gem",
+  clang: "clang",
+  splat: "slimeSplat",
+  bushCut: "bushCut",
+  pickedUp: "pickUp",
+  threw: "throw",
+  rockBroke: "rockBreaks",
+  rockLanded: "rockLands",
+  splash: "rockSplash",
+  swam: (e) => ({ name: e.in ? "intoWater" : "outOfWater" }),
+  ballTaken: "pickUp",
+  ballThrown: "throw",
+  ballBounced: "ballBounces",
+  ballFetched: "bark",
+  rested: "rested",
+  ate: "cookie",
 };
 
 /** The effects for what just happened. The same one twice at once is only

@@ -6,6 +6,7 @@ import { stacked } from "../../text";
 import type { Person, PersonLook, Place } from "../rules";
 import { turnTo } from "../rules/walk";
 import { bakeJoints } from "./bake";
+import { fitTogether, placeBubbles } from "./bubbles";
 import { material, part } from "./make";
 import type { Frame } from "./types";
 
@@ -17,6 +18,8 @@ const LINE_SECONDS = 4;
 
 interface Body {
   readonly root: Group;
+  /** Everything above the hips. */
+  readonly trunk: Group;
   readonly arms: readonly Group[];
   readonly elbows: readonly Group[];
   readonly head: Group;
@@ -42,7 +45,7 @@ export function drawPeople(place: Place, height: Frame["height"], stage: HTMLEle
     bubble.className = "bubble3d";
     bubble.hidden = true;
     stage.append(bubble);
-    return { person, body, bubble, line: -1, near: false, waving: 0, talking: 0, sip: 3 + i * 1.7, look: 0 };
+    return { person, body, bubble, line: -1, near: false, waving: 0, talking: 0, sip: 3 + i * 1.7, look: 0, x: 0, y: 0 };
   });
   const above = new Vector3();
   return {
@@ -67,16 +70,26 @@ export function drawPeople(place: Place, height: Frame["height"], stage: HTMLEle
         const wanted = away < LOOK_REACH ? Math.max(-1, Math.min(1, turnTo(person.face, Math.atan2(leo.x - person.x, leo.z - person.z)))) : 0;
         p.look += (wanted - p.look) * Math.min(1, seconds * 4);
         body.head.rotation.y = p.look;
+        // Someone sitting can't turn round, so they lean round a little.
+        if (person.look.sitting) body.trunk.rotation.y = p.look * 0.4;
 
         bubble.hidden = !near;
         if (!near) continue;
         above.set(person.x, height(person.x, person.z) + (person.look.sitting ? 1.6 : 1.95), person.z).project(camera);
-        // Kept inside the picture, however wide the words are.
-        const { clientWidth: width, clientHeight: tall } = stage;
-        const half = bubble.offsetWidth / 2 + 6;
-        const x = Math.max(half, Math.min(width - half, ((above.x + 1) / 2) * width));
-        const y = Math.max(bubble.offsetHeight + 6, ((1 - above.y) / 2) * tall);
-        bubble.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+        p.x = ((above.x + 1) / 2) * stage.clientWidth;
+        p.y = ((1 - above.y) / 2) * stage.clientHeight;
+      }
+      const talking = people.filter((p) => p.near);
+      if (!talking.length) return;
+      const box = ({ x, y, bubble }: { x: number; y: number; bubble: HTMLElement }) => ({ x, y, width: bubble.offsetWidth, height: bubble.offsetHeight });
+      // On a narrow screen they take turns, a line each.
+      const shown = fitTogether(talking.map(box), stage.clientWidth) ? talking : [talking[talking[0].line % talking.length]];
+      const spots = placeBubbles(shown.map(box), stage.clientWidth);
+      for (const p of talking) {
+        const spot = spots[shown.indexOf(p)];
+        // Still there when hidden, so it can be measured.
+        p.bubble.style.visibility = spot ? "" : "hidden";
+        if (spot) p.bubble.style.transform = `translate(${spot.x}px,${spot.y}px) translate(-50%,-100%)`;
       }
     },
     hush() {
@@ -111,10 +124,10 @@ function drawPerson(look: PersonLook): Body {
   const top = material(look.top, { roughness: 0.9 });
   const sleeves = look.cardigan ? material(look.cardigan, { roughness: 0.95 }) : top;
   const trousers = material(look.trousers, { roughness: 0.85 });
-  const shoes = material("#2a2422", { roughness: 0.5 });
+  const shoes = material(look.shoes ?? "#2a2422", { roughness: 0.5 });
   const white = material("#fbfbf7", { roughness: 0.3 });
-  const brown = material("#3b2414", { roughness: 0.2 });
-  const lips = material("#c46a6a", { roughness: 0.5 });
+  const eyes = material(look.eyes ?? "#3b2414", { roughness: 0.2 });
+  const lips = material(look.lips ?? "#c46a6a", { roughness: 0.5 });
 
   const root = new Group();
   const hips = look.sitting ? 0.5 : 0.86;
@@ -155,6 +168,14 @@ function drawPerson(look: PersonLook): Body {
   part(body, new LatheGeometry(lathe(1), 20), top, 0, 0.04, 0).scale.z = 0.68;
   if (look.cardigan) part(body, new LatheGeometry(lathe(1.05), 20, Math.PI * 0.18, Math.PI * 1.64), sleeves, 0, 0.04, 0).scale.z = 0.72;
   part(body, new CylinderGeometry(0.045, 0.05, 0.1, 12), skin, 0, 0.62, 0);
+  if (look.collar) {
+    const collar = material(look.collar, { roughness: 0.8 });
+    const band = part(body, new TorusGeometry(0.06, 0.018, 6, 14), collar, 0, 0.58, 0);
+    band.rotation.x = Math.PI / 2;
+    band.scale.y = 0.8;
+    for (const side of [-1, 1]) part(body, new BoxGeometry(0.06, 0.012, 0.07), collar, side * 0.04, 0.585, 0.05).rotation.set(0.5, 0, -side * 0.5);
+  }
+  if (look.apron) part(body, new BoxGeometry(0.3, 0.5, 0.01), material(look.apron, { roughness: 0.9 }), 0, 0.12, 0.13);
 
   const arms: Group[] = [];
   const elbows: Group[] = [];
@@ -188,11 +209,16 @@ function drawPerson(look: PersonLook): Body {
   for (const side of [-1, 1]) {
     part(head, new SphereGeometry(0.024, 10, 8), skin, side * 0.1, -0.005, -0.005).scale.set(0.5, 1.2, 0.8);
     part(head, new SphereGeometry(0.017, 12, 10), white, side * 0.037, 0.012, 0.088).scale.set(1.2, 0.85, 0.6);
-    part(head, new SphereGeometry(0.0105, 10, 8), brown, side * 0.037, 0.012, 0.097);
+    part(head, new SphereGeometry(0.0105, 10, 8), eyes, side * 0.037, 0.012, 0.097);
     part(head, new BoxGeometry(0.038, 0.008, 0.012), hair, side * 0.04, 0.042, 0.095).rotation.z = -side * 0.12;
   }
   part(head, new SphereGeometry(0.016, 10, 8), skin, 0, -0.018, 0.107).scale.set(0.9, 1.5, 1);
   part(head, new SphereGeometry(0.02, 10, 6), lips, 0, -0.06, 0.103).scale.set(1.3, 0.32, 0.45);
+
+  if (look.cheeks) {
+    const pink = material(look.cheeks, { transparent: true, opacity: 0.45 });
+    for (const side of [-1, 1]) part(head, new SphereGeometry(0.018, 8, 6), pink, side * 0.06, -0.025, 0.08).scale.set(1, 0.6, 0.4);
+  }
 
   const cap = part(head, new SphereGeometry(0.122, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), hair, 0, 0.012, -0.008);
   cap.scale.set(0.95, 1.08, 1.05);
@@ -226,5 +252,5 @@ function drawPerson(look: PersonLook): Body {
   });
   // A person is about fifty shapes, which is a lot to draw one by one.
   bakeJoints(root, material("#ffffff", { vertexColors: true, roughness: 0.75 }));
-  return { root, arms, elbows, head };
+  return { root, trunk: body, arms, elbows, head };
 }

@@ -23,6 +23,9 @@ import { drawBushes } from "./bushes";
 import { drawCarried } from "./carried";
 import { drawDrops } from "./drops";
 import { drawFoes } from "./foes";
+import type { Progress } from "../../world/progress";
+import { drawBall } from "./ball";
+import { drawFloats } from "./floats";
 import { createHud } from "./hud";
 import { drawLeo } from "./leo";
 import { color } from "./make";
@@ -59,6 +62,7 @@ export function createSceneView(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   calm: boolean,
+  progress: () => Progress,
   press: (input: Partial<Input>) => void,
 ): SceneView {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -83,7 +87,7 @@ export function createSceneView(
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
+  const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawBall(), drawFloats(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
   const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press)];
 
@@ -145,7 +149,7 @@ export function createSceneView(
       sun.position.set(target.x + 8, 16, target.z + 5);
       sun.target.position.copy(target);
 
-      const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera };
+      const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera, progress: progress() };
       place.animate?.(frame);
       place.stones.animate(frame);
       place.bushes.animate(frame);

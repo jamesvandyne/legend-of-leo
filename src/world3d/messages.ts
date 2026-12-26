@@ -17,6 +17,10 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
       return (event.again ? strings3d.bossIsBack : strings3d.bossAppears)(bossName(event.kind));
     case "bossBeaten":
       return strings3d.bossBeaten(bossName(event.kind));
+    case "rested":
+      return event.nap ? strings3d.nap : strings3d.rested;
+    case "ate":
+      return strings3d.ate(event.snack, event.healed);
     default:
       return null;
   }

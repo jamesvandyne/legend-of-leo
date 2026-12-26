@@ -1,6 +1,7 @@
 // Leo's sword. One swing hits each monster in front of him once, and cuts
 // the bushes there.
 
+import { holdsBall } from "./ball";
 import { cutBush } from "./bushes";
 import { FOES } from "./foes/kinds";
 import { canHit, hurtFoe } from "./foes/hurt";
@@ -25,7 +26,7 @@ export const stepSword: Step = (world, input, seconds, emit, rng) => {
   const { leo } = world;
   if (leo.busy) return leo.swing ? { ...world, leo: { ...leo, swing: null } } : world;
   let swing = leo.swing && leo.swing.time + seconds < REST_SECONDS ? { ...leo.swing, time: leo.swing.time + seconds } : null;
-  if (!swing && input.swing && !leo.shield && !leo.carry && !isSwimming(leo)) {
+  if (!swing && input.swing && !leo.shield && !leo.carry && !holdsBall(world) && !isSwimming(leo)) {
     swing = { time: 0, hit: [] };
     emit({ type: "swung" });
   }

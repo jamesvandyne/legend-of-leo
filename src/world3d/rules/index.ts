@@ -9,12 +9,16 @@ import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
 import { stepFoes, stepRoom } from "./foes";
+import { restingBall, stepBall } from "./ball";
 import { MAX_HALVES } from "./hearts";
 import { NOTHING_HERE } from "./here";
 import { getPlace } from "./places";
 import { sophieBeside, stepSophie } from "./sophie";
+import { stepSophieJobs } from "./sophieJobs";
 import { stepShield } from "./shield";
 import { stepSword } from "./sword";
+import { stepSleep } from "./sleep";
+import { stepSnack } from "./snack";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
@@ -39,13 +43,17 @@ const STEPS: readonly Step[] = [
   stepShield,
   stepWalk,
   stepWater,
-  // Before `stepCarry`, so the press that throws a rock isn't a swing too.
+  // Before the ball and rocks, so the press that throws one isn't a swing too.
   stepSword,
+  stepBall,
   stepCarry,
   stepFoes,
   stepBlobs,
   stepDrops,
+  stepSleep,
+  stepSnack,
   stepTravel,
+  stepSophieJobs,
   stepSophie,
   stepDanger,
 ];
@@ -79,6 +87,9 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     away: {},
     gems: 0,
     nextId: 1,
+    ball: restingBall(place),
+    sleep: null,
+    snackWait: 0,
   };
 }
 

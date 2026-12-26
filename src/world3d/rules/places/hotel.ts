@@ -75,5 +75,7 @@ export const suite = (): Place =>
       "............",
     ],
     out: { to: "lobby", arrive: { x: STAIRS_TOP.x, z: 2.6, face: 0 } },
+    stations: [{ x: 4.55, z: 3.3, reach: 1.2, hint: strings3d.sleep, use: { type: "sleep", bed: { x: 2.5, z: 2.95, height: 0.66 } } }],
+    dogBed: { x: 4.2, z: 5.6, face: -0.6 },
     exits: [{ kind: "elevator", ...SUITE_LIFT, to: "lobby", arrive: { x: LOBBY_LIFT.x, z: 2.6, face: 0 } }],
   });

@@ -25,10 +25,11 @@ export function drawnPlace(rows: readonly string[], more: Partial<Place> = {}): 
 /** An empty field `width` by `depth` squares, with Leo at a spot and these
  *  monsters around him. */
 export function fieldWith(foes: readonly (Partial<Foe> & Pick<Foe, "kind" | "x" | "z">)[], leo: Partial<World3dState["leo"]> = {}, rows = OPEN): World3dState {
-  const world = createWorld3d(drawnPlace(rows, { foes: { groups: [{ kind: "slime", count: 1, away: 3 }] } }));
+  const at = { x: 10.5, z: 6.5, face: Math.PI / 2, ...leo };
+  const world = createWorld3d(drawnPlace(rows, { foes: { groups: [{ kind: "slime", count: 1, away: 3 }] } }), at);
   return {
     ...world,
-    leo: { ...world.leo, x: 10.5, z: 6.5, face: Math.PI / 2, ...leo },
+    leo: { ...world.leo, ...at },
     nextId: 100,
     here: {
       ...world.here,
@@ -49,5 +50,7 @@ export function playFor(state: World3dState, input: Partial<Input>, seconds: num
     state = next.state;
     events.push(...next.events);
   }
-  return { state, events, types: events.map((e) => e.type) };
+  // Sophie barks whenever a monster is near, which most tests aren't about.
+  const types = events.map((e) => e.type).filter((type) => type !== "barked" && type !== "caughtUp");
+  return { state, events, types };
 }
