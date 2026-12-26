@@ -1,6 +1,6 @@
 // Joining many still shapes into a few, so they are quick to draw.
 
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, type Material, type MeshStandardMaterial } from "three";
+import { BufferAttribute, BufferGeometry, Color, Group, Light, Mesh, type Material, type MeshStandardMaterial } from "three";
 import { shadowed } from "./make";
 
 /** Several shapes as one. Those without colours are white. The shapes
@@ -43,7 +43,7 @@ export function tinted(shape: BufferGeometry, tint: Color): BufferGeometry {
 
 /** Join everything in a group that shares a material into one mesh each, so
  *  share materials. Only for what never moves, with one material on each
- *  mesh: afterwards the group has nothing else in it. */
+ *  mesh: afterwards the group has only those and its lights. */
 export function bake(group: Group): Group {
   group.updateMatrixWorld(true);
   const toGroup = group.matrixWorld.clone().invert();
@@ -55,7 +55,9 @@ export function bake(group: Group): Group {
     pile.casts = pile.casts || o.castShadow;
     sorted.set(o.material, pile);
   });
+  const lights = group.children.filter((o) => o instanceof Light);
   group.clear();
+  if (lights.length) group.add(...lights);
   for (const [material, { shapes, casts }] of sorted) {
     const mesh = shadowed(new Mesh(joined(shapes), material));
     mesh.castShadow = casts;
