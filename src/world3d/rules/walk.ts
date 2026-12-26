@@ -1,12 +1,15 @@
 // How Leo walks, turns, jumps and is knocked back.
 
 import { fits } from "./map";
+import { SWING_SECONDS } from "./sword";
 import type { Leo, Step } from "./types";
 
 /** Half as wide as Leo is, in squares. */
 export const LEO_RADIUS = 0.28;
 /** Squares a second. */
 export const WALK_SPEED = 4.2;
+/** He takes smaller steps while he swings his sword. */
+const SWING_SPEED = 1.3;
 const TURN_SPEED = 16;
 const JUMP_SPEED = 7.2;
 const GRAVITY = 22;
@@ -23,14 +26,15 @@ export const stepWalk: Step = (world, input, seconds, emit) => {
   const held = Math.hypot(input.x, input.z);
   const walking = held > DEAD_ZONE;
   // Going diagonally is no faster.
-  const speed = walking ? WALK_SPEED / Math.max(1, held) : 0;
+  const swinging = leo.swing !== null && leo.swing.time < SWING_SECONDS;
+  const speed = walking ? (swinging ? SWING_SPEED : WALK_SPEED) / Math.max(1, held) : 0;
   const goX = (input.x * speed + leo.push.x) * seconds;
   const goZ = (input.z * speed + leo.push.z) * seconds;
   let { x, z, face, height, rise } = leo;
   // One way at a time, so he slides along what he walks into.
   if (fits(place.map, x + goX, z, LEO_RADIUS)) x += goX;
   if (fits(place.map, x, z + goZ, LEO_RADIUS)) z += goZ;
-  if (walking) face += turnTo(face, Math.atan2(input.x, input.z)) * Math.min(1, seconds * TURN_SPEED);
+  if (walking && !swinging) face += turnTo(face, Math.atan2(input.x, input.z)) * Math.min(1, seconds * TURN_SPEED);
 
   if (input.jump && height === 0) {
     rise = JUMP_SPEED;

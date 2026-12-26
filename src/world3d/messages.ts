@@ -1,6 +1,7 @@
 // What the 3D world says at the top of the picture when something happens.
 
 import type { Bilingual } from "../text";
+import { strings3d } from "../text/world3d";
 import type { World3dEvent, World3dState } from "./rules";
 
 /** The message for an event, or null if it has none. */
@@ -8,6 +9,8 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
   switch (event.type) {
     case "arrived":
       return state.place.name;
+    case "cleared":
+      return strings3d.forestCleared;
     default:
       return null;
   }

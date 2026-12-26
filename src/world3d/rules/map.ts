@@ -32,14 +32,22 @@ export function isOpen(map: WorldMap, square: number): boolean {
   return thing === null || thing === "flowers";
 }
 
+/** Whether something is true of every square under someone `radius` wide. */
+export function everySquare(
+  map: WorldMap,
+  x: number,
+  z: number,
+  radius: number,
+  is: (map: WorldMap, square: number) => boolean,
+): boolean {
+  for (let cz = Math.floor(z - radius); cz <= Math.floor(z + radius); cz++)
+    for (let cx = Math.floor(x - radius); cx <= Math.floor(x + radius); cx++) if (!is(map, squareAt(map, cx, cz))) return false;
+  return true;
+}
+
 /** Whether someone `radius` wide fits at a spot. */
 export function fits(map: WorldMap, x: number, z: number, radius: number): boolean {
-  return (
-    isOpen(map, squareAt(map, x - radius, z - radius)) &&
-    isOpen(map, squareAt(map, x + radius, z - radius)) &&
-    isOpen(map, squareAt(map, x - radius, z + radius)) &&
-    isOpen(map, squareAt(map, x + radius, z + radius))
-  );
+  return everySquare(map, x, z, radius, isOpen);
 }
 
 /** Every square that can be walked to from a spot. */

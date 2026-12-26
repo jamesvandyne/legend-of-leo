@@ -4,6 +4,8 @@
 
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
+import type { FoeKind, FoePlan } from "./foes/types";
+import type { Here } from "./here";
 import type { WorldMap } from "./map";
 
 export interface Spot {
@@ -90,6 +92,8 @@ export interface Place {
   readonly exits: readonly Exit[];
   readonly stations: readonly Station[];
   readonly people: readonly Person[];
+  /** The monsters that live here, if any. */
+  readonly foes?: FoePlan;
 }
 
 /** What the player asks for, from the keyboard or a touch screen. */
@@ -122,6 +126,9 @@ export interface Leo extends Stance {
   /** What has hold of him, so he doesn't walk by himself: whoever sets it
    *  moves him and lets him go. */
   readonly busy: Busy | null;
+  /** A swing of the sword: seconds since it began, and the monsters it has
+   *  hit. It lasts a little past the swing, until he can swing again. */
+  readonly swing: { readonly time: number; readonly hit: readonly number[] } | null;
 }
 
 /** Each part of the game that takes hold of Leo adds its own. */
@@ -135,6 +142,16 @@ export interface World3dState {
   readonly exitsOpen: boolean;
   /** Out of hearts. Nothing moves until he tries again. */
   readonly lost: boolean;
+  /** Seconds since then. */
+  readonly lostFor: number;
+  /** What is in this place now: monsters and what they drop. */
+  readonly here: Here;
+  /** The other places he has been to, as he left them. */
+  readonly away: Partial<Record<PlaceId, { readonly place: Place; readonly here: Here }>>;
+  /** Not saved, and nothing to spend them on yet. */
+  readonly gems: number;
+  /** For the next monster, gem... so the view can tell them apart. */
+  readonly nextId: number;
 }
 
 export type World3dEvent =
@@ -145,7 +162,15 @@ export type World3dEvent =
   | { readonly type: "opened"; readonly screen: ScreenId }
   | { readonly type: "hurt" }
   | { readonly type: "healed" }
-  | { readonly type: "lost" };
+  | { readonly type: "lost" }
+  /** He tries again after losing. */
+  | { readonly type: "again" }
+  | { readonly type: "swung" }
+  | { readonly type: "foeHit"; readonly kind: FoeKind; readonly at: Spot }
+  | { readonly type: "foeBeaten"; readonly kind: FoeKind; readonly at: Spot }
+  /** The last monster is beaten. */
+  | { readonly type: "cleared" }
+  | { readonly type: "gem"; readonly worth: number };
 
 export type Emit = (event: World3dEvent) => void;
 

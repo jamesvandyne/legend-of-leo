@@ -14,12 +14,17 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import type { PlaceId, World3dEvent, World3dState } from "../rules";
+import type { Input, PlaceId, World3dEvent, World3dState } from "../rules";
+import { createArrow } from "./arrow";
+import { drawBursts } from "./bursts";
+import { drawDrops } from "./drops";
+import { drawFoes } from "./foes";
 import { createHud } from "./hud";
 import { drawLeo } from "./leo";
 import { color } from "./make";
 import { drawPeople, type PeopleView } from "./people";
 import { drawPlace } from "./places";
+import { createStatus } from "./status";
 import { drawStones } from "./stones";
 import type { Frame, Layer, PlaceView } from "./types";
 
@@ -41,8 +46,14 @@ interface Shown extends PlaceView {
 
 /** Get everything ready to draw on a canvas, with words over it in `stage`.
  *  Throws if the device has no WebGL. With `calm`, nothing sways and the
- *  camera doesn't drift. */
-export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, calm: boolean): SceneView {
+ *  camera doesn't drift. `press` is for buttons over the picture: it plays
+ *  as if the player had pressed one of the game's own. */
+export function createSceneView(
+  canvas: HTMLCanvasElement,
+  stage: HTMLElement,
+  calm: boolean,
+  press: (input: Partial<Input>) => void,
+): SceneView {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
@@ -65,9 +76,9 @@ export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, c
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo()];
+  const layers: readonly Layer[] = [drawLeo(), drawFoes(), drawDrops(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const hud = createHud(stage);
+  const overlays = [createHud(stage), createArrow(stage), createStatus(stage, press)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;
@@ -131,7 +142,7 @@ export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, c
       place.stones.animate(frame);
       place.people.animate(frame);
       for (const layer of layers) layer.draw(frame);
-      hud.draw(frame);
+      for (const overlay of overlays) overlay.draw(frame);
       renderer.render(scene, camera);
     },
   };

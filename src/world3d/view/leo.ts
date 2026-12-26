@@ -5,21 +5,27 @@ import {
   ConeGeometry,
   CylinderGeometry,
   DoubleSide,
+  AdditiveBlending,
   GreaterDepth,
   Group,
   LatheGeometry,
   Mesh,
   MeshBasicMaterial,
+  RingGeometry,
   SphereGeometry,
   TorusGeometry,
   Vector2,
 } from "three";
+import { SWING_SECONDS } from "../rules/sword";
 import { color, material, part } from "./make";
 import type { Layer } from "./types";
 
 const SCALE = 1.08;
 /** How long he squashes for when he lands, in seconds. */
 const LANDING = 0.16;
+/** A swing goes from his left to his right, this far each way in radians. */
+const SWING = 1.5;
+const TRAIL_PARTS = 20;
 
 /** An arm or a leg: `top` turns at the shoulder or hip, `bend` at the elbow
  *  or knee. */
@@ -140,7 +146,22 @@ export function drawLeo(): Layer {
   part(sword, new BoxGeometry(0.045, 0.36, 0.012), steel, 0, 0.2, 0);
   part(sword, new ConeGeometry(0.023, 0.05, 4), steel, 0, 0.405, 0);
 
+  // In a swing it is out in front of him, longer than it looks on his back.
+  const drawn = new Group();
+  drawn.position.y = 0.52;
+  group.add(drawn);
+  part(drawn, new BoxGeometry(0.04, 0.04, 0.15), leather, 0, 0, 0.08);
+  part(drawn, new BoxGeometry(0.22, 0.04, 0.05), gold, 0, 0, 0.17);
+  part(drawn, new BoxGeometry(0.06, 0.015, 0.62), steel, 0, 0, 0.5);
+  part(drawn, new ConeGeometry(0.03, 0.08, 4), steel, 0, 0, 0.85).rotation.x = Math.PI / 2;
+
   addOutline(group);
+  const sweep = new RingGeometry(0.3, 1.02, TRAIL_PARTS, 1, -SWING - Math.PI / 2, SWING * 2);
+  sweep.rotateX(-Math.PI / 2);
+  const glow = new MeshBasicMaterial({ color: "#fffbe6", transparent: true, side: DoubleSide, blending: AdditiveBlending, depthWrite: false });
+  const trail = new Mesh(sweep, glow);
+  trail.position.y = 0.52;
+  group.add(trail);
   group.rotation.order = "YXZ";
 
   let stride = 0;
@@ -177,6 +198,18 @@ export function drawLeo(): Layer {
         top.rotation.z = side * (inAir ? 0.35 : 0.12);
         bend.rotation.x = inAir ? -0.15 : -0.3;
       });
+      const swung = leo.swing ? leo.swing.time / SWING_SECONDS : 1;
+      drawn.visible = trail.visible = swung < 1;
+      sword.visible = swung >= 1;
+      if (swung < 1) {
+        const eased = 1 - (1 - swung) * (1 - swung);
+        drawn.rotation.set(0.15, SWING - 2 * SWING * eased, 0);
+        // The trail covers what the sword has passed.
+        const passed = Math.round(eased * TRAIL_PARTS);
+        sweep.setDrawRange((TRAIL_PARTS - passed) * 6, passed * 6);
+        glow.opacity = 0.55 * (1 - swung * 0.5);
+        arms[1].top.rotation.x = -1.2;
+      }
       cape.rotation.x = (leo.walking ? 0.22 + Math.sin(stride * 2) * 0.04 : 0.04) + (inAir ? 0.25 : 0);
     },
   };

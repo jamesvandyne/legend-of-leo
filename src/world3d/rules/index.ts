@@ -3,12 +3,18 @@
 // state and plays the events.
 
 import type { Rng } from "../../rng";
+import { stepLost } from "./again";
+import { stepDrops } from "./drops";
+import { stepFoes, stepRoom } from "./foes";
 import { MAX_HALVES } from "./hearts";
+import { NOTHING_HERE } from "./here";
 import { getPlace } from "./places";
+import { stepSword } from "./sword";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
 
+export { nearestFoe, type Foe, type FoeKind } from "./foes";
 export type { WorldMap } from "./map";
 export * from "./types";
 export { goTo, stationNear } from "./travel";
@@ -18,7 +24,7 @@ export { goTo, stationNear } from "./travel";
 const LONGEST_STEP = 0.05;
 
 /** Played in this order every step. */
-const STEPS: readonly Step[] = [stepStations, stepWalk, stepTravel];
+const STEPS: readonly Step[] = [stepRoom, stepStations, stepWalk, stepSword, stepFoes, stepDrops, stepTravel];
 
 /** Leo at the start of a place, or at a spot in it. */
 export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): World3dState {
@@ -34,9 +40,15 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
       safe: 0,
       push: { x: 0, z: 0 },
       busy: null,
+      swing: null,
     },
     exitsOpen: false,
     lost: false,
+    lostFor: 0,
+    here: NOTHING_HERE,
+    away: {},
+    gems: 0,
+    nextId: 1,
   };
 }
 
@@ -53,7 +65,8 @@ export function stepWorld3d(
   let now = input;
   for (let left = seconds; left > 1e-9; left -= LONGEST_STEP) {
     const step = Math.min(left, LONGEST_STEP);
-    for (const play of STEPS) state = play(state, now, step, emit, rng);
+    if (state.lost) state = stepLost(state, now, step, emit, rng);
+    else for (const play of STEPS) if (!state.lost) state = play(state, now, step, emit, rng);
     // A press counts once.
     now = { ...now, jump: false, swing: false, grab: false };
   }

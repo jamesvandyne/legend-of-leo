@@ -1,0 +1,82 @@
+// What a monster is, and what every kind of monster has to say about itself.
+
+import type { Rng } from "../../../rng";
+import type { Emit, Spot, Stance, World3dState } from "../types";
+
+/** Each has its rules listed in kinds.ts and its look in view/foes/. */
+export type FoeKind = "slime" | "thornling";
+
+/** What a monster is busy with. Each kind uses the ones it needs. */
+export type Mood = "walk" | "hop";
+
+/** Every kind has the same fields, and its own file says how it uses them. */
+export interface Foe extends Stance {
+  readonly id: number;
+  readonly kind: FoeKind;
+  /** How many more hits it takes. */
+  readonly hits: number;
+  /** Seconds left of looking hurt. */
+  readonly hurt: number;
+  /** Being knocked back, in squares a second. */
+  readonly push: Spot;
+  /** Seconds it has been here. */
+  readonly age: number;
+  readonly mood: Mood;
+  /** Seconds left of its mood. */
+  readonly left: number;
+  /** Which way it goes, in radians like `face`. */
+  readonly heading: number;
+  /** Seconds until it picks another way to wander. */
+  readonly turn: number;
+  /** How high it is above the ground. */
+  readonly height: number;
+}
+
+/** What a monster does in one step. */
+export interface Turn {
+  readonly foe: Foe;
+  /** How fast it walks, in squares a second. */
+  readonly go?: Spot;
+  /** Given only when it did something to the world. Changes to its own entry
+   *  in the world are lost: they belong in `foe`. */
+  readonly world?: World3dState;
+}
+
+/** The monster's moment: where Leo is from it, and what every step gets. */
+export interface Moment {
+  readonly world: World3dState;
+  /** How far away Leo is, and which way. */
+  readonly away: number;
+  readonly toLeo: number;
+  readonly seconds: number;
+  readonly emit: Emit;
+  readonly rng: Rng;
+}
+
+export interface FoeRules {
+  /** How many hits beat it. */
+  readonly hits: number;
+  /** Half as wide as it is when it walks, in squares. */
+  readonly radius: number;
+  /** How near it has to be to bump into Leo. */
+  readonly touch: number;
+  /** How high Leo has to be to pass over it. */
+  readonly clear: number;
+  /** How near it has to be for the sword. */
+  readonly swordReach: number;
+  /** How far a hit knocks it, where 1 is as usual. */
+  readonly knock: number;
+  /** What is different about a new one from the usual start. */
+  start?(rng: Rng): Partial<Foe>;
+  play(foe: Foe, moment: Moment): Turn;
+}
+
+/** The monsters that live in a place. */
+export interface FoePlan {
+  readonly groups: readonly {
+    readonly kind: FoeKind;
+    readonly count: number;
+    /** How far from Leo they start. */
+    readonly away: number;
+  }[];
+}
