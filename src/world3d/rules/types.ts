@@ -7,6 +7,7 @@ import type { Rng } from "../../rng";
 import type { Ball } from "./ball";
 import type { WorldMap } from "./map";
 import type { Bed, Sleep } from "./sleep";
+import type { Snack } from "./snack";
 
 export interface Spot {
   readonly x: number;
@@ -58,7 +59,8 @@ export interface Station extends Spot {
 export type Use =
   | { readonly type: "open"; readonly screen: ScreenId }
   /** Leo gets up again where the station is. */
-  | { readonly type: "sleep"; readonly bed: Bed };
+  | { readonly type: "sleep"; readonly bed: Bed }
+  | { readonly type: "snack" };
 
 /** Someone who says something when Leo comes near. They stand on a square
  *  that the map marks "solid". */
@@ -82,6 +84,14 @@ export interface PersonLook {
   /** Worn open over the top. */
   readonly cardigan?: string;
   readonly hat?: string;
+  readonly apron?: string;
+  /** The collar of a shirt under the top. */
+  readonly collar?: string;
+  readonly shoes?: string;
+  readonly eyes?: string;
+  readonly lips?: string;
+  /** Pink cheeks. */
+  readonly cheeks?: string;
   /** Holds a coffee and sips it. */
   readonly mug?: boolean;
 }
@@ -146,6 +156,8 @@ export interface World3dState {
   readonly ball: Ball | null;
   /** While `leo.busy` is "sleeping". */
   readonly sleep: Sleep | null;
+  /** Seconds until Leo can have another cookie. */
+  readonly snackWait: number;
 }
 
 export type World3dEvent =
@@ -164,7 +176,9 @@ export type World3dEvent =
   | { readonly type: "ballTaken" }
   | { readonly type: "ballThrown" }
   | { readonly type: "ballBounced" }
-  | { readonly type: "ballFetched" };
+  | { readonly type: "ballFetched" }
+  /** `healed` if it gave anything back. */
+  | { readonly type: "ate"; readonly snack: Snack; readonly healed: boolean };
 
 export type Emit = (event: World3dEvent) => void;
 

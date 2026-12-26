@@ -1,8 +1,10 @@
 // Going from place to place, and using what is near.
 
+import type { Rng } from "../../rng";
 import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
 import { fallAsleep } from "./sleep";
+import { eatSnack } from "./snack";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
 
 /** How near the middle of a way out Leo has to be to take it, and how far
@@ -47,13 +49,13 @@ export function stationNear(world: World3dState): Station | null {
 }
 
 /** Use the station Leo is at, if he asked to. Each kind of `Use` has a line here. */
-export const stepStations: Step = (world, input, _seconds, emit) => {
+export const stepStations: Step = (world, input, _seconds, emit, rng) => {
   if (!input.grab || world.leo.busy) return world;
   const station = stationNear(world);
-  return station ? useStation(world, station, emit) : world;
+  return station ? useStation(world, station, emit, rng) : world;
 };
 
-function useStation(world: World3dState, station: Station, emit: Emit): World3dState {
+function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng): World3dState {
   const { use } = station;
   switch (use.type) {
     case "open":
@@ -61,5 +63,7 @@ function useStation(world: World3dState, station: Station, emit: Emit): World3dS
       return world;
     case "sleep":
       return fallAsleep(world, use.bed, station, emit);
+    case "snack":
+      return eatSnack(world, emit, rng);
   }
 }

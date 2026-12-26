@@ -23,11 +23,11 @@ const WALL_HEIGHT = 2.7;
 /** For kanji painted in a room. */
 export const KANJI_FONT = '"Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif';
 
-/** Wooden boards. */
-export function planks(): Texture {
+/** Wooden boards, in four shades. */
+export function planks(shades: readonly string[] = ["#b07c4f", "#a8744a", "#b8855a", "#9f6d44"]): Texture {
   const texture = painted(256, 256, (g) => {
     for (let i = 0; i < 8; i++) {
-      g.fillStyle = ["#b07c4f", "#a8744a", "#b8855a", "#9f6d44"][i % 4];
+      g.fillStyle = shades[i % 4];
       g.fillRect(0, i * 32, 256, 32);
       g.fillStyle = "rgba(60,35,15,.5)";
       g.fillRect(0, i * 32, 256, 2);

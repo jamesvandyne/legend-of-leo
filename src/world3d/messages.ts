@@ -11,6 +11,8 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
       return state.place.name;
     case "rested":
       return event.nap ? strings3d.nap : strings3d.rested;
+    case "ate":
+      return strings3d.ate(event.snack, event.healed);
     default:
       return null;
   }

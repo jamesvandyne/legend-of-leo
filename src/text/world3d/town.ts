@@ -1,6 +1,6 @@
 // Maple Town and the rooms in its buildings.
 
-import { text } from "../index";
+import { concat, text, type Bilingual } from "../index";
 
 export const townStrings = {
   sleep: { en: text`Sleep`, ja: text`ねる` },
@@ -41,7 +41,50 @@ export const townStrings = {
     { en: text`Come back another day to master it.`, ja: text`べつの日{ひ}にまた来{き}て、マスターしましょう。` },
   ],
 
+  // The coffee shop, and Mum and Dad outside it
+  mum: { en: text`Mum`, ja: text`ママ` },
+  mumLines: [
+    { en: text`Hi Leo! Having fun?`, ja: text`レオ！ 楽{たの}しんでる？` },
+    { en: text`It’s such a lovely day today!`, ja: text`今日{きょう}はいい天気{てんき}ね！` },
+    { en: text`Come home before dinner, okay?`, ja: text`ばんごはんまでに帰{かえ}ってきてね。` },
+    { en: text`Want a cookie? They’re inside.`, ja: text`クッキー食{た}べる？ お店{みせ}の中{なか}にあるよ。` },
+    { en: text`Tired? Have a nap in your bed.`, ja: text`つかれたら、ベッドでお昼{ひる}ねしてね。` },
+  ],
+  dad: { en: text`Dad`, ja: text`パパ` },
+  dadLines: [
+    { en: text`Hey buddy! Is your sword nice and shiny?`, ja: text`やあ、レオ！ けんはピカピカかな？` },
+    { en: text`Watch out for slimes in the forest!`, ja: text`森{もり}ではスライムに気{き}をつけてね！` },
+    { en: text`Have you been to the park yet?`, ja: text`公園{こうえん}にはもう行{い}った？` },
+    { en: text`Try the Kanji Workshop!`, ja: text`漢字{かんじ}の工作室{こうさくしつ}に行{い}ってごらん！` },
+    { en: text`This coffee is great. Not for kids, though!`, ja: text`このコーヒー、おいしいな。子{こ}どもにはまだ早{はや}いよ！` },
+  ],
+  barista: { en: text`The barista`, ja: text`お店{みせ}の人{ひと}` },
+  baristaLines: [
+    { en: text`Welcome to the coffee shop, Leo!`, ja: text`いらっしゃい、レオ！` },
+    { en: text`Take a cookie from the case!`, ja: text`ケースのクッキーをどうぞ！` },
+    { en: text`Biscotti are yummy dipped in milk!`, ja: text`ビスコッティは、ミルクにつけるとおいしいよ！` },
+    { en: text`Listen to the coffee machine hiss!`, ja: text`コーヒーマシンがシューッていってるよ！` },
+  ],
+  takeCookie: { en: text`Take a cookie`, ja: text`クッキーを食{た}べる` },
+  /** A snack just eaten, and whether it gave any of his hearts back. */
+  ate: (snack: "cookie" | "biscotti", healed: boolean): Bilingual => {
+    const yum =
+      snack === "cookie"
+        ? { en: text`Yum! A chocolate chip cookie!`, ja: text`おいしい！ チョコチップクッキーだ！` }
+        : { en: text`Crunch! A biscotti!`, ja: text`カリッ！ ビスコッティだ！` };
+    return healed ? { en: concat(yum.en, text` Leo feels better!`), ja: concat(yum.ja, text`元気{げんき}になった！`) } : yum;
+  },
+
   // Signs
+  cookies: { en: text`Cookies & Biscotti`, ja: text`クッキーとビスコッティ` },
+  menu: { en: text`Menu`, ja: text`メニュー` },
+  menuItems: [
+    { en: text`Espresso`, ja: text`エスプレッソ` },
+    { en: text`Latte`, ja: text`ラテ` },
+    { en: text`Hot chocolate`, ja: text`ココア` },
+    { en: text`Biscotti`, ja: text`ビスコッティ` },
+    { en: text`Cookies`, ja: text`クッキー` },
+  ],
   leosHouse: { en: text`Leo’s House`, ja: text`レオの家{いえ}` },
   closed: { en: text`Closed`, ja: text`おやすみ` },
 };

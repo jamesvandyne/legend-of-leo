@@ -5,7 +5,7 @@ import { strings3d } from "../../../text/world3d";
 import { doorOf, outsideOf, wayInto, type House } from "../buildings";
 import type { Ground, Thing, WorldMap } from "../map";
 import { seededRng } from "../noise";
-import type { Place, PlaceId, Spot, Stance } from "../types";
+import type { Person, Place, PlaceId, Spot, Stance } from "../types";
 import { roomEntrance } from "./room";
 
 const WIDTH = 64;
@@ -78,7 +78,7 @@ export interface Town {
   /** The middle of the square each one is on. */
   readonly lamps: readonly Spot[];
   readonly benches: readonly Spot[];
-  /** The coffee shop's tables outside. */
+  /** The coffee shop's tables outside. Mum and Dad are at the first. */
   readonly tables: readonly Spot[];
 }
 
@@ -153,8 +153,14 @@ function build(): Town {
     for (const x of [door.x - 0.3, door.x + 0.3]) for (const z of [door.z, door.z + 1]) kept.add(at(Math.floor(x), Math.floor(z)));
   }
   const cafe = houses.find((h) => h.shop === "cafe")!;
-  const tables = [cafe.x, cafe.x + cafe.width - 1].map((x) => middle([x, cafe.z + cafe.depth]));
-  for (const t of tables) things[at(Math.floor(t.x), Math.floor(t.z))] = "solid";
+  // The first is a little to the west, so whoever sits there leaves the
+  // door clear.
+  const tableZ = cafe.z + cafe.depth + 0.5;
+  const tables = [
+    { x: cafe.x - 0.3, z: tableZ },
+    { x: cafe.x + cafe.width - 0.5, z: tableZ },
+  ];
+  for (const x of [cafe.x - 1, cafe.x, cafe.x + cafe.width - 1]) things[at(x, cafe.z + cafe.depth)] = "solid";
   const lamps: Spot[] = [];
   each(...inside, (x, z) => {
     if (ground[at(x, z)] !== "pavement" || things[at(x, z)] || kept.has(at(x, z)) || (x * 7 + z * 3) % 9) return;
@@ -173,9 +179,58 @@ const houseOf = (shop: Shop) => townPlan().houses.find((h) => h.shop === shop)!;
 export const outsideShop = (shop: Shop): Stance => outsideOf(houseOf(shop));
 
 /** The buildings that are open. The rest say so on a board. */
-const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school"];
+const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school", "cafe"];
 /** Every room in town has this many rows of floor. */
 const ROOM_ROWS = 9;
+
+/** How far from the middle of a table someone on its stool sits. */
+const SEAT = 0.58;
+
+/** Leo's mum and dad, having coffee outside. */
+function parents(): Person[] {
+  const [{ x, z }] = townPlan().tables;
+  return [
+    {
+      name: strings3d.mum,
+      x: x - SEAT,
+      z,
+      face: Math.PI / 2,
+      look: {
+        hair: "#1a1210",
+        skin: "#f0c8a6",
+        top: "#f3e6e8",
+        cardigan: "#d9778f",
+        trousers: "#3b4a6b",
+        shoes: "#e8e2da",
+        lips: "#c9636e",
+        cheeks: "#f08a8a",
+        longHair: true,
+        sitting: true,
+        mug: true,
+      },
+      lines: strings3d.mumLines,
+    },
+    {
+      name: strings3d.dad,
+      x: x + SEAT,
+      z,
+      face: -Math.PI / 2,
+      look: {
+        hair: "#5a3e28",
+        skin: "#f1c3a0",
+        top: "#3f6f56",
+        collar: "#dfe8f2",
+        trousers: "#5d5b55",
+        eyes: "#3b5a7a",
+        beard: true,
+        glasses: true,
+        sitting: true,
+        mug: true,
+      },
+      lines: strings3d.dadLines,
+    },
+  ];
+}
 
 export const town = (): Place => ({
   id: "town",
@@ -186,5 +241,5 @@ export const town = (): Place => ({
     ...OPEN.map((shop) => wayInto(houseOf(shop), shop, roomEntrance(ROOM_ROWS))),
   ],
   stations: [],
-  people: [],
+  people: parents(),
 });

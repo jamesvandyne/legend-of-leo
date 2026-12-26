@@ -2,6 +2,7 @@
 
 import type { Place, PlaceId } from "../types";
 import { bakery } from "./bakery";
+import { cafe } from "./cafe";
 import { forest } from "./forest";
 import { home } from "./home";
 import { school } from "./school";
@@ -16,6 +17,7 @@ const MAKE: Partial<Record<PlaceId, () => Place>> = {
   bakery,
   workshop,
   school,
+  cafe,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];

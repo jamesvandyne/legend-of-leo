@@ -9,5 +9,7 @@ export function hintFor(state: World3dState): Bilingual | null {
   if (state.sleep) return strings3d.getUp;
   if (state.leo.busy) return null;
   if (holdsBall(state)) return strings3d.throwBall;
-  return stationNear(state)?.hint ?? (ballNear(state) ? strings3d.pickUpBall : null);
+  const station = stationNear(state);
+  if (station?.use.type === "snack" && state.snackWait > 0) return null;
+  return station?.hint ?? (ballNear(state) ? strings3d.pickUpBall : null);
 }
