@@ -23,7 +23,7 @@ Design: `../spec.md`
 - [x] Tests cover bounces, scoring, the end of a game, and that Easy can be beaten.
 - [x] Two people can drag at the same time on a touch screen.
 - [x] Its name isn't Pong anywhere a player can see.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

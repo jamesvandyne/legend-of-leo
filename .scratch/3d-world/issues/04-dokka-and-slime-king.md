@@ -25,7 +25,7 @@ Design: `../spec.md`
 - [x] He never lands in water or inside a tree, or on Leo.
 - [x] The whole fight has been played through in the browser, once won and once lost.
 - [ ] The user's son has seen both and is happy with how they look.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

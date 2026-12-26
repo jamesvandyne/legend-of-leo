@@ -29,7 +29,7 @@ Design: `../spec.md`
 - [x] A monster never starts close to Leo, or anywhere he can't reach.
 - [x] The arrow points the right way in every direction, and hides when a monster is on screen.
 - [x] Hearts, monsters left and gems are readable at 375px.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

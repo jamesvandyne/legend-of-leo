@@ -21,7 +21,7 @@ Design: `../spec.md`
 - [x] Tests cover who a rock aims at, blocking from each side, cutting a bush, and what swimming stops him doing.
 - [x] Leo can get into and out of the water everywhere along its edge.
 - [x] All four buttons fit beside the stick on a 375px screen without covering Leo.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

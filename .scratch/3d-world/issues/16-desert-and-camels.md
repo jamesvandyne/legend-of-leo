@@ -21,7 +21,7 @@ Design: `../spec.md`
 - [x] Tests cover the cactus (half a heart, once per bump), riding, water, the gate, and getting off somewhere free.
 - [x] Losing or travelling while riding gets them off properly.
 - [x] The camera shows Leo clearly on the camel.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

@@ -1,6 +1,6 @@
 # The 3D World
 
-Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 is built. Not playtested.
+Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 to 18 are built, 19 needs a real iPad. Not playtested.
 
 Leo walks around in a 3D world seen from above: a forest and a desert with monsters and bosses, a small town, and a big city. The Village's learning games are inside its buildings.
 
@@ -41,9 +41,9 @@ The tickets are written for these. Say so if one is wrong.
 - **Rules apart from drawing**, as in `src/game`:
   - `src/world3d/rules/`: maps, walking, monsters, bosses, rides and mini-games. No DOM and no three.js; time and randomness are passed in, and they return events. Tested.
   - `src/world3d/view/`: the three.js scene, models and camera. Reads the state and plays the events.
-- **Text** is in `strings.ts`, in English and Japanese with furigana. The prototype's outdoor text is English only, so most of it needs writing.
+- **Text** is in `src/text/world3d/`, in English and Japanese with furigana.
 - **Sound** goes through `src/sound`: effects are cues, tunes are tracks, and the two toggles work.
-- **Saves** are fields in `src/world/progress.ts` with a version bump each. The prototype's `leo3d-*` keys are not used. What was earned in the chat's artifact is saved under another site and can't be carried over.
+- **Saves** are one field, `fun3d`, in `src/world/progress.ts` (version 10). The prototype's `leo3d-*` keys are not used. What was earned in the chat's artifact is saved under another site and can't be carried over.
 - **Old iPads:** Safari 12 has no pointer events, so touch controls need `touchstart`/`touchmove`/`touchend` too.
 - **Reduced motion** turns off sway, camera drift and screen fades.
 

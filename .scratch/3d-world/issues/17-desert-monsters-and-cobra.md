@@ -33,7 +33,7 @@ Design: `../spec.md`
 - [x] The desert's tune comes back after a win, a loss, and leaving.
 - [x] The whole fight has been played through in the browser, on foot and on a camel, once won and once lost.
 - [ ] The user's son has seen it and is happy with how it looks.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

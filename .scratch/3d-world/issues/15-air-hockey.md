@@ -19,7 +19,7 @@ Design: `../spec.md`
 - [x] Tests cover the walls, hits, goals, and the end of a game.
 - [x] The puck never gets stuck or leaves the table, even hit hard into a corner.
 - [x] The table fits a phone held upright, and an iPad either way.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

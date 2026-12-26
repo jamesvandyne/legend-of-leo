@@ -26,7 +26,7 @@ Design: `../spec.md`
 - [x] Opened from the Village, all three go back to the Village as before.
 - [x] Keys pressed in a game don't move Leo, and none stays held when he comes back.
 - [x] The Gear Shop's coins still count kanji mastered from the 3D town.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

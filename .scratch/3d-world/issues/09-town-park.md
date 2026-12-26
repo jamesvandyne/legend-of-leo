@@ -22,7 +22,7 @@ Design: `../spec.md`
 - [x] Tests cover getting on and off each ride, and that he always lands somewhere he can walk from.
 - [x] Sophie reaches her seat from wherever she is.
 - [x] With reduced motion, the camera doesn't sway with the rides.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

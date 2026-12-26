@@ -24,7 +24,7 @@ Design: `../spec.md`
 - [x] A place is only built the first time he goes there.
 - [x] Tests cover sleeping and fetch.
 - [x] Leaving the 3D world from indoors and coming back works.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

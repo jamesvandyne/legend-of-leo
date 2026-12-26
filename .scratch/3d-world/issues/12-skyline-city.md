@@ -15,9 +15,9 @@
 Design: `../spec.md`
 
 - [x] Leo can always be seen, in every street.
-- [ ] Stairs and elevator both go up and down, with Sophie.
+- [x] Stairs and elevator both go up and down, with Sophie.
 - [ ] The city runs as smoothly as the forest on the same device.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

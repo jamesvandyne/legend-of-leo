@@ -20,7 +20,7 @@ Design: `../spec.md`
 - [x] All six cans can be knocked down with three good throws.
 - [x] Leaving the shop in the middle of a game ends it and gives nothing.
 - [x] A whole round of each has been played in the browser, up to the result.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

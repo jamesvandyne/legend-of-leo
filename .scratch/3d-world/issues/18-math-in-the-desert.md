@@ -19,7 +19,7 @@ Design: `../spec.md`
 - [x] A golden wheel turned here is golden in the Village.
 - [x] Tests cover a round of five boards, and that they follow the highest selected grade.
 - [x] Monsters don't move while a game is open.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

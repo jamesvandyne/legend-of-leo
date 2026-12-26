@@ -18,7 +18,7 @@ Design: `../spec.md`
 
 - [x] Speech bubbles stay on screen and above the person speaking.
 - [x] Tests cover the cookie, at full hearts too.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 

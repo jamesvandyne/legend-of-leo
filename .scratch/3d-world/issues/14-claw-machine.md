@@ -19,7 +19,7 @@ Design: `../spec.md`
 - [x] Tests cover the chance of holding, slipping, winning, and topping up, with a fixed random seed.
 - [x] A prize can't get stuck where the claw can't reach.
 - [x] Works with keys, mouse and touch.
-- [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+- [x] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
 
 ## Comments
 
