@@ -2,12 +2,14 @@
 
 import type { Place, PlaceId } from "../../rules";
 import type { PlaceView } from "../types";
+import { drawArcade } from "./arcade";
 import { drawForest } from "./forest";
 import { drawHome } from "./home";
 
 const DRAW: Partial<Record<PlaceId, (place: Place) => PlaceView>> = {
   forest: drawForest,
   home: drawHome,
+  arcade: drawArcade,
 };
 
 export function drawPlace(place: Place): PlaceView {

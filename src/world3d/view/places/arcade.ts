@@ -1,0 +1,209 @@
+// The arcade: neon on dark walls, a bright carpet, and machines. The big
+// blue one plays Paddle Ball by itself.
+
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  SphereGeometry,
+  type BufferGeometry,
+  type CanvasTexture,
+} from "three";
+import type { Place } from "../../rules";
+import { box, color, many, material, painted, shadowed, type Placed } from "../make";
+import { neonSign, neonTexture } from "../neon";
+import type { PlaceView } from "../types";
+import { drawRoom, tiled } from "./room";
+
+const NEON = ["#ff3fa4", "#3fe0ff", "#ffe14a", "#7cff5a"];
+
+interface Cabinet {
+  readonly x: number;
+  readonly z: number;
+  readonly turn: number;
+  readonly size: number;
+  readonly body: string;
+  readonly name: string;
+  readonly neon: string;
+  /** The colours of its screen, top and bottom. */
+  readonly screen: readonly [string, string];
+}
+
+const EAST = Math.PI / 2;
+const cabinet = (x: number, z: number, turn: number, body: string, name: string, neon: string, screen: readonly [string, string], size = 1): Cabinet => ({
+  x,
+  z,
+  turn,
+  size,
+  body,
+  name,
+  neon,
+  screen,
+});
+const PADDLE_BALL = cabinet(7, 1.75, 0, "#2f3fd8", "PADDLE BALL", NEON[1], ["#000", "#000"], 1.15);
+/** Only for show. */
+const OTHERS: readonly Cabinet[] = [
+  cabinet(3.2, 1.75, 0, "#d8302f", "SPACE", NEON[2], ["#2b1a6b", "#ff6a3f"]),
+  cabinet(4.4, 1.75, 0, "#2f9e5a", "SNAKE", NEON[3], ["#0b3a2a", "#7cff5a"]),
+  cabinet(9.6, 1.75, 0, "#8e44ad", "BLOCKS", NEON[0], ["#3a0b4a", "#ff3fa4"]),
+  cabinet(10.8, 1.75, 0, "#e67e22", "RACER", NEON[1], ["#0b2a4a", "#3fe0ff"]),
+  cabinet(1.75, 4.4, EAST, "#d8302f", "MAZE", NEON[2], ["#1a1a1a", "#ffe14a"]),
+  cabinet(1.75, 5.8, EAST, "#2f6fd0", "ROCKS", NEON[1], ["#002a3a", "#3fe0ff"]),
+  cabinet(12.25, 4.4, -EAST, "#f4c542", "DANCE", NEON[0], ["#1a0b3a", "#ff3fa4"]),
+];
+
+export function drawArcade(place: Place): PlaceView {
+  const view = drawRoom(place, {
+    backWall: "#24123d",
+    sideWalls: "#1c1030",
+    floor: carpet(),
+    lamp: { color: "#c9a0ff", brightness: 0.9 },
+    haze: "#0b0614",
+  });
+  const { group } = view;
+  neonSign(group, "ARCADE", NEON[0], 3.2, 0.6, 7, 2.4, 1.03);
+  neonTube(group, NEON[1], 12, 7, 1.04, 0);
+  neonTube(group, NEON[0], 9, 1.02, 5.5, EAST);
+  neonTube(group, NEON[3], 9, 12.98, 5.5, -EAST);
+
+  const screen = livePaddleBall();
+  drawCabinets(group, [PADDLE_BALL, ...OTHERS], screen.texture);
+  // A counter for tokens.
+  box(group, [1.4, 0.9, 0.5], material("#3fe0ff", { roughness: 0.5, emissive: color("#0b4a5a") }), 3.8, 0.45, 8.6);
+
+  return {
+    ...view,
+    animate({ seconds, calm }) {
+      if (calm) return;
+      screen.play(seconds);
+    },
+  };
+}
+
+/** Squiggles in neon colours on dark purple. */
+function carpet(): CanvasTexture {
+  const texture = painted(128, 128, (g) => {
+    g.fillStyle = "#1a1030";
+    g.fillRect(0, 0, 128, 128);
+    g.lineWidth = 3;
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 53) % 128;
+      const y = (i * 37) % 128;
+      g.strokeStyle = NEON[i % 4];
+      g.beginPath();
+      if (i % 3 === 0) g.arc(x, y, 6, 0, Math.PI * 2);
+      else if (i % 3 === 1) {
+        g.moveTo(x - 7, y);
+        g.lineTo(x, y - 7);
+        g.lineTo(x + 7, y);
+      } else {
+        g.moveTo(x - 6, y - 6);
+        g.lineTo(x + 6, y + 6);
+        g.moveTo(x + 6, y - 6);
+        g.lineTo(x - 6, y + 6);
+      }
+      g.stroke();
+    }
+  });
+  return tiled(texture, 5, 4);
+}
+
+/** A thin line of light along a wall. */
+function neonTube(group: Group, css: string, length: number, x: number, z: number, turn: number) {
+  const tube = new Mesh(new PlaneGeometry(length, 0.05), new MeshBasicMaterial({ color: color(css) }));
+  tube.position.set(x, 2.05, z);
+  tube.rotation.y = turn;
+  group.add(tube);
+}
+
+/** Every cabinet, drawn a part at a time. The first one's screen is live. */
+function drawCabinets(group: Group, cabinets: readonly Cabinet[], live: CanvasTexture) {
+  const parts = (shape: BufferGeometry, look: MeshStandardMaterial, css: (c: Cabinet) => string) =>
+    group.add(
+      shadowed(
+        many(
+          shape,
+          look,
+          cabinets.map((c): Placed => ({ x: c.x, y: 0, z: c.z, turn: c.turn, size: [c.size, c.size, c.size], color: color(css(c)) })),
+        ),
+      ),
+    );
+  const shiny = material("#fff", { roughness: 0.5 });
+  parts(new BoxGeometry(0.8, 1.1, 0.7).translate(0, 0.55, 0), shiny, (c) => c.body);
+  parts(new BoxGeometry(0.8, 0.8, 0.45).translate(0, 1.5, -0.12), shiny, (c) => c.body);
+  parts(new BoxGeometry(0.8, 0.08, 0.35).rotateX(0.35).translate(0, 1.12, 0.22), shiny, () => "#222");
+  parts(new CylinderGeometry(0.02, 0.02, 0.12, 6).translate(-0.15, 1.2, 0.25), shiny, () => "#333");
+  parts(new SphereGeometry(0.045, 8, 6).translate(-0.15, 1.27, 0.25), shiny, () => "#e74c3c");
+  parts(new CylinderGeometry(0.04, 0.04, 0.03, 10).translate(0.08, 1.18, 0.24), shiny, () => NEON[1]);
+  parts(new CylinderGeometry(0.04, 0.04, 0.03, 10).translate(0.21, 1.18, 0.24), shiny, () => NEON[2]);
+
+  const glass = new PlaneGeometry(0.62, 0.5).rotateX(-0.18).translate(0, 1.46, 0.12);
+  const top = new PlaneGeometry(0.78, 0.2).translate(0, 1.98, 0.12);
+  cabinets.forEach((c, i) => {
+    const front = new Group();
+    front.position.set(c.x, 0, c.z);
+    front.rotation.y = c.turn;
+    front.scale.setScalar(c.size);
+    front.add(
+      new Mesh(glass, new MeshBasicMaterial({ map: i === 0 ? live : stillScreen(c.screen) })),
+      new Mesh(top, new MeshBasicMaterial({ map: neonTexture(c.name, c.neon, 256, 66) })),
+    );
+    group.add(front);
+  });
+}
+
+function stillScreen([above, below]: readonly [string, string]): CanvasTexture {
+  return painted(64, 48, (g) => {
+    const sky = g.createLinearGradient(0, 0, 0, 48);
+    sky.addColorStop(0, above);
+    sky.addColorStop(1, below);
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 64, 48);
+    g.fillStyle = "#fff";
+    for (let i = 0; i < 5; i++) g.fillRect((i * 23) % 60, (i * 17) % 44, 4, 4);
+  });
+}
+
+/** A little game of Paddle Ball that never ends, 30 times a second. */
+function livePaddleBall() {
+  const ball = { x: 64, y: 48, vx: 70, vy: 45 };
+  const paddles = [48, 48];
+  let waited = 0;
+  const paint = (g: CanvasRenderingContext2D) => {
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, 128, 96);
+    g.fillStyle = "#fff";
+    for (let y = 2; y < 96; y += 8) g.fillRect(63, y, 2, 4);
+    g.fillRect(4, paddles[0] - 10, 4, 20);
+    g.fillRect(120, paddles[1] - 10, 4, 20);
+    g.fillRect(ball.x - 2, ball.y - 2, 4, 4);
+  };
+  const texture = painted(128, 96, paint);
+  const g = (texture.image as HTMLCanvasElement).getContext("2d")!;
+  return {
+    texture,
+    play(seconds: number) {
+      waited += seconds;
+      if (waited < 1 / 30) return;
+      const passed = Math.min(waited, 0.1);
+      waited = 0;
+      ball.x += ball.vx * passed;
+      ball.y += ball.vy * passed;
+      if (ball.y < 4 || ball.y > 92) {
+        ball.vy *= -1;
+        ball.y = Math.max(4, Math.min(92, ball.y));
+      }
+      [4, 3.4].forEach((quick, i) => (paddles[i] += (ball.y - paddles[i]) * Math.min(1, passed * quick)));
+      if (ball.x < 10 || ball.x > 118) {
+        ball.vx *= -1;
+        ball.x = Math.max(10, Math.min(118, ball.x));
+      }
+      paint(g);
+      texture.needsUpdate = true;
+    },
+  };
+}
