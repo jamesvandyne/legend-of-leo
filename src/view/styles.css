@@ -483,7 +483,8 @@ body[data-area=workshop]{min-height:100vh;background:#38474b radial-gradient(cir
 /* The arcade's games: a neon room, with each machine's own colour. */
 body[data-area=paddle]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b0614}
 body[data-area=paddle]{background-image:linear-gradient(#ff3fa40d 1px,transparent 1px),linear-gradient(90deg,#3fe0ff0d 1px,transparent 1px);background-size:24px 24px}
-body[data-area=paddle] main,body[data-area=claw] main{max-width:960px}
+body[data-area=paddle] main,body[data-area=claw] main,body[data-area=hockey] main{max-width:960px}
+body[data-area=hockey]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b1430 radial-gradient(#3fe0ff22 1.5px,transparent 2px);background-size:22px 22px}
 body[data-area=claw]{min-height:100vh;--neon:#ff3fa4;--rim:#ff3fa4;background:#140a24 radial-gradient(#ff3fa422 1.5px,transparent 2px);background-size:22px 22px}
 .arcade-sign{color:var(--neon);text-shadow:0 0 12px var(--neon);font-size:clamp(16px,4.4vw,20px);line-height:1.6}
 /* The name goes up beside the sound buttons, to leave the picture more room. */

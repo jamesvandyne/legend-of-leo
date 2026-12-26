@@ -28,7 +28,7 @@ export interface GameStage {
 }
 
 /** The smallest a picture gets, however small the window. */
-const SMALLEST = 200;
+const SMALLEST = 180;
 
 /** Put a game's page in `page`, in place of what was there. */
 export function createStage(page: HTMLElement, { name, width, height, widest }: StageOptions): GameStage {

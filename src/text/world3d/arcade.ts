@@ -10,10 +10,12 @@ export const arcadeText = {
   welcome: { en: text`Welcome to the Skyline Arcade!`, ja: text`ゲームセンターへようこそ！` },
   tryPaddle: { en: text`Try Paddle Ball on the big blue machine.`, ja: text`大{おお}きな青{あお}い台{だい}で、パドルボールをやってみて。` },
   tryClaw: { en: text`Try the claw machine for a Sophie plush!`, ja: text`クレーンゲームで、ソフィーのぬいぐるみをねらってみて！` },
+  tryHockey: { en: text`Air hockey: first to 7 goals!`, ja: text`エアホッケーは、先{さき}に7点{てん}とったら勝{か}ち！` },
   bringFriend: { en: text`Bring a friend for a game for two!`, ja: text`友{とも}だちとふたりでも遊{あそ}べるよ！` },
 
   // What the grab button does at each machine.
   playClaw: { en: text`Play the claw machine`, ja: text`クレーンゲームをする` },
+  playHockey: { en: text`Play air hockey`, ja: text`エアホッケーをする` },
   playPaddle: { en: text`Play Paddle Ball`, ja: text`パドルボールをする` },
 
   // Choosing a game
@@ -74,5 +76,29 @@ export const arcadeText = {
       slime: { en: text`slime plush`, ja: text`スライムのぬいぐるみ` },
       star: { en: text`star pillow`, ja: text`星{ほし}のクッション` },
     },
+  },
+
+  hockey: {
+    name: { en: text`Air Hockey`, ja: text`エアホッケー` },
+    goal: { en: text`Hit the puck into the other goal. First to 7 wins!`, ja: text`パックを相手{あいて}のゴールに入{い}れよう。先{さき}に7点{てん}とったら勝{か}ち！` },
+    how: {
+      1: {
+        en: text`Drag on the table, or use the arrow keys or W, A, S and D. Move fast to hit hard!`,
+        ja: text`台{だい}をなぞるか、矢印{やじるし}キー、W・A・S・Dで動{うご}かそう。すばやく動{うご}かすと、強{つよ}く打{う}てるよ！`,
+      },
+      2: {
+        en: text`Bottom: arrow keys. Top: W, A, S and D. On a touch screen, each drags in their own half.`,
+        ja: text`下{した}は矢印{やじるし}キー、上{うえ}はW・A・S・D。タッチ画面{がめん}では、自分{じぶん}のがわをなぞろう。`,
+      },
+    },
+    go: { en: text`Go!`, ja: text`スタート！` },
+    goals: {
+      leo: { en: text`Goal for Leo!`, ja: text`レオのゴール！` },
+      computer: { en: text`Goal for the computer.`, ja: text`コンピューターのゴール。` },
+      bottom: { en: text`Goal for the bottom player!`, ja: text`下{した}の人{ひと}のゴール！` },
+      top: { en: text`Goal for the top player!`, ja: text`上{うえ}の人{ひと}のゴール！` },
+    },
+    bottomWins: { en: text`The bottom player wins!`, ja: text`下{した}の人{ひと}の勝{か}ち！` },
+    topWins: { en: text`The top player wins!`, ja: text`上{うえ}の人{ひと}の勝{か}ち！` },
   },
 };
