@@ -20,6 +20,7 @@ import { drawLeo } from "./leo";
 import { color } from "./make";
 import { drawPeople, type PeopleView } from "./people";
 import { drawPlace } from "./places";
+import { drawSophie } from "./sophie";
 import { drawStones } from "./stones";
 import type { Frame, Layer, PlaceView } from "./types";
 
@@ -65,7 +66,7 @@ export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, c
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo()];
+  const layers: readonly Layer[] = [drawLeo(), drawSophie()];
   scene.add(...layers.map((l) => l.group));
   const hud = createHud(stage);
 

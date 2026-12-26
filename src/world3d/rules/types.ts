@@ -5,6 +5,7 @@
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
 import type { WorldMap } from "./map";
+import type { Sophie } from "./sophie";
 
 export interface Spot {
   readonly x: number;
@@ -130,6 +131,7 @@ export type Busy = "sleeping" | "riding" | "throwing" | "asked";
 export interface World3dState {
   readonly place: Place;
   readonly leo: Leo;
+  readonly sophie: Sophie;
   /** Off just after he arrives, until he has stepped away from the way out
    *  he came by, so he isn't sent straight back. */
   readonly exitsOpen: boolean;
@@ -145,7 +147,11 @@ export type World3dEvent =
   | { readonly type: "opened"; readonly screen: ScreenId }
   | { readonly type: "hurt" }
   | { readonly type: "healed" }
-  | { readonly type: "lost" };
+  | { readonly type: "lost" }
+  /** Sophie barks. */
+  | { readonly type: "barked" }
+  /** Sophie was too far away or stuck, and is beside him again. */
+  | { readonly type: "caughtUp" };
 
 export type Emit = (event: World3dEvent) => void;
 

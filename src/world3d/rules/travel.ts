@@ -1,6 +1,7 @@
 // Going from place to place, and using what is near.
 
 import { getPlace } from "./places";
+import { sophieBeside } from "./sophie";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
 
 /** How near the middle of a way out Leo has to be to take it, and how far
@@ -21,12 +22,14 @@ export const stepTravel: Step = (world, _input, _seconds, emit) => {
   return goTo(world, exit.to, exit.arrive);
 };
 
-/** Leo in another place, or somewhere else in this one, standing still. */
+/** Leo and Sophie in another place, or somewhere else in this one, standing still. */
 export function goTo(world: World3dState, id: World3dState["place"]["id"], at: Stance): World3dState {
+  const place = getPlace(id);
   return {
     ...world,
-    place: getPlace(id),
+    place,
     leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null },
+    sophie: sophieBeside(place.map, at),
     exitsOpen: false,
   };
 }
