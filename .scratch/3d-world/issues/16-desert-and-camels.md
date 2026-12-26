@@ -34,9 +34,9 @@ Design: `../spec.md`
 - A cactus pricks a rider too, as in the prototype. It takes half a heart, and not again for 1.6s.
 - Tumbleweeds are in the rules, because one that rolls into Leo makes a sound. With reduced motion they lie still.
 - `state.player` is new: the grades chosen (for ticket 17's questions) and whether to keep still. `world3d/index.ts` sets it each time the world is opened.
-- Checked: 14 tests; looked at from the game's camera, on foot and riding each way, with sword and shield, getting off, the oasis, the park and the gate; a cactus in the browser. Drawing takes 159 to 167 calls and 90 to 99 for shadows, about the same as the forest (159 and 93) and the town (173 and 103).
+- Checked: 14 tests; looked at from the game's camera, on foot and riding each way, with sword and shield, getting off, the oasis, the park and the gate; a cactus in the browser. Drawing takes 66 calls and 64 for shadows, and 71 and 61 with the King Cobra, about the same as the forest (62 and 74).
 - Not checked: a real iPad, and how it sounds. Not playtested. The last box is left open for whoever updates CLAUDE.md. The text is in `src/text/world3d/desert.ts`, in both languages.
 
 For the project notes:
 - Player: a third stone in Maple Town leads to Sunny Dunes, a desert with cacti that cost half a heart to run into, tumbleweeds, and an oasis to swim in. In the Camel Park to the south, E beside a camel puts Leo and Sophie on it. They can ride anywhere but the water, through the gate too, and he can still use his sword and shield. E gets off, and the camel walks home.
-- Code: `rules/camels.ts`, `rules/cactus.ts`, `rules/weeds.ts` and `rules/places/desert.ts`, with the look in `view/places/desert.ts`, `view/cacti.ts`, `view/camels.ts`, `view/weeds.ts` and `view/camelSeat.ts` (how Leo sits). `leo.mount` is what he rides and steers himself; `leo.busy` is what has hold of him.
+- Code: `rules/camels.ts`, `rules/cactus.ts`, `rules/weeds.ts` and `rules/places/desert.ts`, with the look in `view/places/desert.ts`, `view/cacti.ts`, `view/camels.ts`, and `view/weeds.ts`; how Leo sits is in `view/poses.ts`. `leo.mount` is what he rides and steers himself; `leo.busy` is what has hold of him.

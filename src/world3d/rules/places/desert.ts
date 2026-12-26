@@ -125,7 +125,10 @@ export const desert = (): Place => ({
   name: strings3d.desert.name,
   map: desertPlan().map,
   exits: [{ kind: "stone", x: 5.5, z: 24.5, to: "town", arrive: { x: 28.5, z: 24.7, face: 0 } }],
-  stations: [],
+  stations: [
+    { x: 37.5, z: 17.6, reach: 1.1, hint: strings3d.desert.turnMill, use: { type: "open", screen: "mill" } },
+    { x: 44.9, z: 19.5, reach: 1.1, hint: strings3d.desert.playMunch, use: { type: "open", screen: "munch" } },
+  ],
   people: [],
   rocks: 45,
   foes: {

@@ -10,6 +10,7 @@ import { desertPlan, GATE, HAY, OASIS, PARK, TROUGH } from "../../rules/places/d
 import { drawSign } from "../buildings";
 import { drawCacti, drawPalms } from "../cacti";
 import { drawCamels } from "../camels";
+import { drawDesertGames } from "../desertGames";
 import type { Height } from "../land";
 import { color } from "../make";
 import { drawGround, drawSmallThings, drawWater, type Paint } from "../nature";
@@ -40,7 +41,13 @@ export function drawDesert(place: Place): PlaceView {
   drawPark(pile);
   drawMesas(pile);
   drawSkull(pile.at(SKULL.x, height(SKULL.x, SKULL.z), SKULL.z));
-  const boards = [signpost(pile, height, { x: 26, z: 26.4 }, strings3d.desert.camelPark, "↓")];
+  const { camelPark, mill, munch } = strings3d.desert;
+  const boards = [
+    signpost(pile, height, { x: 26, z: 26.4 }, camelPark, "↓"),
+    signpost(pile, height, { x: 34.4, z: 23.2 }, mill, "↑"),
+    signpost(pile, height, { x: 43, z: 23.2 }, munch, "↑"),
+  ];
+  const games = drawDesertGames(pile, height);
   const camels = drawCamels();
   const weeds = drawWeeds(place.weeds ?? 0);
   const water = drawWater(map, {
@@ -59,6 +66,7 @@ export function drawDesert(place: Place): PlaceView {
     parkSign,
     ...boards,
     water.mesh,
+    games.group,
     camels.group,
     weeds.group,
   );
@@ -67,6 +75,7 @@ export function drawDesert(place: Place): PlaceView {
     height,
     haze: "#e3bf86",
     animate(frame) {
+      games.animate(frame);
       camels.animate(frame);
       weeds.animate(frame);
       if (!frame.calm) water.animate(frame.time);

@@ -22,6 +22,17 @@ import {
 } from "./app/bakeryRound";
 import { creditDojo, newDojoRound, type DojoRound } from "./app/dojoRound";
 import {
+  cleanBoards,
+  currentBoard,
+  isLastBoard,
+  MUNCH_BOARDS,
+  munchConfig,
+  munched,
+  newMunchRound,
+  nextBoard,
+  type MunchRound,
+} from "./app/munchRound";
+import {
   currentBuild,
   glowingPart,
   isFinished as isBuildingFinished,
@@ -82,6 +93,7 @@ import { loadSoundSettings, saveSoundSettings, type SoundSettings } from "./soun
 import { createSound } from "./sound/synth";
 import { concat, inline, text, type Bilingual } from "./text";
 import { placeName, regionText, strings } from "./text/strings";
+import { desertText } from "./text/world3d/desert";
 import { createBakeryView, type OrderShown } from "./view/bakeryView";
 import { createBookView } from "./view/bookView";
 import { createWorkshopView, formula, type PlanShown } from "./view/workshopView";
@@ -206,6 +218,10 @@ let state: RoomState;
 /** The Dojo round being played, or null outside the Dojo. */
 let dojo: DojoRound | null = null;
 let dojoTimer: ReturnType<typeof setTimeout> | undefined;
+/** The round of Number Munch being played, or null elsewhere. */
+let munchRound: MunchRound | null = null;
+/** Whether the room is one of those with no monster, clock or pause. */
+const isCalm = () => dojo !== null || munchRound !== null;
 /** The mill's wheels left part-way, by id. Kept until the page is closed. */
 const millRounds = new Map<string, MillRound>();
 /** The wheel being turned at the mill, or null elsewhere. */
@@ -359,6 +375,7 @@ function showScene(next: Scene) {
   $("workshop").hidden = next !== "workshop";
   if (next !== "room") {
     dojo = null;
+    munchRound = null;
     setArea(null);
     setPhase(null);
   }
@@ -368,9 +385,9 @@ function showScene(next: Scene) {
   $("world").hidden = next !== "world";
   $("map").hidden = next !== "map";
   $("village").hidden = next !== "village";
-  $("pause").hidden = !(next === "room" && !dojo && route.kind === "free");
-  $("dojo-count").hidden = !(next === "room" && dojo);
-  $("clock").parentElement!.hidden = dojo !== null;
+  $("pause").hidden = !(next === "room" && !isCalm() && route.kind === "free");
+  $("dojo-count").hidden = !(next === "room" && isCalm());
+  $("clock").parentElement!.hidden = isCalm();
   $("room").hidden = next !== "room";
   $("world3d").hidden = next !== "world3d";
   if (next !== "world3d") world3d.close();
@@ -421,6 +438,7 @@ const SCREENS_3D: Partial<Record<ScreenId, () => void>> = {
   workshop: () => openWorkshop(),
   book: () => openBook(),
   mill: () => openMill(),
+  munch: () => startMunch(),
   paddle: () => openArcade("paddle"),
   claw: () => openArcade("claw"),
   hockey: () => openArcade("hockey"),
@@ -523,12 +541,17 @@ function dojoStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
     // A mastered kanji glows in the book, like one just found.
     keep(addBookNews({ ...progress, kanji: result.book }, mastered ? [kanji] : []));
   }
+  showCalmStep(previous, events);
+  if (state.over && !previous.over) dojoTimer = setTimeout(nextDojoBoard, DOJO_NEXT_MS);
+}
+
+/** Say, draw and sound a step in a room with no monster. */
+function showCalmStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
   const message = messageFor(events, { explainWrong: room.explainWrong, bossDefeated: undefined });
   if (message?.length) view.say(toneFor(events) ?? "news", ...message);
   view.update(previous, state, events);
   const cues = cuesFor(events, { swordStreak: state.config.swordStreak, moved: state.player !== previous.player });
   for (const cue of cues) sound.play(cue);
-  if (state.over && !previous.over) dojoTimer = setTimeout(nextDojoBoard, DOJO_NEXT_MS);
 }
 
 function nextDojoBoard() {
@@ -565,6 +588,55 @@ function nextDojoBoard() {
       again,
       { label: strings.backToBook, onPress: closeDojo },
       from3d ? { label: strings.world3d, onPress: openWorld3d } : { label: strings.world, onPress: () => openWorld() },
+    ],
+  });
+}
+
+/** Play five boards of Number Munch, in the 3D world's desert. */
+function startMunch() {
+  munchRound = newMunchRound(grades, rng);
+  route = { kind: "free" };
+  subject = "math";
+  showScene("room");
+  setArea(null);
+  window.scrollTo(0, 0);
+  view.showLantern(null);
+  view.showBest(null);
+  showMunchBoard();
+  sound.music(trackFor("room", null));
+  sound.play({ name: "start" });
+}
+
+function showMunchBoard() {
+  if (!munchRound) return;
+  room = currentBoard(munchRound);
+  view.showRoom(room.rule, GRID_STYLE.math, null, munchConfig.board);
+  state = createRoom(room, clock.now(), munchConfig);
+  view.render(state);
+  $("dojo-count").innerHTML = inline(desertText.munchCount(munchRound.at + 1, MUNCH_BOARDS));
+}
+
+function munchStep(previous: RoomState, events: Parameters<typeof cuesFor>[0]) {
+  munchRound = munched(munchRound!, events);
+  showCalmStep(previous, events);
+  if (state.over && !previous.over) dojoTimer = setTimeout(nextMunchBoard, DOJO_NEXT_MS);
+}
+
+function nextMunchBoard() {
+  if (!munchRound) return;
+  if (!isLastBoard(munchRound)) {
+    munchRound = nextBoard(munchRound);
+    return showMunchBoard();
+  }
+  sound.music(null);
+  panel.show({
+    won: true,
+    title: desertText.munchDone,
+    lines: [desertText.munchClean(cleanBoards(munchRound), MUNCH_BOARDS)],
+    answers: [...munchRound.answers],
+    buttons: [
+      { label: strings.playAgain, onPress: startMunch },
+      { label: strings.world3d, onPress: openWorld3d },
     ],
   });
 }
@@ -1015,6 +1087,7 @@ function dispatch(action: Action) {
   const previous = state;
   state = result.state;
   if (dojo) return dojoStep(previous, result.events);
+  if (munchRound) return munchStep(previous, result.events);
   if (subject === "kanji") findKanji(result.events);
   // Before a new wave replaces the question these munches answered.
   answers = recordMunches(answers, result.events, room);
@@ -1246,7 +1319,7 @@ onButton("mk", () => freePlay("kanji"));
 onButton("mm", () => freePlay("math"));
 // Free play and the final area have no region map, so quitting them leads
 // back to the overworld.
-onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
+onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo() : munchRound ? openWorld3d() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
 onButton("enter3d", openWorld3d);
 onButton("no3d-world", closeWorld3d);
@@ -1271,7 +1344,7 @@ openTitle();
  *  focused so Space or Enter resumes. */
 function setPaused(on: boolean) {
   if (on === paused) return;
-  if (on && (scene !== "room" || dojo || route.kind !== "free" || state.over)) return;
+  if (on && (scene !== "room" || isCalm() || route.kind !== "free" || state.over)) return;
   paused = on;
   if (on) clock.stop();
   else clock.start(onFrame);
@@ -1290,5 +1363,5 @@ function onFrame(now: number) {
   arcade.frame(now);
   if (scene !== "room") return;
   dispatch({ type: "tick" });
-  if (!dojo) showTime();
+  if (!isCalm()) showTime();
 }

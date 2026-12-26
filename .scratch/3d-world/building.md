@@ -22,11 +22,14 @@ A place has a map, ways out, stations, and people. List it in `rules/places/inde
 
 What has hold of Leo sets `leo.busy`: walking stops, and whoever set it moves him and lets him go. The rest of the rules leave him alone while it is set.
 
+A camel is different: he steers it, so it sets `leo.mount` instead, and walking, fighting and travelling go on as usual.
+
 ## Monsters
 
 - **A place's monsters are data:** `foes` on the `Place` says how many of each kind, how far from Leo they start, and which boss comes last. `rocks` says how many small rocks lie about.
 - **A new kind** goes in `FoeKind`, in `rules/foes/kinds.ts` with its numbers and `play`, and in `view/foes/index.ts` with its look and `view/bursts.ts` with its colours. All kinds share the same fields (`mood`, `left`, `heading`...), and walking, bumping, blocking, being hit and drops are done for them.
 - **A boss** is a kind with `boss: true` and a name in `messages.ts`. The health bar, arriving, dropping things, and starting over after a loss come with it. While its mood is "enter" nothing can hit it.
+- **A question that stops everything** is `state.bite` (`rules/bite.ts`). While it is set, only `stepBite` is played. The chosen grades are in `state.player`, set each time the world is opened.
 - **For others:** `nearestFoe(world, spot)` and `bossOf(world)`. What is in a place now is `state.here`; other places he has been to wait in `state.away`.
 - **`place.map` can change** when a bush is cut, so read it from the state each time. `drawBushes` draws every place's bushes.
 - **Something else to carry** goes in `Carry` in `rules/carry.ts`, with its look in `view/carried.ts`. Put it in `here.loose` for Leo to pick up.

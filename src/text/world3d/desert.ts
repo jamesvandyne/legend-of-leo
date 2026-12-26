@@ -6,6 +6,18 @@ export const desertText = {
   name: { en: text`Sunny Dunes`, ja: text`ひなた砂漠{さばく}` },
   ouch: { en: text`Ouch! Prickly cactus!`, ja: text`いたっ！ サボテンのとげだ！` },
 
+  // Its two games
+  mill: { en: text`Number Mill`, ja: text`数{かず}の水車小屋{すいしゃごや}` },
+  turnMill: { en: text`Turn the Number Mill`, ja: text`数{かず}の水車{すいしゃ}を回{まわ}す` },
+  munch: { en: text`Number Munch`, ja: text`もぐもぐ算数{さんすう}` },
+  playMunch: { en: text`Play Number Munch`, ja: text`もぐもぐ算数{さんすう}をする` },
+  munchCount: (n: number, total: number) => ({ en: text`Board ${n} of ${total}`, ja: text`${total}まい中{ちゅう}${n}まい目{め}` }),
+  munchDone: { en: text`All munched!`, ja: text`ぜんぶ食{た}べたよ！` },
+  munchClean: (clean: number, total: number) => ({
+    en: text`Boards with no wrong munch: ${clean} of ${total}`,
+    ja: text`まちがえなかったボード：${total}まい中{ちゅう}${clean}まい`,
+  }),
+
   // The Camel Park
   camelPark: { en: text`Camel Park`, ja: text`らくだ公園{こうえん}` },
   rideCamel: { en: text`Ride the camel`, ja: text`らくだに乗{の}る` },
