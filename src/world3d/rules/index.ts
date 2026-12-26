@@ -14,6 +14,7 @@ import { MAX_HALVES } from "./hearts";
 import { NOTHING_HERE } from "./here";
 import { getPlace } from "./places";
 import { sophieBeside, stepSophie } from "./sophie";
+import { stepRides } from "./rides";
 import { stepSophieJobs } from "./sophieJobs";
 import { stepShield } from "./shield";
 import { stepSword } from "./sword";
@@ -29,6 +30,7 @@ export { aimTarget, looseNear, type Carry } from "./carry";
 export { bossOf, nearestFoe, type Foe, type FoeKind } from "./foes";
 export type { WorldMap } from "./map";
 export * from "./types";
+export { steadySpot, type RideKind } from "./rides";
 export { SWIMMING, tellSophie, type Sophie, type SophieTask } from "./sophie";
 export { goTo, stationNear } from "./travel";
 export { isSwimming } from "./water";
@@ -52,6 +54,7 @@ const STEPS: readonly Step[] = [
   stepBlobs,
   stepDrops,
   stepSleep,
+  stepRides,
   stepSnack,
   stepTravel,
   stepTalk,
@@ -91,6 +94,8 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     nextId: 1,
     ball: restingBall(place),
     sleep: null,
+    ride: null,
+    sophieRide: null,
     snackWait: 0,
     talking: [],
   };

@@ -9,6 +9,7 @@ import type { FoeDeed, FoeKind, FoePlan } from "./foes/types";
 import type { Here } from "./here";
 import type { Ball } from "./ball";
 import type { WorldMap } from "./map";
+import type { Ride, RideKind, SophieRide } from "./rides";
 import type { Sophie } from "./sophie";
 import type { Bed, Sleep } from "./sleep";
 import type { Snack } from "./snack";
@@ -64,6 +65,7 @@ export type Use =
   | { readonly type: "open"; readonly screen: ScreenId }
   /** Leo gets up again where the station is. */
   | { readonly type: "sleep"; readonly bed: Bed }
+  | { readonly type: "ride"; readonly ride: RideKind }
   | { readonly type: "snack" };
 
 /** Someone who says something when Leo comes near. They stand on a square
@@ -192,6 +194,9 @@ export interface World3dState {
   readonly ball: Ball | null;
   /** While `leo.busy` is "sleeping". */
   readonly sleep: Sleep | null;
+  /** What Leo is on at the playground, while `leo.busy` is "riding". */
+  readonly ride: Ride | null;
+  readonly sophieRide: SophieRide | null;
   /** Seconds until Leo can have another cookie. */
   readonly snackWait: number;
   /** The people Leo is near enough to talk to. */
@@ -243,6 +248,10 @@ export type World3dEvent =
   | { readonly type: "splash"; readonly at: Spot }
   /** Leo has come near someone, who starts to talk. */
   | { readonly type: "greeted"; readonly person: Person }
+  /** Leo gets on something at the playground. */
+  | { readonly type: "gotOn"; readonly ride: RideKind }
+  /** He sets off down the slide. */
+  | { readonly type: "whee" }
   | { readonly type: "asleep" }
   /** All his hearts are back. `nap` if none were missing. */
   | { readonly type: "rested"; readonly nap: boolean }

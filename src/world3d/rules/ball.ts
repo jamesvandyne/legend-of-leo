@@ -49,7 +49,8 @@ export const restingBall = ({ ball }: Place): Ball | null => (ball ? { state: "r
 
 export const holdsBall = ({ ball }: World3dState): boolean => ball?.state === "held";
 
-/** Whether Leo can pick the ball up from where he is. What he can use comes first. */
+/** Whether Leo can pick the ball up from where he is. If he can use something
+ *  too, the nearer one counts. */
 export function ballNear(world: World3dState): boolean {
   const { ball, leo } = world;
   return ball?.state === "resting" && !leo.busy && Math.hypot(ball.x - leo.x, ball.z - leo.z) < REACH && !stationNear(world);

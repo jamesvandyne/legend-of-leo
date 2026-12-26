@@ -14,7 +14,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import type { Input, PlaceId, World3dEvent, World3dState } from "../rules";
+import { steadySpot, type Input, type PlaceId, type World3dEvent, type World3dState } from "../rules";
 import { getPlace } from "../rules/places";
 import { createArrow } from "./arrow";
 import { drawBlobs } from "./blobs";
@@ -118,10 +118,13 @@ export function createSceneView(
 
   /** What the camera looks at: Leo, but not past the edge of the map, or the
    *  middle of the room he is in. */
-  const goal = ({ leo, place: { map, camera, roam } }: World3dState) =>
-    camera
+  const goal = (state: World3dState) => {
+    const { map, camera, roam } = state.place;
+    const leo = calm ? steadySpot(state) : state.leo;
+    return camera
       ? new Vector3(near(camera.x, leo.x, roam?.x), 0, near(camera.z, leo.z - 1.6, roam?.z))
       : new Vector3(Math.max(4, Math.min(map.width - 4, leo.x)), 0, Math.max(5, Math.min(map.depth - 2, leo.z)));
+  };
   const near = (home: number, wanted: number, reach = 0) => Math.max(home - reach, Math.min(home + reach, wanted));
   const target = new Vector3();
   let shownPlace: PlaceId | undefined;

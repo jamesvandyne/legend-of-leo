@@ -21,6 +21,8 @@ export const stepSophieJobs: Step = (world, _input, _seconds, emit) => {
   }
   if (sophie.task?.job === "nap") return tellSophie(world, null);
 
+  // A ride comes first. The ball waits.
+  if (sophie.task?.job === "ride") return world;
   if (!ball || ball.thrown === null || ball.state === "held") return stopFetching(world);
   if (ball.state !== "fetched") {
     if (ball.height < TAKE_HEIGHT && Math.hypot(ball.x - sophie.x, ball.z - sophie.z) < TAKE_REACH) return dogTakesBall(world, sophie);

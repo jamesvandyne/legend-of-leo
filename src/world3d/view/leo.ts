@@ -20,6 +20,7 @@ import { isSwimming } from "../rules";
 import { SWING_SECONDS } from "../rules/sword";
 import { holdsBall } from "../rules/ball";
 import { color, material, part } from "./make";
+import { poseOf } from "./poses";
 import type { Layer } from "./types";
 
 const SCALE = 1.08;
@@ -235,6 +236,20 @@ export function drawLeo(): Layer {
         legs.forEach(({ top }, i) => (top.rotation.x = Math.sin(stroke * 1.6) * (i ? -0.5 : 0.5)));
       }
 
+      const pose = poseOf(state);
+      legs.forEach(({ top }, i) => (top.rotation.z = (i ? 1 : -1) * (pose?.astride ?? 0)));
+      if (pose) {
+        legs.forEach(({ top, bend }, i) => {
+          top.rotation.x = pose.hips[i];
+          bend.rotation.x = pose.knees;
+        });
+        arms.forEach(({ top, bend }, i) => {
+          top.rotation.set(pose.shoulders[i], 0, (i ? 1 : -1) * (pose.armsOut ?? 0));
+          bend.rotation.x = pose.elbows;
+        });
+        group.scale.setScalar(SCALE);
+      }
+
       // The shield hangs on his left arm, and comes round to the front.
       raised += ((leo.shield ? 1 : 0) - raised) * (calm ? 1 : Math.min(1, seconds * 16));
       jolt = events.some((e) => e.type === "clang") ? 0.15 : jolt - seconds;
@@ -254,6 +269,7 @@ export function drawLeo(): Layer {
       }
       const asleep = leo.busy === "sleeping";
       if (asleep) group.rotation.x = -Math.PI / 2;
+      else if (pose) group.rotation.x = pose.lean ?? 0;
       if (asleep) sword.visible = shield.visible = false;
       // He sinks into the covers, which don't hide him.
       outline.visible = !asleep;

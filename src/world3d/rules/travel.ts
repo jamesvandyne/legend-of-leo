@@ -5,6 +5,7 @@ import type { Rng } from "../../rng";
 import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
 import { sophieBeside } from "./sophie";
+import { getOn } from "./rides";
 import { fallAsleep } from "./sleep";
 import { eatSnack } from "./snack";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
@@ -43,18 +44,21 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     danger: 0,
     ball: restingBall(there.place),
     sleep: null,
+    ride: null,
+    sophieRide: null,
     talking: [],
   };
 }
 
-/** The nearest thing Leo can use from where he is, unless his hands are full. */
+/** The nearest thing Leo can use from where he is, unless his hands are full
+ *  or the ball is nearer. */
 export function stationNear(world: World3dState): Station | null {
-  const { place, leo } = world;
+  const { place, leo, ball } = world;
   if (leo.carry || holdsBall(world)) return null;
   let best: Station | null = null;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
-  return best;
+  return best && ball?.state === "resting" && distance(leo, ball) <= distance(leo, best) ? null : best;
 }
 
 /** Use the station Leo is at, if he asked to. Each kind of `Use` has a line here. */
@@ -72,6 +76,8 @@ function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng)
       return world;
     case "sleep":
       return fallAsleep(world, use.bed, station, emit);
+    case "ride":
+      return getOn(world, use.ride, emit);
     case "snack":
       return eatSnack(world, emit, rng);
   }

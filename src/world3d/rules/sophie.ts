@@ -12,8 +12,8 @@ import { turnTo } from "./walk";
 /** Something for her to do instead of following Leo. She does it until she
  *  is told something else, or null, or goes to another place with him. */
 export type SophieTask = {
-  /** Which of her own jobs it is part of (sophieJobs.ts), if it is. */
-  readonly job?: "ball" | "nap";
+  /** What it is part of: her own jobs (sophieJobs.ts) or the playground. */
+  readonly job?: "ball" | "nap" | "ride";
 } & (
   /** Run there and wait. */
   | ({ readonly type: "goTo" } & Spot)
@@ -28,6 +28,8 @@ export type SophieTask = {
       readonly lean?: number;
       /** Doesn't bark for joy. */
       readonly quiet?: boolean;
+      /** Where she gets on and off, if she can't walk to the seat itself. */
+      readonly by?: Spot;
     } & Stance)
 );
 
@@ -95,10 +97,11 @@ export function tellSophie(world: World3dState, task: SophieTask | null): World3
   if (task === null && sophie.task === null) return world;
   // Being told again how the thing she sits on has moved keeps her on it.
   const still = task !== null && task.type !== "goTo" && task.type === sophie.task?.type && sophie.there;
-  const told: Sophie = { ...sophie, task, there: still, stuck: 0 };
+  const again = task?.type === "seat" && sophie.task?.type === "seat";
+  const told: Sophie = { ...sophie, task, there: still, stuck: again ? sophie.stuck : 0 };
   if (still || !sophie.there || sophie.task?.type === "goTo") return { ...world, sophie: told };
   // She hops down from where she was, onto somewhere she fits.
-  return { ...world, sophie: { ...told, ...openSpotNear(world.place.map, sophie), height: 0, rise: 0, hopIn: 0.05 } };
+  return { ...world, sophie: { ...told, ...openSpotNear(world.place.map, (sophie.task?.type === "seat" && sophie.task.by) || sophie), height: 0, rise: 0, hopIn: 0.05 } };
 }
 
 /** Sophie standing beside Leo, with nothing to do. */
@@ -200,13 +203,14 @@ function doTask({ place: { map }, sophie }: World3dState, seconds: number, emit:
     return { ...onto(from, task), stuck: 0, barkIn: 2.5 };
   };
   if (task.type !== "goTo" && sophie.there) return onto(sophie, task);
-  if (distance(sophie, task) <= THERE[task.type]) return arrive(sophie);
-  const { sophie: walked, ends } = walkTo(map, sophie, task, TASK_SPEED[task.type], seconds);
+  const to = (task.type === "seat" && task.by) || task;
+  if (distance(sophie, to) <= THERE[task.type]) return arrive(sophie);
+  const { sophie: walked, ends } = walkTo(map, sophie, to, TASK_SPEED[task.type], seconds);
   if (!ends && walked.stuck <= STUCK_SECONDS) return { ...walked, there: false };
-  if (distance(walked, task) <= NEAR_ENOUGH) return arrive(walked);
+  if (distance(walked, to) <= NEAR_ENOUGH) return arrive(walked);
   // There is no way there, so she finds one of her own.
   emit({ type: "caughtUp" });
-  return arrive({ ...walked, ...openSpotNear(map, task) });
+  return arrive({ ...walked, ...openSpotNear(map, to) });
 }
 
 /** Asleep or sitting where her task is. */

@@ -53,7 +53,7 @@ describe("the red ball", () => {
     expect(holdsBall(play(beside, press, 0.05).world)).toBe(true);
   });
 
-  it("comes before stations when held, and after them when not", () => {
+  it("comes before stations when held, and when not if it is nearer", () => {
     const station = { x: 0.9, z: 1.5, reach: 1, hint: strings3d.home, use: { type: "open", screen: "bakery" } } as const;
     const near = createWorld3d({ ...field, stations: [station] }, { x: 0.5, z: 1.5, face: east });
     expect(play(near, press, 0.05).events).toEqual(["opened"]);
@@ -77,7 +77,7 @@ describe("the red ball", () => {
   it("goes back to its spot when nobody brings it, and when Leo leaves", () => {
     const flying = play(holding, press, 0.05).world;
     expect(roll(flying, 15).world.ball).toMatchObject({ x: 1, z: 1.5, state: "resting", thrown: null });
-    expect(createWorld3d("town").ball).toBeNull();
+    expect(createWorld3d("bakery").ball).toBeNull();
   });
 
   it("always ends where Leo can pick it up, thrown from anywhere in his room", () => {
