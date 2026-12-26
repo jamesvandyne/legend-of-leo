@@ -88,6 +88,8 @@ export interface Place {
   readonly map: WorldMap;
   /** Indoors the camera stays still, over this spot. */
   readonly camera?: Spot;
+  /** How far it may move from there each way to go along with Leo. */
+  readonly roam?: Spot;
   readonly exits: readonly Exit[];
   readonly stations: readonly Station[];
   readonly people: readonly Person[];
