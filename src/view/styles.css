@@ -309,6 +309,8 @@ body[data-area=world3d] main{max-width:1240px}
 .bubble3d b{display:block;color:#8a4a1e;font-size:12px}
 .message3d[hidden],.hint3d[hidden],.bubble3d[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.hint3d{bottom:178px}.hint3d kbd{display:none}}
+/* Sideways on a phone there is room between the stick and the buttons. */
+@media (hover:none) and (pointer:coarse) and (max-height:480px){.hint3d{bottom:10px;max-width:40%}}
 .status3d{position:absolute;left:0;right:0;top:0;height:46px;box-sizing:border-box;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:linear-gradient(#000a,#0000);font-size:13px;line-height:1.25;font-weight:700;text-shadow:0 1px 2px #000,0 0 3px #000}
 .hearts3d,.gems3d{display:flex;align-items:center;width:92px}
 .hearts3d>svg{width:26px;height:24px;margin-right:3px}

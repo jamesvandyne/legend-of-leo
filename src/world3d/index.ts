@@ -117,6 +117,8 @@ export function createWorld3dScreen(
       last = now;
       state = { ...state, player: { grades: progress().grades, calm: reducedMotion() } };
       view.resize();
+      // Left with a question or "Try again" up, it is ready to answer.
+      stage.querySelector<HTMLElement>(".lost3d:not([hidden]) button,.bite3d:not([hidden])")?.focus();
       sound.music(tuneFor(state));
       return true;
     },
