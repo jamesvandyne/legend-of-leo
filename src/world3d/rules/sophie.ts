@@ -165,7 +165,7 @@ export const sophieStep =
     return { ...world, sophie };
   };
 
-export const stepSophie: Step = sophieStep(nearestFoe);
+export const stepSophie: Step = sophieStep((world, from) => nearestFoe(world, from)?.foe ?? null);
 
 function follow({ place: { map }, leo, sophie }: World3dState, seconds: number, emit: Emit): Sophie {
   const catchUp = (): Sophie => {

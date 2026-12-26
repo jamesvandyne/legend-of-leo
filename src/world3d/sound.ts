@@ -4,7 +4,8 @@
 import type { Cue, CueName } from "../sound/cues";
 import type { TrackName, Tune } from "../sound/music";
 import type { PlaceId, World3dEvent, World3dState } from "./rules";
-import { cobraIsHere } from "./rules/foes";
+/** The desert's boss has a tune of his own. He isn't built yet. */
+const cobraIsHere = (_world: World3dState) => false;
 
 type EventType = World3dEvent["type"];
 type CueFor<T extends EventType> = CueName | ((event: Extract<World3dEvent, { type: T }>) => Cue);

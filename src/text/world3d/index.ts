@@ -3,6 +3,7 @@
 
 import { text } from "../index";
 import { cityStrings, hotelStrings } from "./city";
+import { fights } from "./fights";
 
 export const strings3d = {
   // Places
@@ -11,4 +12,6 @@ export const strings3d = {
   home: { en: text`Leo’s Room`, ja: text`レオの部屋{へや}` },
   city: cityStrings,
   hotel: hotelStrings,
+
+  ...fights,
 };

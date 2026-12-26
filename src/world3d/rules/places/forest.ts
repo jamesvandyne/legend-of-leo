@@ -88,5 +88,14 @@ export function forest(): Place {
     ],
     stations: [],
     people: [],
+    rocks: 45,
+    foes: {
+      groups: [
+        { kind: "slime", count: 5, away: 9 },
+        { kind: "thornling", count: 3, away: 12 },
+        { kind: "dokka", count: 2, away: 14 },
+      ],
+      boss: "slimeKing",
+    },
   };
 }

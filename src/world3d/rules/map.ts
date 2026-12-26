@@ -32,7 +32,25 @@ export function isOpen(map: WorldMap, square: number): boolean {
   return thing === null || thing === "flowers";
 }
 
-/** Four spots around one, for how much of something is near it. */
+/** Whether something is true of every square under someone `radius` wide. */
+export function everySquare(
+  map: WorldMap,
+  x: number,
+  z: number,
+  radius: number,
+  is: (map: WorldMap, square: number) => boolean,
+): boolean {
+  for (let cz = Math.floor(z - radius); cz <= Math.floor(z + radius); cz++)
+    for (let cx = Math.floor(x - radius); cx <= Math.floor(x + radius); cx++) if (!is(map, squareAt(map, cx, cz))) return false;
+  return true;
+}
+
+/** Whether someone `radius` wide fits at a spot. */
+export function fits(map: WorldMap, x: number, z: number, radius: number): boolean {
+  return everySquare(map, x, z, radius, isOpen);
+}
+
+/** The four spots close around one. */
 export const AROUND = [
   [-0.3, -0.3],
   [0.3, -0.3],
@@ -44,16 +62,6 @@ export const AROUND = [
  *  between kinds are soft. */
 export function groundShare(map: WorldMap, x: number, z: number, kind: Ground): number {
   return AROUND.filter(([dx, dz]) => map.ground[squareAt(map, x + dx, z + dz)] === kind).length / AROUND.length;
-}
-
-/** Whether someone `radius` wide fits at a spot. */
-export function fits(map: WorldMap, x: number, z: number, radius: number): boolean {
-  return (
-    isOpen(map, squareAt(map, x - radius, z - radius)) &&
-    isOpen(map, squareAt(map, x + radius, z - radius)) &&
-    isOpen(map, squareAt(map, x - radius, z + radius)) &&
-    isOpen(map, squareAt(map, x + radius, z + radius))
-  );
 }
 
 /** Every square that can be walked to from a spot. */

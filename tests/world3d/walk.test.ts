@@ -53,7 +53,7 @@ describe("walking", () => {
     expect(leo.face).toBeLessThan(3.3);
   });
 
-  it.each(["#", "o", "r", "~"])("is stopped by %s", (thing) => {
+  it.each(["#", "o", "r"])("is stopped by %s", (thing) => {
     const { leo } = play(createWorld3d(draw(`L.${thing}..`)), east, 2);
     expect(leo.x).toBeLessThanOrEqual(2 - LEO_RADIUS);
     expect(leo.x).toBeGreaterThan(1.6);

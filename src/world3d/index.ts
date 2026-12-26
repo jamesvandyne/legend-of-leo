@@ -36,6 +36,8 @@ export function createWorld3dScreen(
   let state = createWorld3d();
   let view: SceneView | undefined;
   let last = 0;
+  /** Pressed on the picture itself, for the next frame. */
+  let pressed: Partial<Input> = {};
   const controls = bindControls(window, touch, () => isOpen);
   window.addEventListener("resize", () => {
     if (isOpen) view?.resize();
@@ -95,7 +97,7 @@ export function createWorld3dScreen(
     open(now) {
       if (!view) {
         try {
-          view = createSceneView(canvas, stage, reducedMotion());
+          view = createSceneView(canvas, stage, reducedMotion(), (input) => (pressed = { ...pressed, ...input }));
         } catch (e) {
           console.warn("The 3D world can't be drawn here.", e);
           return false;
@@ -116,7 +118,9 @@ export function createWorld3dScreen(
       const seconds = (now - last) / 1000;
       last = now;
       if (seconds <= 0) return;
-      const events = play(controls.read(), seconds);
+      const input = { ...controls.read(), ...pressed };
+      pressed = {};
+      const events = play(input, seconds);
       hear(events);
       // Last, since it leaves the 3D world, and the screen has its own music.
       openScreens(events);

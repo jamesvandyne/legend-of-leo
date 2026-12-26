@@ -1,6 +1,8 @@
 // Rings that spread on the water round someone swimming.
 
 import { Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
+import { isSwimming } from "../rules";
+import type { Layer } from "./types";
 
 /** Just above the water. */
 const LEVEL = -0.14;
@@ -11,6 +13,8 @@ export interface Ripples {
   readonly group: Group;
   add(x: number, z: number): void;
   animate(seconds: number): void;
+  /** Take them all away. */
+  clear(): void;
 }
 
 export function createRipples(): Ripples {
@@ -42,6 +46,31 @@ export function createRipples(): Ripples {
         r.mesh.scale.set(size, 1, size);
         r.paint.opacity = Math.max(0, 0.7 * (1 - r.age / SECONDS));
       }
+    },
+    clear() {
+      for (const r of rings) r.age = SECONDS;
+    },
+  };
+}
+
+/** The rings around Leo. */
+export function drawRipples(): Layer {
+  const ripples = createRipples();
+  let wait = 0;
+  let place = "";
+  return {
+    group: ripples.group,
+    draw({ state, seconds, calm }) {
+      const { leo } = state;
+      if (place !== state.place.id) ripples.clear();
+      place = state.place.id;
+      wait -= seconds;
+      if (!isSwimming(leo)) wait = 0;
+      else if (wait <= 0 && (leo.walking || !calm)) {
+        wait = leo.walking ? 0.22 : 0.7;
+        ripples.add(leo.x, leo.z);
+      }
+      ripples.animate(seconds);
     },
   };
 }

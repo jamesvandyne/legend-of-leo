@@ -4,6 +4,9 @@
 
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
+import type { Carry } from "./carry";
+import type { FoeDeed, FoeKind, FoePlan } from "./foes/types";
+import type { Here } from "./here";
 import type { WorldMap } from "./map";
 import type { Sophie } from "./sophie";
 
@@ -93,6 +96,10 @@ export interface Place {
   readonly exits: readonly Exit[];
   readonly stations: readonly Station[];
   readonly people: readonly Person[];
+  /** The monsters that live here, if any. */
+  readonly foes?: FoePlan;
+  /** How many small rocks lie about, to throw. */
+  readonly rocks?: number;
 }
 
 /** What the player asks for, from the keyboard or a touch screen. */
@@ -125,6 +132,15 @@ export interface Leo extends Stance {
   /** What has hold of him, so he doesn't walk by himself: whoever sets it
    *  moves him and lets him go. */
   readonly busy: Busy | null;
+  /** A swing of the sword: seconds since it began, and the monsters it has
+   *  hit. It lasts a little past the swing, until he can swing again. */
+  readonly swing: { readonly time: number; readonly hit: readonly number[] } | null;
+  /** Behind his shield. */
+  readonly shield: boolean;
+  /** Over his head. */
+  readonly carry: Carry | null;
+  /** How deep in water he is, from 0 to 1. See `isSwimming`. */
+  readonly swim: number;
 }
 
 /** Each part of the game that takes hold of Leo adds its own. */
@@ -141,6 +157,16 @@ export interface World3dState {
   readonly danger: number;
   /** Out of hearts. Nothing moves until he tries again. */
   readonly lost: boolean;
+  /** Seconds since then. */
+  readonly lostFor: number;
+  /** What is in this place now: monsters and what they drop. */
+  readonly here: Here;
+  /** The other places he has been to, as he left them. */
+  readonly away: Partial<Record<PlaceId, { readonly place: Place; readonly here: Here }>>;
+  /** Not saved, and nothing to spend them on yet. */
+  readonly gems: number;
+  /** For the next monster, gem... so the view can tell them apart. */
+  readonly nextId: number;
 }
 
 export type World3dEvent =
@@ -155,7 +181,37 @@ export type World3dEvent =
   /** Sophie barks. */
   | { readonly type: "barked" }
   /** Sophie was too far away or stuck, and is beside him again. */
-  | { readonly type: "caughtUp" };
+  | { readonly type: "caughtUp" }
+  /** He tries again after losing. */
+  | { readonly type: "again" }
+  | { readonly type: "swung" }
+  | { readonly type: "foeHit"; readonly kind: FoeKind; readonly at: Spot }
+  | { readonly type: "foeBeaten"; readonly kind: FoeKind; readonly at: Spot }
+  /** What a monster was seen to do: shake its horns, charge, run into
+   *  something, spit, jump or land. */
+  | { readonly type: "foeDid"; readonly kind: FoeKind; readonly did: FoeDeed; readonly at: Spot }
+  /** The first of a kind that is announced comes near. */
+  | { readonly type: "foeMet"; readonly kind: FoeKind }
+  /** `again` when he starts over after Leo lost to him or left. */
+  | { readonly type: "bossArrived"; readonly kind: FoeKind; readonly again: boolean }
+  /** Said instead of "foeBeaten". */
+  | { readonly type: "bossBeaten"; readonly kind: FoeKind; readonly at: Spot }
+  /** A blob of slime burst on Leo or the ground. */
+  | { readonly type: "splat"; readonly at: Spot }
+  /** The last monster is beaten, where they have no boss. */
+  | { readonly type: "cleared" }
+  | { readonly type: "gem"; readonly worth: number }
+  /** The shield stopped something. */
+  | { readonly type: "clang" }
+  | { readonly type: "bushCut"; readonly at: Spot }
+  | { readonly type: "pickedUp"; readonly what: Carry }
+  | { readonly type: "threw"; readonly what: Carry }
+  | { readonly type: "rockBroke"; readonly at: Spot; readonly height: number }
+  | { readonly type: "rockLanded"; readonly at: Spot }
+  /** Leo starts or stops swimming. */
+  | { readonly type: "swam"; readonly in: boolean }
+  /** Something small fell in the water. */
+  | { readonly type: "splash"; readonly at: Spot };
 
 export type Emit = (event: World3dEvent) => void;
 

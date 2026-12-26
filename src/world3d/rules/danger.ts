@@ -27,4 +27,4 @@ export const dangerStep =
     return { ...world, danger: Math.abs(goal - next) < 0.03 ? goal : next };
   };
 
-export const stepDanger: Step = dangerStep(nearestFoe);
+export const stepDanger: Step = dangerStep((world, from) => nearestFoe(world, from)?.foe ?? null);
