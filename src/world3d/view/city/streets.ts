@@ -3,11 +3,11 @@
 
 import { BoxGeometry, CylinderGeometry, Group, type InstancedMesh, type MeshStandardMaterial, SphereGeometry } from "three";
 import type { Spot, WorldMap } from "../../rules";
-import { squareAt } from "../../rules/map";
+import { squareAt, groundShare } from "../../rules/map";
 import { smoothNoise } from "../../rules/noise";
 import { STREETS_EAST, STREETS_SOUTH } from "../../rules/places/city";
 import { joined, tinted } from "../bake";
-import { groundShare, type Height } from "../land";
+import { type Height } from "../land";
 import { color, many, material, shadowed, type Placed } from "../make";
 import type { Paint } from "../nature";
 import { signalAt } from "./traffic";

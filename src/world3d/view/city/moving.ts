@@ -65,7 +65,7 @@ export function drawCars(map: WorldMap): { group: Group; animate(frame: Frame): 
     group: new Group().add(body, trim, sign),
     animate({ state, seconds, time, calm }) {
       if (calm) return;
-      cars = driveCars(cars, seconds, time, [state.leo]);
+      cars = driveCars(cars, seconds, time, [state.leo, state.sophie]);
       place();
     },
   };
@@ -101,7 +101,7 @@ export function drawPigeons(rng: Rng): { group: Group; animate(frame: Frame): vo
   return {
     group: new Group().add(bodies, heads, wings),
     animate({ state, seconds, time, calm, height }) {
-      pigeons = pigeons.map((p) => stepPigeon(p, seconds, [state.leo], calm, rng));
+      pigeons = pigeons.map((p) => stepPigeon(p, seconds, [state.leo, state.sophie], calm, rng));
       pigeons.forEach((p, i) => {
         root.position.set(p.x, height(p.x, p.z) + p.up, p.z);
         root.rotation.y = p.face;
