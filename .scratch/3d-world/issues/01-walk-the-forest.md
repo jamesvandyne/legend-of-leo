@@ -39,3 +39,5 @@ Design: `../spec.md`
 - **Touch** uses touch events only, since iOS 12 has no pointer events and every touch screen has these.
 - **Checked in Chromium** with a software renderer: walking, jumping, the outline behind trees, a 375px touch screen with two fingers, no WebGL, and reduced motion. Opening it five times made no new buffers, textures or programs, and nothing is drawn while it is closed.
 - **Not checked:** Safari, a real iPad, or how smooth it is on real graphics. That is ticket 19. Leo is about 60 small meshes, each drawn again for his outline and shadow, so joining them up is the first thing to try if an old iPad is slow.
+
+**2026-12-27, Claude:** The button moved to the title page at the user's request, as "Start in 3D" beside Start. Quit goes back to the title page, and the world screen has a Title button in its old place.

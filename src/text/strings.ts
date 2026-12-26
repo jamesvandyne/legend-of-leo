@@ -44,6 +44,8 @@ export const strings = {
     ja: text`正{ただ}しいこたえを食{た}べよう。モンスターからにげろ！`,
   },
   start: { en: text`Start`, ja: text`スタート` },
+  start3d: { en: text`Start in 3D`, ja: text`3Dでスタート` },
+  titlePage: { en: text`Title`, ja: text`タイトル` },
   pressStart: { en: text`Press space or tap Start.`, ja: text`スペースか「スタート」をおしてね。` },
 
   // World map

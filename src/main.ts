@@ -397,6 +397,7 @@ function showScene(next: Scene) {
 
 /** The title page. Its music begins with the first key or tap, like all sound. */
 function openTitle() {
+  setFrom3d(false);
   showScene("title");
   sound.music("map");
 }
@@ -473,12 +474,12 @@ function openWorld3d() {
   // The 3D world has its own music.
   if (works) return;
   sound.music("map");
-  $("no3d-world").focus();
+  $("no3d-title").focus();
 }
 
-/** Back to the world from the 3D one, with focus on the way in. */
+/** Back to the title page from the 3D world, with focus on the way in. */
 function closeWorld3d() {
-  openWorld();
+  openTitle();
   $("enter3d").focus();
 }
 
@@ -1311,6 +1312,8 @@ const onButton = (id: string, action: () => void) => {
 bindKeyboard(window, dispatch, () => scene === "room" && !panel.isOpen() && !paused);
 window.addEventListener("keydown", (e) => {
   if (scene !== "title" || (e.key !== " " && e.key !== "Enter")) return;
+  // A button with focus is pressed instead, such as the 3D world's.
+  if (e.target instanceof HTMLButtonElement) return;
   e.preventDefault();
   openWorld();
 });
@@ -1321,8 +1324,9 @@ onButton("mm", () => freePlay("math"));
 // back to the overworld.
 onButton("quit", () => (scene === "world3d" ? closeWorld3d() : dojo ? closeDojo() : munchRound ? openWorld3d() : route.kind === "free" || route.kind === "final" ? openWorld() : openMap()));
 onButton("toworld", () => openWorld());
+onButton("totitle", openTitle);
 onButton("enter3d", openWorld3d);
-onButton("no3d-world", closeWorld3d);
+onButton("no3d-title", closeWorld3d);
 onButton("arcade-back", openWorld3d);
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
