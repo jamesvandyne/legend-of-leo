@@ -102,7 +102,7 @@ transformed.z += cos(uWind * 1.2 + root.x * .35) * position.y * .18;`,
   const blades: Placed[] = [];
   map.ground.forEach((ground, square) => {
     const thing = map.things[square];
-    if (ground !== "grass" || thing === "tree" || thing === "rock") return;
+    if (ground !== "grass" || (thing !== null && thing !== "bush" && thing !== "flowers")) return;
     const count = thing === "bush" ? 3 : perSquare;
     for (let i = 0; i < count; i++) {
       const x = (square % map.width) + rng();

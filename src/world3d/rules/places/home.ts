@@ -3,6 +3,7 @@
 import { strings3d } from "../../../text/world3d";
 import type { Place } from "../types";
 import { room } from "./room";
+import { outsideShop } from "./town";
 
 export const home = (): Place =>
   room({
@@ -19,5 +20,5 @@ export const home = (): Place =>
       "............",
       "...........#",
     ],
-    out: { to: "forest", arrive: { x: 10.8, z: 23.6, face: Math.PI / 2 } },
+    out: { to: "town", arrive: outsideShop("home") },
   });

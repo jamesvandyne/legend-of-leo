@@ -3,11 +3,13 @@
 import type { Place, PlaceId } from "../types";
 import { forest } from "./forest";
 import { home } from "./home";
+import { town } from "./town";
 
 /** Places not listed here aren't built yet, and nothing may lead to them. */
 const MAKE: Partial<Record<PlaceId, () => Place>> = {
   forest,
   home,
+  town,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];

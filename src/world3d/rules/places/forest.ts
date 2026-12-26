@@ -4,7 +4,6 @@ import { strings3d } from "../../../text/world3d";
 import { isOpen, reachableFrom, type Ground, type Thing, type WorldMap } from "../map";
 import { hash, seededRng } from "../noise";
 import type { Place } from "../types";
-import { roomEntrance } from "./room";
 
 const WIDTH = 64;
 const DEPTH = 48;
@@ -81,7 +80,7 @@ export function forest(): Place {
     id: "forest",
     name: strings3d.forest,
     map: forestMap(),
-    exits: [{ kind: "stone", x: 9.5, z: 22.5, to: "home", arrive: roomEntrance(9) }],
+    exits: [{ kind: "stone", x: 8.5, z: 24.5, to: "town", arrive: { x: 20.5, z: 23.5, face: 0 } }],
     stations: [],
     people: [],
   };

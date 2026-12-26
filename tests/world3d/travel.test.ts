@@ -26,7 +26,7 @@ describe("ways out", () => {
     expect(play(at, NO_INPUT, 2).place.id).toBe("home");
     const away = play(at, { ...NO_INPUT, z: -1 }, 0.5);
     expect(away.exitsOpen).toBe(true);
-    expect(play(away, { ...NO_INPUT, z: 1 }, 1).place.id).toBe("forest");
+    expect(play(away, { ...NO_INPUT, z: 1 }, 1).place.id).toBe("town");
   });
 
   it("aren't taken in the air", () => {

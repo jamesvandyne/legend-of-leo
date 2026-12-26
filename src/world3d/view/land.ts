@@ -2,7 +2,7 @@
 // at a spot. Only for drawing; the rules see a flat grid.
 
 import type { WorldMap } from "../rules";
-import { squareAt, type Ground } from "../rules/map";
+import { squareAt, type Ground, type Thing } from "../rules/map";
 import { smoothNoise } from "../rules/noise";
 
 const AROUND = [
@@ -18,10 +18,13 @@ export function groundShare(map: WorldMap, x: number, z: number, kind: Ground): 
   return AROUND.filter(([dx, dz]) => map.ground[squareAt(map, x + dx, z + dz)] === kind).length / AROUND.length;
 }
 
-/** How many of the four spots around one are under a tree. */
-export function treesAround(map: WorldMap, x: number, z: number): number {
-  return AROUND.filter(([dx, dz]) => map.things[squareAt(map, x + dx, z + dz)] === "tree").length;
+/** How many of the four spots around one have a thing on their square. */
+export function thingsAround(map: WorldMap, x: number, z: number, thing: Thing): number {
+  return AROUND.filter(([dx, dz]) => map.things[squareAt(map, x + dx, z + dz)] === thing).length;
 }
+
+/** How many of the four spots around one are under a tree. */
+export const treesAround = (map: WorldMap, x: number, z: number): number => thingsAround(map, x, z, "tree");
 
 /** How high the ground is at a spot. */
 export type Height = (x: number, z: number) => number;
