@@ -117,9 +117,11 @@ describe("the computer at Paddle Ball", () => {
     expect(playPaddle("easy", 1, "still").state.stage).toBe("over");
   });
 
-  it("gives away fewer points the harder it is", () => {
+  it("scores more points the harder it is", () => {
+    // One game says little, so it takes many to tell the levels apart.
+    const games = Array.from({ length: 40 }, (_, i) => i + 1);
     const against = (level: Parameters<typeof playPaddle>[0]) =>
-      SEEDS.reduce((sum, seed) => sum + playPaddle(level, seed, 10).state.score[1], 0);
+      games.reduce((sum, seed) => sum + playPaddle(level, seed, 15).state.score[1], 0);
     expect(against("easy")).toBeLessThan(against("normal"));
     expect(against("normal")).toBeLessThan(against("hard"));
   });
