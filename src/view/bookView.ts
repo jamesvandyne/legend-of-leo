@@ -18,7 +18,10 @@ export interface BookActions {
   openPage(grade: number): readonly string[];
   practiceTen(grade: number): void;
   practiceOne(grade: number, kanji: string): void;
-  village(): void;
+  /** Leave the school, for wherever Leo came from, which is what the
+   *  button for it says. */
+  leave(): void;
+  leaveLabel(): Bilingual;
 }
 
 function button(label: Bilingual | string, onPress: () => void, cls = "b"): HTMLButtonElement {
@@ -99,7 +102,7 @@ export function createBookView(el: HTMLElement, actions: BookActions): BookView 
       "bookfoot",
       "",
       button(strings.practiceTen, () => actions.practiceTen(grade)),
-      button(strings.village, actions.village),
+      button(actions.leaveLabel(), actions.leave),
     );
     el.replaceChildren(tabs, summary, tiles, foot);
     glow(([...tiles.children] as HTMLElement[]).filter((_, i) => fresh.includes(all[i])));

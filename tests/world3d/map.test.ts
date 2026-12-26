@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fits, forestMap, isOpen, reachableFrom, squareAt } from "../../src/world3d/rules/map";
-import { LEO_RADIUS } from "../../src/world3d/rules";
+import { fits, isOpen, reachableFrom, squareAt } from "../../src/world3d/rules/map";
+import { forestMap } from "../../src/world3d/rules/places/forest";
+import { LEO_RADIUS } from "../../src/world3d/rules/walk";
 
 const map = forestMap();
 const squares = map.ground.map((_, i) => i);

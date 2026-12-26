@@ -1,33 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  createWorld3d,
-  LEO_RADIUS,
-  stepWorld3d,
-  WALK_SPEED,
-  type Input,
-  type World3dEvent,
-  type World3dState,
-  type WorldMap,
-} from "../../src/world3d/rules";
-import type { Ground, Thing } from "../../src/world3d/rules/map";
+import { createWorld3d, NO_INPUT as still, stepWorld3d, type Input, type World3dEvent, type World3dState } from "../../src/world3d/rules";
+import { LEO_RADIUS, WALK_SPEED } from "../../src/world3d/rules/walk";
+import { drawnPlace } from "./helpers";
 
-/** A map from a drawing: # tree, o bush, r rock, * flowers, ~ water, L Leo. */
-function draw(...rows: string[]): WorldMap {
-  const cells = rows.join("").split("");
-  const width = rows[0].length;
-  const leo = cells.indexOf("L");
-  const things: Record<string, Thing> = { "#": "tree", o: "bush", r: "rock", "*": "flowers" };
-  return {
-    width,
-    depth: rows.length,
-    ground: cells.map((c): Ground => (c === "~" ? "water" : "grass")),
-    things: cells.map((c) => things[c] ?? null),
-    start: { x: (leo % width) + 0.5, z: Math.floor(leo / width) + 0.5 },
-  };
-}
-
-const still: Input = { x: 0, z: 0, jump: false };
 const east: Input = { ...still, x: 1 };
+const draw = (...rows: string[]) => drawnPlace(rows);
 
 /** Play for some seconds at 60 frames a second. */
 function play(state: World3dState, input: Input, seconds: number) {

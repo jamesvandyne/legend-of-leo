@@ -26,9 +26,12 @@ export const strings = {
   // The 3D world
   world3d: { en: text`3D World`, ja: text`3Dの世界{せかい}` },
   jump: { en: text`Jump`, ja: text`ジャンプ` },
+  swing3d: { en: text`Swing`, ja: text`けん` },
+  grab3d: { en: text`Grab`, ja: text`つかむ` },
+  shield3d: { en: text`Shield`, ja: text`たて` },
   help3d: {
-    en: text`Walk: arrow keys, or drag on the left. Jump: K, or the Jump button.`,
-    ja: text`歩{ある}く：やじるしキーか、左{ひだり}がわをなぞる。ジャンプ：Kか「ジャンプ」。`,
+    en: text`Walk: arrow keys, or drag on the left. Jump: K. Swing: space. Grab or use: E. Shield: hold F.`,
+    ja: text`歩{ある}く：やじるしキーか、左{ひだり}がわをなぞる。ジャンプ：K。けん：スペース。つかむ・使{つか}う：E。たて：Fをおしつづける。`,
   },
   no3d: {
     en: text`Sorry, the 3D world can’t run on this device.`,

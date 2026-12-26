@@ -1,0 +1,78 @@
+// The inside of a building: floor, walls and a doormat. Each room adds its
+// own furniture to the group.
+
+import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, type Texture } from "three";
+import type { Place } from "../../rules";
+import { ROOM_BACK, ROOM_LEFT, ROOM_WIDTH } from "../../rules/places/room";
+import { box, color, material, painted } from "../make";
+import type { PlaceView } from "../types";
+
+export interface RoomLook {
+  /** A colour or a pattern for each. */
+  readonly backWall: string | Texture;
+  readonly sideWalls: string | Texture;
+  readonly floor?: Texture;
+  readonly doormat?: string;
+  readonly lamp?: { readonly color: string; readonly brightness: number };
+  /** The dark around the room. */
+  readonly haze?: string;
+}
+
+const WALL_HEIGHT = 2.7;
+
+/** Wooden boards. */
+export function planks(): Texture {
+  const texture = painted(256, 256, (g) => {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = ["#b07c4f", "#a8744a", "#b8855a", "#9f6d44"][i % 4];
+      g.fillRect(0, i * 32, 256, 32);
+      g.fillStyle = "rgba(60,35,15,.5)";
+      g.fillRect(0, i * 32, 256, 2);
+      g.fillRect((i * 97) % 256, i * 32, 2, 32);
+    }
+  });
+  return tiled(texture, 3, 2.25);
+}
+
+/** Repeat a pattern across a surface. */
+export function tiled<X extends Texture>(texture: X, across: number, down: number): X {
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(across, down);
+  return texture;
+}
+
+const surface = (look: string | Texture) =>
+  typeof look === "string" ? material(look, { roughness: 0.95 }) : new MeshStandardMaterial({ map: look, roughness: 0.9 });
+
+/** A flat picture or mat lying on the floor, just above it. */
+export function onFloor(group: Group, width: number, depth: number, mat: MeshStandardMaterial, x: number, z: number, y = 0.01): Mesh {
+  const mesh = new Mesh(new PlaneGeometry(width, depth), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+export function drawRoom({ map }: Place, look: RoomLook): PlaceView {
+  const group = new Group();
+  const deep = map.depth - 2;
+  const middleX = ROOM_LEFT + ROOM_WIDTH / 2;
+  const middleZ = ROOM_BACK + deep / 2;
+  const right = ROOM_LEFT + ROOM_WIDTH;
+  const front = ROOM_BACK + deep + 0.1;
+  const sides = surface(look.sideWalls);
+  onFloor(group, 120, 120, material("#120e0b", { roughness: 1 }), middleX, middleZ, -0.02);
+  onFloor(group, ROOM_WIDTH, deep, new MeshStandardMaterial({ map: look.floor ?? planks(), roughness: 0.7 }), middleX, middleZ, 0);
+  box(group, [ROOM_WIDTH + 0.4, WALL_HEIGHT, 0.2], surface(look.backWall), middleX, WALL_HEIGHT / 2, ROOM_BACK - 0.1);
+  for (const x of [ROOM_LEFT - 0.1, right + 0.1]) box(group, [0.2, WALL_HEIGHT, deep + 0.4], sides, x, WALL_HEIGHT / 2, middleZ);
+  // The front wall is low, so the camera sees over it, with a gap to leave by.
+  const beside = ROOM_WIDTH / 2 - 0.9;
+  for (const x of [ROOM_LEFT + beside / 2, right - beside / 2]) box(group, [beside, 0.5, 0.2], sides, x, 0.25, front);
+  onFloor(group, 1.6, 0.7, material(look.doormat ?? "#5a3a24", { roughness: 1 }), middleX, front - 0.5);
+  const { color: glow, brightness } = look.lamp ?? { color: "#ffd89a", brightness: 0.7 };
+  const lamp = new PointLight(color(glow), brightness, 14, 2);
+  lamp.position.set(middleX, 2.4, middleZ);
+  group.add(lamp);
+  return { group, height: () => 0, haze: look.haze ?? "#14100c" };
+}

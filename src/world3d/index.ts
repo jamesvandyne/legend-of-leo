@@ -1,10 +1,10 @@
-// The 3D world: Leo walks around a forest seen from above. main.ts opens it
+// The 3D world: Leo walks around places seen from above. main.ts opens it
 // as one more screen and gives it the game's clock. The scene is made the
 // first time it is opened and kept, so coming back is quick and he is where
 // he was.
 
 import { bindControls, type TouchParts } from "./controls";
-import { createWorld3d, forestMap, stepWorld3d, type World3dState } from "./rules";
+import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
 import { createSceneView, type SceneView } from "./view/scene";
 
 export interface World3d {
@@ -15,9 +15,21 @@ export interface World3d {
   frame(now: number): void;
 }
 
-export function createWorld3dScreen(canvas: HTMLCanvasElement, touch: TouchParts, reducedMotion: () => boolean): World3d {
+/** The canvas, and the box around it that words go in. */
+export interface Stage {
+  readonly stage: HTMLElement;
+  readonly canvas: HTMLCanvasElement;
+}
+
+/** `openScreen` puts up a game that covers the world, such as the bakery. */
+export function createWorld3dScreen(
+  { stage, canvas }: Stage,
+  touch: TouchParts,
+  openScreen: (screen: ScreenId) => void,
+  reducedMotion: () => boolean,
+): World3d {
   let isOpen = false;
-  let state: World3dState | undefined;
+  let state = createWorld3d();
   let view: SceneView | undefined;
   let last = 0;
   const controls = bindControls(window, touch, () => isOpen);
@@ -25,12 +37,56 @@ export function createWorld3dScreen(canvas: HTMLCanvasElement, touch: TouchParts
     if (isOpen) view?.resize();
   });
 
+  /** Play some seconds and draw the end of them. */
+  const play = (input: Input, seconds: number) => {
+    const next = stepWorld3d(state, input, seconds);
+    state = next.state;
+    view!.draw(state, next.events, seconds);
+    return next.events;
+  };
+  const openScreens = (events: readonly World3dEvent[]) => {
+    for (const e of events) if (e.type === "opened") openScreen(e.screen);
+  };
+
+  // On the dev server only: look at any place without walking there, and
+  // play many seconds at once. See .scratch/3d-world/building.md.
+  let held = false;
+  if (import.meta.env.DEV)
+    Object.assign(window, {
+      world3d: {
+        hold: (on = true) => (held = on),
+        run: (seconds: number, input: Partial<Input> = {}) => {
+          const events: World3dEvent[] = [];
+          for (let left = seconds; left > 1e-6; left -= 0.05) {
+            const next = stepWorld3d(state, { ...NO_INPUT, ...input }, Math.min(left, 0.05));
+            input = { ...input, jump: false, swing: false, grab: false };
+            state = next.state;
+            events.push(...next.events);
+          }
+          view!.draw(state, events, 0.05);
+          openScreens(events);
+          return events;
+        },
+        go: (id: PlaceId, x?: number, z?: number, face = 0) => {
+          const at = createWorld3d(id).leo;
+          state = goTo(state, id, { x: x ?? at.x, z: z ?? at.z, face });
+          view!.draw(state, [], 1);
+        },
+        get state() {
+          return state;
+        },
+        set: (change: (s: World3dState) => World3dState) => {
+          state = change(state);
+          view!.draw(state, [], 0.001);
+        },
+      },
+    });
+
   return {
     open(now) {
       if (!view) {
-        state = createWorld3d(forestMap());
         try {
-          view = createSceneView(canvas, state, reducedMotion());
+          view = createSceneView(canvas, stage, reducedMotion());
         } catch (e) {
           console.warn("The 3D world can't be drawn here.", e);
           return false;
@@ -46,12 +102,10 @@ export function createWorld3dScreen(canvas: HTMLCanvasElement, touch: TouchParts
       controls.release();
     },
     frame(now) {
-      if (!isOpen || !view || !state) return;
+      if (!isOpen || held) return;
       const seconds = (now - last) / 1000;
       last = now;
-      const next = stepWorld3d(state, controls.read(), seconds);
-      state = next.state;
-      view.draw(state, next.events, seconds);
+      if (seconds > 0) openScreens(play(controls.read(), seconds));
     },
   };
 }

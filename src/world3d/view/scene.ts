@@ -1,4 +1,5 @@
-// The 3D world on a canvas: the light, the camera, the place and Leo.
+// The 3D world on a canvas: the light, the camera, the place Leo is in, and
+// everyone in it.
 
 import {
   ACESFilmicToneMapping,
@@ -13,13 +14,15 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import type { World3dEvent, World3dState } from "../rules";
-import { drawForest } from "./forest";
-import { groundHeight } from "./land";
+import type { PlaceId, World3dEvent, World3dState } from "../rules";
+import { createHud } from "./hud";
 import { drawLeo } from "./leo";
 import { color } from "./make";
+import { drawPeople, type PeopleView } from "./people";
+import { drawPlace } from "./places";
+import { drawStones } from "./stones";
+import type { Frame, Layer, PlaceView } from "./types";
 
-const HAZE = "#a8c9a0";
 /** How far around the camera's target shadows are drawn. */
 const SHADOW_REACH = 15;
 
@@ -30,9 +33,16 @@ export interface SceneView {
   draw(state: World3dState, events: readonly World3dEvent[], seconds: number): void;
 }
 
-/** Get everything ready to draw on a canvas. Throws if the device has no
- *  WebGL. With `calm`, nothing sways and the camera doesn't drift. */
-export function createSceneView(canvas: HTMLCanvasElement, first: World3dState, calm: boolean): SceneView {
+/** A place with what every place has: stones and people. */
+interface Shown extends PlaceView {
+  readonly stones: ReturnType<typeof drawStones>;
+  readonly people: PeopleView;
+}
+
+/** Get everything ready to draw on a canvas, with words over it in `stage`.
+ *  Throws if the device has no WebGL. With `calm`, nothing sways and the
+ *  camera doesn't drift. */
+export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, calm: boolean): SceneView {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
@@ -42,8 +52,8 @@ export function createSceneView(canvas: HTMLCanvasElement, first: World3dState, 
   renderer.toneMappingExposure = 0.92;
 
   const scene = new Scene();
-  scene.background = new Color(HAZE);
-  scene.fog = new Fog(color(HAZE).getHex(), 15, 30);
+  const fog = new Fog(0);
+  scene.fog = fog;
   scene.add(new HemisphereLight(color("#d6ecff"), color("#2f4520"), 0.6));
   const sun = new DirectionalLight(color("#ffe9c4"), 1.75);
   sun.castShadow = true;
@@ -52,17 +62,46 @@ export function createSceneView(canvas: HTMLCanvasElement, first: World3dState, 
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-
-  const { map } = first;
-  const forest = drawForest(map);
-  const leo = drawLeo();
-  scene.add(forest.group, leo.group);
-
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
-  /** What the camera looks at: Leo, but not past the edge of the map. */
-  const goal = ({ leo: { x, z } }: World3dState) =>
-    new Vector3(Math.max(4, Math.min(map.width - 4, x)), 0, Math.max(5, Math.min(map.depth - 2, z)));
-  const target = goal(first);
+
+  /** Drawn in every place, in this order. */
+  const layers: readonly Layer[] = [drawLeo()];
+  scene.add(...layers.map((l) => l.group));
+  const hud = createHud(stage);
+
+  const places = new Map<PlaceId, Shown>();
+  let shown: Shown | undefined;
+  const show = ({ place }: World3dState) => {
+    if (shown) {
+      shown.group.visible = false;
+      shown.people.hush();
+    }
+    let next = places.get(place.id);
+    if (!next) {
+      const view = drawPlace(place);
+      next = { ...view, stones: drawStones(place, view.height), people: drawPeople(place, view.height, stage) };
+      view.group.add(next.stones.group, next.people.group);
+      scene.add(view.group);
+      places.set(place.id, next);
+    }
+    next.group.visible = true;
+    shown = next;
+    scene.background = new Color(next.haze);
+    fog.color.copy(color(next.haze));
+    // A room is seen whole, so nothing fades there.
+    fog.near = place.camera ? 40 : 15;
+    fog.far = place.camera ? 80 : 30;
+    return next;
+  };
+
+  /** What the camera looks at: Leo, but not past the edge of the map, or the
+   *  middle of the room he is in. */
+  const goal = ({ leo, place: { map, camera } }: World3dState) =>
+    camera
+      ? new Vector3(camera.x, 0, camera.z)
+      : new Vector3(Math.max(4, Math.min(map.width - 4, leo.x)), 0, Math.max(5, Math.min(map.depth - 2, leo.z)));
+  const target = new Vector3();
+  let shownPlace: PlaceId | undefined;
   let time = 0;
 
   return {
@@ -75,14 +114,24 @@ export function createSceneView(canvas: HTMLCanvasElement, first: World3dState, 
     },
     draw(state, events, seconds) {
       time += seconds;
-      if (events.some((e) => e.type === "landed")) leo.land();
-      leo.pose(state.leo, groundHeight(map, state.leo.x, state.leo.z), seconds);
-      if (!calm) forest.animate(time);
-      target.lerp(goal(state), calm ? 1 : Math.min(1, seconds * 5));
-      camera.position.set(target.x, 9.2, target.z + 9.4);
+      const arrived = shownPlace !== state.place.id;
+      const place = arrived || !shown ? show(state) : shown;
+      shownPlace = state.place.id;
+      target.lerp(goal(state), calm || arrived ? 1 : Math.min(1, seconds * 5));
+      // Rooms are 12 squares wide: on a narrow screen, stand further back.
+      const back = state.place.camera ? Math.max(1, 1.35 / camera.aspect) : 1;
+      camera.position.set(target.x, 9.2 * back, target.z + 9.4 * back);
       camera.lookAt(target.x, 0.3, target.z - 0.6);
+      camera.updateMatrixWorld();
       sun.position.set(target.x + 8, 16, target.z + 5);
       sun.target.position.copy(target);
+
+      const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera };
+      place.animate?.(frame);
+      place.stones.animate(frame);
+      place.people.animate(frame);
+      for (const layer of layers) layer.draw(frame);
+      hud.draw(frame);
       renderer.render(scene, camera);
     },
   };

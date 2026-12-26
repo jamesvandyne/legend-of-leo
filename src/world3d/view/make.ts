@@ -1,16 +1,20 @@
 // Small helpers for making three.js things.
 
 import {
+  BoxGeometry,
   BufferGeometry,
+  CanvasTexture,
   Color,
   Float32BufferAttribute,
   InstancedMesh,
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  sRGBEncoding,
   type Material,
   type MeshStandardMaterialParameters,
 } from "three";
+import { toPlain, type Bilingual } from "../../text";
 
 /** A colour as written in CSS, for three.js to light. */
 export const color = (css: string): Color => new Color(css).convertSRGBToLinear();
@@ -86,3 +90,45 @@ export function roughen<G extends BufferGeometry>(geometry: G, amount: number, s
   else geometry.computeVertexNormals();
   return geometry;
 }
+
+/** Add a box to a parent, by its size and its middle. */
+export const box = (parent: Object3D, size: readonly [number, number, number], mat: Material, x: number, y: number, z: number): Mesh =>
+  part(parent, new BoxGeometry(...size), mat, x, y, z);
+
+/** A picture painted on a canvas, for a sign, a floor or a poster. */
+export function painted(width: number, height: number, paint: (g: CanvasRenderingContext2D) => void): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  paint(canvas.getContext("2d")!);
+  const texture = new CanvasTexture(canvas);
+  texture.encoding = sRGBEncoding;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+const SIGN_FONT = 'system-ui,"Hiragino Maru Gothic ProN",sans-serif';
+
+/** A sign's board: lines of text in a frame, each as big as fits. */
+export function signTexture(lines: readonly string[], background: string, ink: string, width = 512, height = 160): CanvasTexture {
+  return painted(width, height, (g) => {
+    g.fillStyle = background;
+    g.fillRect(0, 0, width, height);
+    g.strokeStyle = "rgba(0,0,0,.35)";
+    g.lineWidth = 10;
+    g.strokeRect(5, 5, width - 10, height - 10);
+    g.fillStyle = ink;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const row = (height * 0.8) / lines.length;
+    lines.forEach((line, i) => {
+      let size = Math.round(row * 0.8);
+      do g.font = `bold ${size}px ${SIGN_FONT}`;
+      while (g.measureText(line).width > width * 0.88 && --size > 12);
+      g.fillText(line, width / 2, height * 0.1 + row * (i + 0.5) + 3);
+    });
+  });
+}
+
+/** Both languages of a sign, without furigana. */
+export const signLines = (label: Bilingual): string[] => [toPlain(label.en), toPlain(label.ja)];

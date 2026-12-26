@@ -3,6 +3,8 @@
 
 import type { Input } from "./rules";
 
+type Press = "jump" | "swing" | "grab";
+
 const WALK_KEYS: Record<string, { x: number; z: number }> = {
   ArrowUp: { x: 0, z: -1 },
   ArrowDown: { x: 0, z: 1 },
@@ -13,7 +15,20 @@ const WALK_KEYS: Record<string, { x: number; z: number }> = {
   KeyA: { x: -1, z: 0 },
   KeyD: { x: 1, z: 0 },
 };
-const JUMP_KEYS = ["KeyK", "KeyX", "ShiftLeft", "ShiftRight"];
+/** Keys that do something once each time they are pressed. */
+const PRESS_KEYS: Record<string, Press> = {
+  KeyK: "jump",
+  KeyX: "jump",
+  ShiftLeft: "jump",
+  ShiftRight: "jump",
+  Space: "swing",
+  KeyJ: "swing",
+  KeyZ: "swing",
+  KeyE: "grab",
+  KeyL: "grab",
+  KeyC: "grab",
+};
+const SHIELD_KEYS = ["KeyF", "KeyQ"];
 /** How far a finger moves from where it went down to walk at full speed. */
 const STICK_REACH = 40;
 
@@ -36,7 +51,7 @@ export function keysPush(held: Iterable<string>): { x: number; z: number } {
 }
 
 export interface Controls {
-  /** What is asked for now. A jump is handed over once. */
+  /** What is asked for now. A press is handed over once. */
   read(): Input;
   /** Let go of everything. */
   release(): void;
@@ -47,12 +62,17 @@ export interface TouchParts {
   stick: HTMLElement;
   knob: HTMLElement;
   jump: HTMLElement;
+  swing: HTMLElement;
+  grab: HTMLElement;
+  /** Held down. */
+  shield: HTMLElement;
 }
 
 /** Listen for keys and touches, taking notice only while `active()`. */
-export function bindControls(target: Window, { stick, knob, jump }: TouchParts, active: () => boolean): Controls {
+export function bindControls(target: Window, { stick, knob, ...buttons }: TouchParts, active: () => boolean): Controls {
   const held = new Set<string>();
-  let jumped = false;
+  const pressed = new Set<Press>();
+  let shieldTouched = false;
   let finger: { id: number; x: number; y: number } | null = null;
   let push = { x: 0, z: 0 };
 
@@ -63,7 +83,8 @@ export function bindControls(target: Window, { stick, knob, jump }: TouchParts, 
   };
   const release = () => {
     held.clear();
-    jumped = false;
+    pressed.clear();
+    shieldTouched = false;
     dropStick();
   };
 
@@ -72,7 +93,11 @@ export function bindControls(target: Window, { stick, knob, jump }: TouchParts, 
     if (WALK_KEYS[e.code]) {
       e.preventDefault();
       held.add(e.code);
-    } else if (JUMP_KEYS.includes(e.code) && !e.repeat) jumped = true;
+    } else if (PRESS_KEYS[e.code]) {
+      // Space would scroll the page.
+      e.preventDefault();
+      if (!e.repeat) pressed.add(PRESS_KEYS[e.code]);
+    } else if (SHIELD_KEYS.includes(e.code)) held.add(e.code);
   });
   target.addEventListener("keyup", (e) => held.delete(e.code));
   target.addEventListener("blur", release);
@@ -107,20 +132,36 @@ export function bindControls(target: Window, { stick, knob, jump }: TouchParts, 
   };
   stick.addEventListener("touchend", lift);
   stick.addEventListener("touchcancel", lift);
-  jump.addEventListener(
+  for (const press of ["jump", "swing", "grab"] as const)
+    buttons[press].addEventListener(
+      "touchstart",
+      (e) => {
+        e.preventDefault();
+        pressed.add(press);
+      },
+      HOLD,
+    );
+  buttons.shield.addEventListener(
     "touchstart",
     (e) => {
       e.preventDefault();
-      jumped = true;
+      shieldTouched = true;
     },
     HOLD,
   );
+  for (const end of ["touchend", "touchcancel"] as const) buttons.shield.addEventListener(end, () => (shieldTouched = false));
 
   return {
     read() {
       const keys = keysPush(held);
-      const input = { ...(keys.x || keys.z ? keys : push), jump: jumped };
-      jumped = false;
+      const input: Input = {
+        ...(keys.x || keys.z ? keys : push),
+        jump: pressed.has("jump"),
+        swing: pressed.has("swing"),
+        grab: pressed.has("grab"),
+        shield: shieldTouched || SHIELD_KEYS.some((k) => held.has(k)),
+      };
+      pressed.clear();
       return input;
     },
     release,

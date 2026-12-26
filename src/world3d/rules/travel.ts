@@ -1,0 +1,55 @@
+// Going from place to place, and using what is near.
+
+import { getPlace } from "./places";
+import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
+
+/** How near the middle of a way out Leo has to be to take it, and how far
+ *  from every one before it works again. */
+const EXIT_REACH = 0.55;
+const EXIT_CLEAR = 1;
+
+const distance = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
+
+export const stepTravel: Step = (world, _input, _seconds, emit) => {
+  const { leo, place } = world;
+  if (leo.busy) return world;
+  const near = place.exits.map((exit) => distance(leo, exit));
+  if (!world.exitsOpen) return near.every((d) => d > EXIT_CLEAR) ? { ...world, exitsOpen: true } : world;
+  const exit = leo.height === 0 && place.exits.find((_, i) => near[i] < EXIT_REACH);
+  if (!exit) return world;
+  emit({ type: "arrived", by: exit.kind });
+  return goTo(world, exit.to, exit.arrive);
+};
+
+/** Leo in another place, or somewhere else in this one, standing still. */
+export function goTo(world: World3dState, id: World3dState["place"]["id"], at: Stance): World3dState {
+  return {
+    ...world,
+    place: getPlace(id),
+    leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null },
+    exitsOpen: false,
+  };
+}
+
+/** The nearest thing Leo can use from where he is. */
+export function stationNear({ place, leo }: World3dState): Station | null {
+  let best: Station | null = null;
+  for (const s of place.stations)
+    if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
+  return best;
+}
+
+/** Use the station Leo is at, if he asked to. Each kind of `Use` has a line here. */
+export const stepStations: Step = (world, input, _seconds, emit) => {
+  if (!input.grab || world.leo.busy) return world;
+  const station = stationNear(world);
+  return station ? useStation(world, station, emit) : world;
+};
+
+function useStation(world: World3dState, { use }: Station, emit: Emit): World3dState {
+  switch (use.type) {
+    case "open":
+      emit({ type: "opened", screen: use.screen });
+      return world;
+  }
+}

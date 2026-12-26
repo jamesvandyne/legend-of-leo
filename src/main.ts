@@ -139,6 +139,7 @@ import {
   type Progress,
 } from "./world/progress";
 import { createWorld3dScreen } from "./world3d";
+import type { ScreenId } from "./world3d/rules";
 import { village, type Building, type BuildingKind } from "./world/village";
 
 type Scene = "title" | "world" | "map" | "village" | "shop" | "mill" | "bakery" | "workshop" | "book" | "room" | "world3d";
@@ -250,7 +251,8 @@ const bookView = createBookView($("bookpage"), {
   practiceTen: (grade) =>
     startDojo(grade, weakest(progress.kanji, bookKanji(grade), taughtReadings, dayOf(new Date()), DOJO_ROUND, rng)),
   practiceOne: (grade, kanji) => startDojo(grade, [kanji]),
-  village: () => openVillage(),
+  leave: () => leaveBuilding("dojo"),
+  leaveLabel,
 });
 const shopView = createShopView($("shoppage"), {
   trade(piece) {
@@ -276,8 +278,9 @@ const bakeryView = createBakeryView($("bakerypage"), {
 const workshopView = createWorkshopView($("workshoppage"), { buildFive: () => startBuilding(), part: tapWorkshopPart });
 const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(wheel), pick: pickSack });
 const world3d = createWorld3dScreen(
-  $("canvas3d") as HTMLCanvasElement,
-  { stick: $("stick"), knob: $("knob"), jump: $("jump") },
+  { stage: $("stage3d"), canvas: $("canvas3d") as HTMLCanvasElement },
+  { stick: $("stick"), knob: $("knob"), jump: $("jump"), swing: $("swing"), grab: $("grab"), shield: $("shield") },
+  (screen) => openFrom3d(screen),
   () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
 );
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
@@ -361,12 +364,48 @@ function openTitle() {
 
 /** Open the world map, with keyboard focus on a place to start from. */
 function openWorld(focus?: string) {
+  setFrom3d(false);
   showScene("world");
   sound.music("map");
   sound.play({ name: "select" });
   overworldView.render(overworld, progress.cleared, progress.records, celebrateFrom, focus);
   gradePicker.show(grades, progress.inkKingGrades);
   celebrateFrom = undefined;
+}
+
+/** Whether the building Leo is in was entered from the 3D world, so that is
+ *  where leaving it goes. */
+let from3d = false;
+
+function setFrom3d(on: boolean) {
+  from3d = on;
+  for (const id of ["mill-village", "bakery-village", "workshop-village"]) $(id).innerHTML = inline(leaveLabel());
+}
+
+function leaveLabel(): Bilingual {
+  return from3d ? strings.world3d : strings.village;
+}
+
+/** Leave a building for where he came from: the Village, or the 3D world. */
+function leaveBuilding(kind: BuildingKind) {
+  if (from3d) openWorld3d();
+  else openVillage(kind);
+}
+
+/** Open one of the games that Leo can walk up to in the 3D world. Screens
+ *  not listed can't be opened yet. */
+const SCREENS_3D: Partial<Record<ScreenId, () => void>> = {
+  bakery: () => openBakery(),
+  workshop: () => openWorkshop(),
+  book: () => openBook(),
+  mill: () => openMill(),
+};
+
+function openFrom3d(screen: ScreenId) {
+  const open = SCREENS_3D[screen];
+  if (!open) return;
+  setFrom3d(true);
+  open();
 }
 
 /** Walk around the 3D world, or say why not if this device can't draw it. */
@@ -506,6 +545,7 @@ function enterPlace(place: Place) {
 
 /** Open the village, with keyboard focus on one of its buildings. */
 function openVillage(focus: BuildingKind = "dojo") {
+  setFrom3d(false);
   celebrateFrom = undefined;
   showScene("village");
   sound.music("map");
@@ -602,7 +642,7 @@ function showWorkshopEnd(round: WorkshopRound) {
     buttons: [
       { label: strings.buildFive, onPress: startBuilding },
       { label: strings.shelf, onPress: openWorkshop },
-      { label: strings.village, onPress: () => openVillage("workshop") },
+      { label: leaveLabel(), onPress: () => leaveBuilding("workshop") },
     ],
   });
 }
@@ -719,7 +759,7 @@ function showBakeryEnd(round: BakeryRound) {
     buttons: [
       { label: strings.bakeFive, onPress: () => startBaking(round.grade) },
       { label: strings.shelf, onPress: () => openBakery(round.grade) },
-      { label: strings.village, onPress: () => openVillage("bakery") },
+      { label: leaveLabel(), onPress: () => leaveBuilding("bakery") },
     ],
   });
 }
@@ -1171,11 +1211,11 @@ onButton("enter3d", openWorld3d);
 onButton("no3d-world", closeWorld3d);
 onButton("shop-village", () => openVillage("shop"));
 onButton("mill-wheels", () => openMill(millRound?.wheel.id));
-onButton("mill-village", () => openVillage("mill"));
+onButton("mill-village", () => leaveBuilding("mill"));
 onButton("bakery-shelf", () => openBakery(bakeryRound?.grade));
-onButton("bakery-village", () => openVillage("bakery"));
+onButton("bakery-village", () => leaveBuilding("bakery"));
 onButton("workshop-shelf", openWorkshop);
-onButton("workshop-village", () => openVillage("workshop"));
+onButton("workshop-village", () => leaveBuilding("workshop"));
 onButton("village-world", () => openWorld("village"));
 onButton("eat", munch);
 onButton("sfx", () => toggleSound("effects"));

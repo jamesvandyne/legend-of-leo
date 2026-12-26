@@ -14,20 +14,12 @@ import {
   TorusGeometry,
   Vector2,
 } from "three";
-import type { Leo } from "../rules";
 import { color, material, part } from "./make";
+import type { Layer } from "./types";
 
 const SCALE = 1.08;
 /** How long he squashes for when he lands, in seconds. */
 const LANDING = 0.16;
-
-export interface LeoView {
-  readonly group: Group;
-  /** He just came down from a jump. */
-  land(): void;
-  /** Pose him, `seconds` after the last time. */
-  pose(leo: Leo, ground: number, seconds: number): void;
-}
 
 /** An arm or a leg: `top` turns at the shoulder or hip, `bend` at the elbow
  *  or knee. */
@@ -36,7 +28,7 @@ interface Limb {
   readonly bend: Group;
 }
 
-export function drawLeo(): LeoView {
+export function drawLeo(): Layer {
   // The light washes colours out, so skin and tunic are a little deeper here
   // than in the pictures of him.
   const skin = material("#eebb92", { roughness: 0.6 });
@@ -156,10 +148,11 @@ export function drawLeo(): LeoView {
 
   return {
     group,
-    land() {
-      sinceLanding = 0;
-    },
-    pose(leo, ground, seconds) {
+    draw({ state: { leo, lost }, events, seconds, time, calm, height }) {
+      if (events.some((e) => e.type === "landed")) sinceLanding = 0;
+      const ground = height(leo.x, leo.z);
+      // He flickers while nothing can hurt him.
+      group.visible = leo.safe <= 0 || lost || calm || Math.floor(time * 16) % 2 === 0;
       if (leo.walking) stride += seconds * 11;
       sinceLanding += seconds;
       const inAir = leo.height > 0;

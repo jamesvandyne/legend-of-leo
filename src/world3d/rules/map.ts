@@ -2,15 +2,11 @@
 // maybe something standing on it. x runs east and z runs south, one unit to
 // a square, and square (3, 5) covers 3 ≤ x < 4 and 5 ≤ z < 6.
 
-import { hash, seededRng } from "./noise";
+import type { Spot } from "./types";
 
-export type Ground = "grass" | "path" | "water";
-export type Thing = "tree" | "bush" | "rock" | "flowers";
-
-export interface Spot {
-  readonly x: number;
-  readonly z: number;
-}
+export type Ground = "grass" | "path" | "water" | "road" | "pavement" | "plaza" | "sand" | "floor";
+/** "solid" is anything drawn by the place itself: furniture, a fence, a wall. */
+export type Thing = "tree" | "bush" | "rock" | "flowers" | "building" | "solid";
 
 export interface WorldMap {
   readonly width: number;
@@ -68,72 +64,21 @@ export function reachableFrom(map: WorldMap, from: Spot): Set<number> {
   return seen;
 }
 
-const WIDTH = 64;
-const DEPTH = 48;
-const START = { x: 12.5, z: 24.5 };
-/** Squares at the edge that are always trees. */
-const BORDER = 2;
-const PONDS = [
-  { x: 48, z: 12, rx: 6.5, rz: 4.2 },
-  { x: 18, z: 38, rx: 4, rz: 2.6 },
-];
-
-/** The forest: a winding path from west to east with a branch to the north,
- *  a lake, a pond, and trees that thin out near the paths. */
-export function forestMap(): WorldMap {
-  const rng = seededRng(7);
-  const ground = new Array<Ground>(WIDTH * DEPTH).fill("grass");
-  const things = new Array<Thing | null>(WIDTH * DEPTH).fill(null);
-  const at = (x: number, z: number) => z * WIDTH + x;
-  const turn = () => (rng() < 0.5 ? -1 : 1);
-
-  let z = Math.floor(START.z);
-  let branchFrom = z;
-  let branchX = 34;
-  for (let x = 0; x < WIDTH; x++) {
-    if (x > START.x + 3 && rng() < 0.3) z = Math.max(6, Math.min(DEPTH - 8, z + turn()));
-    if (x === branchX) branchFrom = z;
-    ground[at(x, z)] = ground[at(x, z + 1)] = "path";
-  }
-  for (let bz = branchFrom; bz >= 0; bz--) {
-    if (rng() < 0.3) branchX += turn();
-    ground[at(branchX, bz)] = ground[at(branchX + 1, bz)] = "path";
-  }
-  for (let sz = 0; sz < DEPTH; sz++)
-    for (let sx = 0; sx < WIDTH; sx++)
-      if (PONDS.some((p) => ((sx - p.x) / p.rx) ** 2 + ((sz - p.z) / p.rz) ** 2 < 1)) ground[at(sx, sz)] = "water";
-
-  const nearPath = (x: number, cz: number) => {
-    for (let dz = -1; dz <= 1; dz++)
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx;
-        const nz = cz + dz;
-        if (nx >= 0 && nz >= 0 && nx < WIDTH && nz < DEPTH && ground[at(nx, nz)] === "path") return true;
-      }
-    return false;
+/** A map drawn in text, one letter a square, for small places and tests.
+ *  `key` says what each letter is; "L" is where Leo starts. */
+export function mapFromText(
+  rows: readonly string[],
+  key: Readonly<Record<string, { ground?: Ground; thing?: Thing }>>,
+  ground: Ground,
+): WorldMap {
+  const cells = rows.join("").split("");
+  const width = rows[0].length;
+  const leo = cells.indexOf("L");
+  return {
+    width,
+    depth: rows.length,
+    ground: cells.map((c) => key[c]?.ground ?? ground),
+    things: cells.map((c) => key[c]?.thing ?? null),
+    start: { x: (leo % width) + 0.5, z: Math.floor(leo / width) + 0.5 },
   };
-  for (let sz = 0; sz < DEPTH; sz++)
-    for (let sx = 0; sx < WIDTH; sx++) {
-      const i = at(sx, sz);
-      if (ground[i] === "water") continue;
-      if (sx < BORDER || sz < BORDER || sx >= WIDTH - BORDER || sz >= DEPTH - BORDER) {
-        things[i] = "tree";
-        continue;
-      }
-      if (ground[i] === "path") continue;
-      const fromStart = Math.hypot(sx - Math.floor(START.x), sz - Math.floor(START.z));
-      // Trees come in clumps a few squares wide.
-      const clump = (hash(sx >> 2, sz >> 2) + hash((sx + 2) >> 2, (sz + 1) >> 2)) / 2;
-      const r = rng();
-      if (fromStart > 5 && r < clump * 0.62 && !nearPath(sx, sz)) things[i] = "tree";
-      else if (fromStart > 3 && r > 0.95) things[i] = "bush";
-      else if (fromStart > 3 && r > 0.93) things[i] = "rock";
-      else if (r > 0.85) things[i] = "flowers";
-    }
-
-  // A clearing with no way in becomes trees.
-  const map: WorldMap = { width: WIDTH, depth: DEPTH, ground, things, start: START };
-  const reachable = reachableFrom(map, START);
-  for (let i = 0; i < things.length; i++) if (isOpen(map, i) && !reachable.has(i)) things[i] = "tree";
-  return map;
 }

@@ -1,14 +1,14 @@
-// Draws the forest: the ground, grass, trees, bushes, rocks, flowers, the
-// water and the fireflies.
+// Pieces of the outdoors, for every place that has them: the ground, grass,
+// trees, bushes, rocks, flowers, water and fireflies.
 
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  type Color,
   ConeGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
-  Group,
   IcosahedronGeometry,
   Mesh,
   MeshStandardMaterial,
@@ -21,62 +21,31 @@ import { pick, type Rng } from "../../rng";
 import type { WorldMap } from "../rules";
 import type { Thing } from "../rules/map";
 import { hash, seededRng, smoothNoise } from "../rules/noise";
-import { groundHeight, groundShare, treesAround } from "./land";
+import { groundShare, treesAround, type Height } from "./land";
 import { color, many, material, roughen, shadowed, type Placed } from "./make";
 
-/** How far the drawn forest goes on past the edge of the map. */
+/** How far the ground goes on past the edge of the map. */
 const MARGIN = 8;
-const GRASS_PER_SQUARE = 9;
 const FIREFLIES = 260;
 const WHITE = "#ffffff";
 
-export interface ForestView {
-  readonly group: Group;
-  /** Move the grass, the water and the fireflies. */
-  animate(seconds: number): void;
-}
-
-export function drawForest(map: WorldMap): ForestView {
-  const rng = seededRng(11);
-  const group = new Group();
-  const wind = { value: 0 };
-  const water = drawWater(map);
-  const fireflies = drawFireflies(map, rng);
-  group.add(drawGround(map), drawGrass(map, rng, wind), ...drawTrees(map, rng), ...drawSmallThings(map, rng), water.mesh, fireflies.points);
-  return {
-    group,
-    animate(seconds) {
-      wind.value = seconds;
-      water.animate(seconds);
-      fireflies.animate(seconds);
-    },
-  };
-}
-
 /** The middle of every square with a thing on it. */
-function spotsOf(map: WorldMap, thing: Thing): { x: number; z: number; square: number }[] {
+export function spotsOf(map: WorldMap, thing: Thing): { x: number; z: number; square: number }[] {
   return map.things.flatMap((t, square) =>
     t === thing ? [{ x: (square % map.width) + 0.5, z: Math.floor(square / map.width) + 0.5, square }] : [],
   );
 }
 
-function drawGround(map: WorldMap): Mesh {
-  const width = map.width + MARGIN * 2;
-  const depth = map.depth + MARGIN * 2;
-  const geometry = new PlaneGeometry(width, depth, width * 2, depth * 2);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(map.width / 2, 0, map.depth / 2);
-  const p = geometry.attributes.position;
-  const colors = new Float32Array(p.count * 3);
+/** Colours the ground at a spot: change `c`, which starts white. */
+export type Paint = (c: Color, x: number, z: number) => void;
+
+/** Grass with dirt paths and muddy banks. */
+export function paintWoodland(map: WorldMap): Paint {
   const grass = [color("#3d7429"), color("#5f9438")];
   const path = [color("#9a7448"), color("#6e5034")];
   const mud = color("#574a30");
   const pondBed = color("#2e4636");
-  const c = color(WHITE);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    p.setY(i, groundHeight(map, x, z));
+  return (c, x, z) => {
     const patches = smoothNoise(x * 0.6, z * 0.6);
     const specks = smoothNoise(x * 2.7 + 9, z * 2.7);
     c.copy(grass[0]).lerp(grass[1], patches * 0.75 + specks * 0.25);
@@ -85,6 +54,23 @@ function drawGround(map: WorldMap): Mesh {
     const inWater = groundShare(map, x, z, "water");
     if (inWater) c.lerp(inWater > 0.5 ? pondBed : mud, Math.min(1, inWater * 1.7));
     c.multiplyScalar(1 - treesAround(map, x, z) * 0.07);
+  };
+}
+
+export function drawGround(map: WorldMap, height: Height, paint: Paint): Mesh {
+  const width = map.width + MARGIN * 2;
+  const depth = map.depth + MARGIN * 2;
+  const geometry = new PlaneGeometry(width, depth, width * 2, depth * 2);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(map.width / 2, 0, map.depth / 2);
+  const p = geometry.attributes.position;
+  const colors = new Float32Array(p.count * 3);
+  const c = color(WHITE);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const z = p.getZ(i);
+    p.setY(i, height(x, z));
+    paint(c.set(WHITE), x, z);
     c.toArray(colors, i * 3);
   }
   geometry.setAttribute("color", new BufferAttribute(colors, 3));
@@ -94,7 +80,9 @@ function drawGround(map: WorldMap): Mesh {
   return mesh;
 }
 
-function drawGrass(map: WorldMap, rng: Rng, wind: { value: number }): Mesh {
+/** Blades of grass, `perSquare` on each open square of grass. Set `wind.value`
+ *  to the time to sway them. */
+export function drawGrass(map: WorldMap, height: Height, rng: Rng, wind: { value: number }, perSquare: number): Mesh {
   const geometry = new ConeGeometry(0.045, 0.36, 3, 1);
   geometry.translate(0, 0.18, 0);
   const swaying = new MeshStandardMaterial({ roughness: 0.9 });
@@ -115,13 +103,13 @@ transformed.z += cos(uWind * 1.2 + root.x * .35) * position.y * .18;`,
   map.ground.forEach((ground, square) => {
     const thing = map.things[square];
     if (ground !== "grass" || thing === "tree" || thing === "rock") return;
-    const count = thing === "bush" ? 3 : GRASS_PER_SQUARE;
+    const count = thing === "bush" ? 3 : perSquare;
     for (let i = 0; i < count; i++) {
       const x = (square % map.width) + rng();
       const z = Math.floor(square / map.width) + rng();
       blades.push({
         x,
-        y: groundHeight(map, x, z) - 0.02,
+        y: height(x, z) - 0.02,
         z,
         size: [1, 0.55 + rng() * 0.9, 1],
         turn: rng() * 6.28,
@@ -148,7 +136,9 @@ const PINE_LAYERS = [
   [2.1, 0.56],
 ] as const;
 
-function drawTrees(map: WorldMap, rng: Rng): Mesh[] {
+/** The map's trees, and more past its edge: `outside` is how many of the
+ *  squares there have one, and `pine` how many trees are pines, from 0 to 1. */
+export function drawTrees(map: WorldMap, height: Height, rng: Rng, share: { outside: number; pine: number }): Mesh[] {
   const barks = ["#5a3b24", "#6b4a2e", "#4c3220"].map(color);
   const greens = ["#2f6b2a", "#3d7f30", "#4b8d37", "#2b5f2d"].map(color);
   const pineGreens = ["#20503a", "#2a5e3d", "#1d4733"].map(color);
@@ -159,10 +149,10 @@ function drawTrees(map: WorldMap, rng: Rng): Mesh[] {
   const plant = (squareX: number, squareZ: number) => {
     const x = squareX + 0.5 + (rng() - 0.5) * 0.35;
     const z = squareZ + 0.5 + (rng() - 0.5) * 0.35;
-    const y = groundHeight(map, x, z);
+    const y = height(x, z);
     const s = 0.85 + rng() * 0.45;
     const turn = rng() * 6.28;
-    const pine = rng() < 0.3;
+    const pine = rng() < share.pine;
     trunks.push({ x, y: y - 0.05, z, size: [s, pine ? s * 0.8 : s, s], turn, color: pick(rng, barks) });
     if (pine) {
       const green = pick(rng, pineGreens);
@@ -190,7 +180,7 @@ function drawTrees(map: WorldMap, rng: Rng): Mesh[] {
   for (let z = -MARGIN; z < map.depth + MARGIN; z++)
     for (let x = -MARGIN; x < map.width + MARGIN; x++) {
       const onMap = x >= 0 && z >= 0 && x < map.width && z < map.depth;
-      if (!onMap && hash(x + 99, z + 7) < 0.6) plant(x, z);
+      if (!onMap && hash(x + 99, z + 7) < share.outside) plant(x, z);
     }
   const trunk = new CylinderGeometry(0.1, 0.17, 1.4, 7);
   trunk.translate(0, 0.7, 0);
@@ -203,11 +193,12 @@ function drawTrees(map: WorldMap, rng: Rng): Mesh[] {
   ];
 }
 
-function drawSmallThings(map: WorldMap, rng: Rng): Mesh[] {
+/** The map's bushes, rocks and flowers. */
+export function drawSmallThings(map: WorldMap, height: Height, rng: Rng): Mesh[] {
   const greens = ["#2d6a2b", "#3b7d33", "#346f2c"].map(color);
   const bushes = spotsOf(map, "bush").map(({ x, z }): Placed => ({
     x,
-    y: groundHeight(map, x, z) + 0.2,
+    y: height(x, z) + 0.2,
     z,
     size: [1, 0.75, 1],
     turn: rng() * 6,
@@ -219,7 +210,7 @@ function drawSmallThings(map: WorldMap, rng: Rng): Mesh[] {
     const s = 0.8 + rng() * 0.5;
     return {
       x,
-      y: groundHeight(map, x, z) + 0.08,
+      y: height(x, z) + 0.08,
       z,
       size: [s, s * 0.7, s],
       turn: rng() * 6,
@@ -232,7 +223,7 @@ function drawSmallThings(map: WorldMap, rng: Rng): Mesh[] {
     return [0, 1, 2].map((): Placed => {
       const fx = x + (rng() - 0.5) * 0.7;
       const fz = z + (rng() - 0.5) * 0.7;
-      return { x: fx, y: groundHeight(map, fx, fz) + 0.2 + rng() * 0.08, z: fz, size: [1, 0.7, 1], color: petal };
+      return { x: fx, y: height(fx, fz) + 0.2 + rng() * 0.08, z: fz, size: [1, 0.7, 1], color: petal };
     });
   });
   return [
@@ -243,7 +234,7 @@ function drawSmallThings(map: WorldMap, rng: Rng): Mesh[] {
 }
 
 /** One sheet of water under the whole map, seen only where the ground dips. */
-function drawWater(map: WorldMap): { mesh: Mesh; animate(seconds: number): void } {
+export function drawWater(map: WorldMap): { mesh: Mesh; animate(seconds: number): void } {
   const geometry = new PlaneGeometry(map.width, map.depth, map.width, map.depth);
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(map.width / 2, -0.17, map.depth / 2);
@@ -264,7 +255,7 @@ function drawWater(map: WorldMap): { mesh: Mesh; animate(seconds: number): void 
   };
 }
 
-function drawFireflies(map: WorldMap, rng: Rng): { points: Points; animate(seconds: number): void } {
+export function drawFireflies(map: WorldMap, rng: Rng): { points: Points; animate(seconds: number): void } {
   const homes = Array.from({ length: FIREFLIES }, () => [rng() * map.width, 0.4 + rng() * 1.8, rng() * map.depth]);
   const geometry = new BufferGeometry();
   const p = new BufferAttribute(new Float32Array(FIREFLIES * 3), 3);
