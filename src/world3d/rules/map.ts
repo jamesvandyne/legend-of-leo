@@ -32,6 +32,20 @@ export function isOpen(map: WorldMap, square: number): boolean {
   return thing === null || thing === "flowers";
 }
 
+/** Four spots around one, for how much of something is near it. */
+export const AROUND = [
+  [-0.3, -0.3],
+  [0.3, -0.3],
+  [-0.3, 0.3],
+  [0.3, 0.3],
+] as const;
+
+/** The share of a kind of ground around a spot, from 0 to 1, so the edges
+ *  between kinds are soft. */
+export function groundShare(map: WorldMap, x: number, z: number, kind: Ground): number {
+  return AROUND.filter(([dx, dz]) => map.ground[squareAt(map, x + dx, z + dz)] === kind).length / AROUND.length;
+}
+
 /** Whether someone `radius` wide fits at a spot. */
 export function fits(map: WorldMap, x: number, z: number, radius: number): boolean {
   return (

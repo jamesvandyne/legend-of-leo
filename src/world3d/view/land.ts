@@ -1,22 +1,9 @@
-// The lie of the land: how high the ground is and how much of each kind is
-// at a spot. Only for drawing; the rules see a flat grid.
+// The lie of the land: how high the ground is at a spot. Only for drawing;
+// the rules see a flat grid.
 
 import type { WorldMap } from "../rules";
-import { squareAt, type Ground } from "../rules/map";
+import { AROUND, groundShare, squareAt } from "../rules/map";
 import { smoothNoise } from "../rules/noise";
-
-const AROUND = [
-  [-0.3, -0.3],
-  [0.3, -0.3],
-  [-0.3, 0.3],
-  [0.3, 0.3],
-] as const;
-
-/** The share of a kind of ground around a spot, from 0 to 1, so the edges
- *  between kinds are soft. */
-export function groundShare(map: WorldMap, x: number, z: number, kind: Ground): number {
-  return AROUND.filter(([dx, dz]) => map.ground[squareAt(map, x + dx, z + dz)] === kind).length / AROUND.length;
-}
 
 /** How many of the four spots around one are under a tree. */
 export function treesAround(map: WorldMap, x: number, z: number): number {

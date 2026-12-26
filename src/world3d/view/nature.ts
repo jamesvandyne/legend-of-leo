@@ -19,9 +19,9 @@ import {
 } from "three";
 import { pick, type Rng } from "../../rng";
 import type { WorldMap } from "../rules";
-import type { Thing } from "../rules/map";
+import { groundShare, type Thing } from "../rules/map";
 import { hash, seededRng, smoothNoise } from "../rules/noise";
-import { groundShare, treesAround, type Height } from "./land";
+import { treesAround, type Height } from "./land";
 import { color, many, material, roughen, shadowed, type Placed } from "./make";
 
 /** How far the ground goes on past the edge of the map. */
