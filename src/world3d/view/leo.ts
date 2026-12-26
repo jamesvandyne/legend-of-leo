@@ -226,7 +226,7 @@ export function drawLeo(): Layer {
         arms[1].top.rotation.x = -1.2;
       }
 
-      throwing = events.some((e) => e.type === "threw" || e.type === "ballThrown") ? THROW : throwing - seconds;
+      throwing = events.some((e) => e.type === "threw" || e.type === "ballThrown" || e.type === "tossed") ? THROW : throwing - seconds;
       if (leo.carry || holdsBall(state))
         arms.forEach(({ top, bend }, i) => {
           top.rotation.set(-2.9, 0, i ? 0.15 : -0.15);

@@ -2,6 +2,7 @@
 
 import { BoxGeometry, Color, Group, InstancedMesh, MeshStandardMaterial, Object3D } from "three";
 import type { FoeKind, Stance, World3dEvent } from "../rules";
+import { PILED_CANS, SHELF } from "../rules/cans";
 import { color, shadowed } from "./make";
 import type { Layer } from "./types";
 
@@ -49,6 +50,11 @@ function burstFor(event: World3dEvent, leo: Stance): Burst | null {
     case "clang":
       // Off the middle of the shield.
       return { x: leo.x + Math.sin(leo.face) * 0.35, z: leo.z + Math.cos(leo.face) * 0.35, up: 0.7, colors: ["#ffffff", "#ffe38a"], count: 6, speed: 2 };
+    case "slimeWhacked":
+      return { ...event.at, up: 0.45, colors: event.gold ? ["#ffe48a", "#ffffff", "#f4c542"] : FOE_COLORS.slime, count: 10, speed: 2.4 };
+    case "fairOver":
+      if (event.result.game !== "cans" || event.result.down < PILED_CANS.length) return null;
+      return { x: SHELF.x, z: SHELF.z - 0.3, up: 1.6, colors: ["#f4c542", "#e74c3c", "#3f8fd6", "#ffffff"], count: 30, speed: 4 };
     case "bushCut":
       return { ...event.at, up: 0.3, colors: ["#3d8f3a", "#6cc455", "#2b6b2b"], count: 14, speed: 2.8 };
     case "rockBroke":

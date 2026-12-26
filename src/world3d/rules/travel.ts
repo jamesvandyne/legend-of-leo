@@ -1,6 +1,7 @@
 // Going from place to place, and using what is near.
 
 import { NOTHING_HERE, settled } from "./here";
+import { holdsStations, startFair } from "./fair";
 import type { Rng } from "../../rng";
 import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
@@ -47,6 +48,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     ride: null,
     sophieRide: null,
     talking: [],
+    fair: null,
   };
 }
 
@@ -54,7 +56,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
  *  or the ball is nearer. */
 export function stationNear(world: World3dState): Station | null {
   const { place, leo, ball } = world;
-  if (leo.carry || holdsBall(world)) return null;
+  if (leo.carry || holdsBall(world) || holdsStations(world)) return null;
   let best: Station | null = null;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
@@ -80,5 +82,7 @@ function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng)
       return getOn(world, use.ride, emit);
     case "snack":
       return eatSnack(world, emit, rng);
+    case "play":
+      return startFair(world, use.game, emit);
   }
 }

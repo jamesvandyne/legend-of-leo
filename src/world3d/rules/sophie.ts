@@ -13,7 +13,7 @@ import { turnTo } from "./walk";
  *  is told something else, or null, or goes to another place with him. */
 export type SophieTask = {
   /** What it is part of: her own jobs (sophieJobs.ts) or the playground. */
-  readonly job?: "ball" | "nap" | "ride";
+  readonly job?: "ball" | "nap" | "fair" | "ride";
 } & (
   /** Run there and wait. */
   | ({ readonly type: "goTo" } & Spot)

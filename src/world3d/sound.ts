@@ -4,6 +4,7 @@
 import type { Cue, CueName } from "../sound/cues";
 import type { TrackName, Tune } from "../sound/music";
 import type { PlaceId, World3dEvent, World3dState } from "./rules";
+import { PILED_CANS } from "./rules/cans";
 import type { FoeDeed } from "./rules/foes";
 /** The desert's boss has a tune of his own. He isn't built yet. */
 const cobraIsHere = (_world: World3dState) => false;
@@ -52,6 +53,13 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   greeted: (e) => ({ name: e.person.family ? "helloFamily" : "hello" }),
   rested: "rested",
   ate: "cookie",
+  fairStarted: (e) => ({ name: e.game === "whack" ? "whackStart" : "cansStart" }),
+  fairOver: ({ result }) => ({ name: result.game === "whack" ? "whackOver" : result.down === PILED_CANS.length ? "cansAllDown" : "cansLeft" }),
+  slimeUp: (e) => ({ name: e.gold ? "goldSlimePops" : "slimePops" }),
+  slimeWhacked: (e) => ({ name: e.gold ? "goldSlimeWhacked" : "slimeWhacked" }),
+  tossed: "throw",
+  canHit: "canHit",
+  canFell: "canFalls",
 };
 
 /** The effects for what just happened. The same one twice at once is only

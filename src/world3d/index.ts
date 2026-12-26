@@ -7,6 +7,7 @@ import type { Sound } from "../sound/synth";
 import type { Progress } from "../world/progress";
 import { bindControls, type TouchParts } from "./controls";
 import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
+import { leaveFair, type FairResult } from "./rules/fair";
 import { cuesFor3d, tuneFor } from "./sound";
 import { createSceneView, type SceneView } from "./view/scene";
 
@@ -26,7 +27,8 @@ export interface Stage {
 
 /** Its effects and music go to `sound`, and `openScreen` puts up a game that
  *  covers the world, such as the bakery. `progress` gives what is saved now,
- *  for places that show some of it. */
+ *  for places that show some of it, and `won` is told how each round at the
+ *  Toy Shop went, to save it. */
 export function createWorld3dScreen(
   { stage, canvas }: Stage,
   touch: TouchParts,
@@ -34,6 +36,7 @@ export function createWorld3dScreen(
   openScreen: (screen: ScreenId) => void,
   reducedMotion: () => boolean,
   progress: () => Progress,
+  won: (result: FairResult) => void,
 ): World3d {
   let isOpen = false;
   let state = createWorld3d();
@@ -57,6 +60,9 @@ export function createWorld3dScreen(
     for (const cue of cuesFor3d(events)) sound.play(cue);
     sound.music(tuneFor(state));
   };
+  const saveWins = (events: readonly World3dEvent[]) => {
+    for (const e of events) if (e.type === "fairOver") won(e.result);
+  };
   const openScreens = (events: readonly World3dEvent[]) => {
     for (const e of events) if (e.type === "opened") openScreen(e.screen);
   };
@@ -78,6 +84,7 @@ export function createWorld3dScreen(
           }
           view!.draw(state, events, 0.05);
           hear(events);
+          saveWins(events);
           openScreens(events);
           return events;
         },
@@ -114,6 +121,8 @@ export function createWorld3dScreen(
     },
     close() {
       isOpen = false;
+      // Nothing is left half played, for when he comes back.
+      state = leaveFair(state);
       controls.release();
     },
     frame(now) {
@@ -125,6 +134,7 @@ export function createWorld3dScreen(
       pressed = {};
       const events = play(input, seconds);
       hear(events);
+      saveWins(events);
       // Last, since it leaves the 3D world, and the screen has its own music.
       openScreens(events);
     },
