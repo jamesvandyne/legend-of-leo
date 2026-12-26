@@ -42,7 +42,7 @@ import type { Frame, Layer, PlaceView } from "./types";
 /** How far around the camera's target shadows are drawn. */
 const SHADOW_REACH = 15;
 /** The furthest the camera goes to the north of Leo for the King Cobra. */
-const MOST_ROOM = 1.8;
+const MOST_ROOM = 2.6;
 /** And how much further back it stands. */
 const COBRA_BACK = 0.25;
 
@@ -128,7 +128,7 @@ export function createSceneView(
   const cobraIn = ({ here: { foes } }: World3dState) => foes.find((f) => f.kind === "cobra");
   const risen = (state: World3dState) => Math.max(0, 1 + (cobraIn(state)?.height ?? -3) / 3);
   const roomAbove = (state: World3dState) =>
-    Math.max(0, Math.min(MOST_ROOM, (state.leo.z - (cobraIn(state)?.z ?? state.leo.z)) * 0.5)) * risen(state);
+    Math.max(0, Math.min(MOST_ROOM, (state.leo.z - (cobraIn(state)?.z ?? state.leo.z)) * 0.7)) * risen(state);
   let standBack = 0;
 
   /** What the camera looks at: Leo, but not past the edge of the map, or the
