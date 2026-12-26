@@ -57,6 +57,10 @@ function burstFor(event: World3dEvent, leo: Stance): Burst | null {
       return { x: leo.x, z: leo.z, up: event.in ? 0.4 : 0.1, colors: DROPS, count: event.in ? 14 : 8, speed: event.in ? 2.2 : 1.4 };
     case "splash":
       return { ...event.at, up: 0.4, colors: DROPS, count: 10, speed: 1.5 };
+    case "mounted":
+      return { ...event.at, up: 2, colors: ["#ff7aa2", "#ffb3c8", "#ffffff"], count: 10, speed: 1.6 };
+    case "weedBumped":
+      return { ...event.at, up: 0.4, colors: ["#c9a06a", "#a07a46"], count: 6, speed: 1.2 };
     default:
       return null;
   }

@@ -6,7 +6,7 @@ import type { Spot } from "./types";
 
 export type Ground = "grass" | "path" | "water" | "road" | "pavement" | "plaza" | "sand" | "floor";
 /** "solid" is anything drawn by the place itself: furniture, a fence, a wall. */
-export type Thing = "tree" | "bush" | "rock" | "flowers" | "building" | "solid";
+export type Thing = "tree" | "bush" | "rock" | "flowers" | "building" | "cactus" | "solid";
 
 export interface WorldMap {
   readonly width: number;

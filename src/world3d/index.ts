@@ -108,6 +108,7 @@ export function createWorld3dScreen(
       }
       isOpen = true;
       last = now;
+      state = { ...state, player: { grades: progress().grades, calm: reducedMotion() } };
       view.resize();
       sound.music(tuneFor(state));
       return true;

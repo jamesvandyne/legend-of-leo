@@ -21,6 +21,12 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
       return event.nap ? strings3d.nap : strings3d.rested;
     case "ate":
       return strings3d.ate(event.snack, event.healed);
+    case "pricked":
+      return strings3d.desert.ouch;
+    case "mounted":
+      return strings3d.desert.riding;
+    case "dismounted":
+      return strings3d.desert.hopOff;
     default:
       return null;
   }

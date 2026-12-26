@@ -12,7 +12,7 @@ export const isSwimming = (leo: Leo): boolean => leo.swim > DEEP;
 
 export const stepWater: Step = (world, _input, seconds, emit) => {
   const { leo, place } = world;
-  if (leo.busy) return leo.swim ? { ...world, leo: { ...leo, swim: 0 } } : world;
+  if (leo.busy || leo.mount !== null) return leo.swim ? { ...world, leo: { ...leo, swim: 0 } } : world;
   const depth = leo.height > OVER ? 0 : groundShare(place.map, leo.x, leo.z, "water");
   const sinking = leo.swim + (depth - leo.swim) * Math.min(1, seconds * 6);
   const next = { ...leo, swim: sinking < 0.001 ? 0 : sinking };

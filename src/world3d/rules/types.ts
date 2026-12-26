@@ -2,6 +2,7 @@
 // Sophie, rides...) has its own file with a `Step`, and index.ts plays them
 // in turn.
 
+import type { CamelPark } from "./camels";
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
 import type { Carry } from "./carry";
@@ -64,7 +65,10 @@ export type Use =
   | { readonly type: "open"; readonly screen: ScreenId }
   /** Leo gets up again where the station is. */
   | { readonly type: "sleep"; readonly bed: Bed }
-  | { readonly type: "snack" };
+  | { readonly type: "snack" }
+  /** Get on this camel, or off the one he is on. */
+  | { readonly type: "ride"; readonly camel: number }
+  | { readonly type: "getOff" };
 
 /** Someone who says something when Leo comes near. They stand on a square
  *  that the map marks "solid". */
@@ -117,6 +121,9 @@ export interface Place {
   readonly rocks?: number;
   /** Where the red ball is, in places that have it. */
   readonly ball?: Spot;
+  readonly camels?: CamelPark;
+  /** How many tumbleweeds roll by. */
+  readonly weeds?: number;
   /** Where Sophie naps while Leo sleeps. Without one she lies down where she is. */
   readonly dogBed?: Stance;
 }
@@ -151,6 +158,9 @@ export interface Leo extends Stance {
   /** What has hold of him, so he doesn't walk by himself: whoever sets it
    *  moves him and lets him go. */
   readonly busy: Busy | null;
+  /** The camel he is on, by its id. He steers it, so unlike `busy` it leaves
+   *  him free to walk, fight and travel. */
+  readonly mount: number | null;
   /** A swing of the sword: seconds since it began, and the monsters it has
    *  hit. It lasts a little past the swing, until he can swing again. */
   readonly swing: { readonly time: number; readonly hit: readonly number[] } | null;
@@ -165,7 +175,16 @@ export interface Leo extends Stance {
 /** Each part of the game that takes hold of Leo adds its own. */
 export type Busy = "sleeping" | "riding" | "throwing" | "asked";
 
+/** What the rules need to know about the player. */
+export interface Player {
+  /** The school grades chosen, for questions. */
+  readonly grades: readonly number[];
+  /** Asked for less motion. */
+  readonly calm: boolean;
+}
+
 export interface World3dState {
+  readonly player: Player;
   readonly place: Place;
   readonly leo: Leo;
   readonly sophie: Sophie;
@@ -192,6 +211,8 @@ export interface World3dState {
   readonly sleep: Sleep | null;
   /** Seconds until Leo can have another cookie. */
   readonly snackWait: number;
+  /** Seconds until a cactus can prick him again. */
+  readonly prickWait: number;
 }
 
 export type World3dEvent =
@@ -245,6 +266,13 @@ export type World3dEvent =
   | { readonly type: "ballThrown" }
   | { readonly type: "ballBounced" }
   | { readonly type: "ballFetched" }
+  /** Leo ran into a cactus. */
+  | { readonly type: "pricked"; readonly at: Spot }
+  /** Leo and Sophie got on a camel, or off it. */
+  | { readonly type: "mounted"; readonly at: Spot }
+  | { readonly type: "dismounted" }
+  /** A tumbleweed rolled into Leo. */
+  | { readonly type: "weedBumped"; readonly at: Spot }
   /** `healed` if it gave anything back. */
   | { readonly type: "ate"; readonly snack: Snack; readonly healed: boolean };
 

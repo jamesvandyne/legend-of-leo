@@ -2,6 +2,7 @@
 // place. Written like strings.ts: see there for how furigana is marked.
 
 import { text } from "../index";
+import { desertText } from "./desert";
 import { cityStrings, hotelStrings } from "./city";
 import { fights } from "./fights";
 import { townStrings } from "./town";
@@ -25,4 +26,6 @@ export const strings3d = {
   ...townStrings,
 
   arcade: arcadeText,
+
+  desert: desertText,
 };

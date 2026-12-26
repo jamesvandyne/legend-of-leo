@@ -49,6 +49,10 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   ballFetched: "bark",
   rested: "rested",
   ate: "cookie",
+  pricked: "cactus",
+  mounted: "camelRide",
+  dismounted: "camelOff",
+  weedBumped: "tumbleweed",
 };
 
 /** The effects for what just happened. The same one twice at once is only

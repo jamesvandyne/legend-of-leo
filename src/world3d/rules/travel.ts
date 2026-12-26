@@ -4,6 +4,7 @@ import { NOTHING_HERE, settled } from "./here";
 import type { Rng } from "../../rng";
 import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
+import { camelStation, getOff, rideCamel } from "./camels";
 import { sophieBeside } from "./sophie";
 import { fallAsleep } from "./sleep";
 import { eatSnack } from "./snack";
@@ -37,7 +38,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     place: there.place,
     here: { ...there.here, fresh: true },
     away,
-    leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null, swing: null, shield: false, swim: 0 },
+    leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null, mount: null, swing: null, shield: false, swim: 0 },
     sophie: sophieBeside(there.place.map, at),
     exitsOpen: false,
     danger: 0,
@@ -50,7 +51,9 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
 export function stationNear(world: World3dState): Station | null {
   const { place, leo } = world;
   if (leo.carry || holdsBall(world)) return null;
-  let best: Station | null = null;
+  let best = camelStation(world);
+  // On a camel, the only thing to do is get off.
+  if (leo.mount !== null) return best;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
   return best;
@@ -73,5 +76,9 @@ function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng)
       return fallAsleep(world, use.bed, station, emit);
     case "snack":
       return eatSnack(world, emit, rng);
+    case "ride":
+      return rideCamel(world, use.camel, emit);
+    case "getOff":
+      return getOff(world, emit);
   }
 }

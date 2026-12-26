@@ -19,6 +19,7 @@ import {
 import { isSwimming } from "../rules";
 import { SWING_SECONDS } from "../rules/sword";
 import { holdsBall } from "../rules/ball";
+import { sitOnCamel, standUp } from "./camelSeat";
 import { color, material, part } from "./make";
 import type { Layer } from "./types";
 
@@ -251,6 +252,11 @@ export function drawLeo(): Layer {
       if (raised > 0.05) {
         arms[0].top.rotation.x = -1.35 * raised;
         arms[0].top.rotation.z = 0.3 * raised;
+      }
+      if (leo.mount === null) standUp(legs);
+      else {
+        const camel = state.here.camels.find((c) => c.id === leo.mount);
+        sitOnCamel(group, legs, arms, ground, camel?.stride ?? 0, swung < 1 || raised > 0.05);
       }
       const asleep = leo.busy === "sleeping";
       group.rotation.x = asleep ? -Math.PI / 2 : 0;

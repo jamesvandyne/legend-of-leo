@@ -14,6 +14,9 @@ import { MAX_HALVES } from "./hearts";
 import { NOTHING_HERE } from "./here";
 import { getPlace } from "./places";
 import { sophieBeside, stepSophie } from "./sophie";
+import { stepCactus } from "./cactus";
+import { stepCamels } from "./camels";
+import { stepWeeds } from "./weeds";
 import { stepSophieJobs } from "./sophieJobs";
 import { stepShield } from "./shield";
 import { stepSword } from "./sword";
@@ -43,6 +46,9 @@ const STEPS: readonly Step[] = [
   stepShield,
   stepWalk,
   stepWater,
+  stepCactus,
+  stepCamels,
+  stepWeeds,
   // Before the ball and rocks, so the press that throws one isn't a swing too.
   stepSword,
   stepBall,
@@ -63,6 +69,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
   const place = typeof where === "string" ? getPlace(where) : where;
   const stance = at ?? { ...place.map.start, face: place.camera ? Math.PI : 0 };
   return {
+    player: { grades: [1], calm: false },
     place,
     leo: {
       ...stance,
@@ -73,6 +80,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
       safe: 0,
       push: { x: 0, z: 0 },
       busy: null,
+      mount: null,
       swing: null,
       shield: false,
       carry: null,
@@ -90,6 +98,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     ball: restingBall(place),
     sleep: null,
     snackWait: 0,
+    prickWait: 0,
   };
 }
 

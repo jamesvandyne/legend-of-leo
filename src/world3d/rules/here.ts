@@ -3,6 +3,8 @@
 
 import type { Loose, Thrown } from "./carry";
 import type { Blob } from "./blobs";
+import type { Camel } from "./camels";
+import type { Weed } from "./weeds";
 import type { Drop } from "./drops";
 import type { Foe, FoeKind } from "./foes/types";
 
@@ -20,11 +22,13 @@ export interface Here {
   /** Lying about for Leo to pick up, and in the air. */
   readonly loose: readonly Loose[];
   readonly thrown: readonly Thrown[];
+  readonly camels: readonly Camel[];
+  readonly weeds: readonly Weed[];
   /** Leo has just come here, or starts again, and needs some room. */
   readonly fresh: boolean;
 }
 
-export const NOTHING_HERE: Here = { foes: [], stage: "empty", wait: 0, met: [], blobs: [], drops: [], loose: [], thrown: [], fresh: true };
+export const NOTHING_HERE: Here = { foes: [], stage: "empty", wait: 0, met: [], blobs: [], drops: [], loose: [], thrown: [], camels: [], weeds: [], fresh: true };
 
 /** Seconds until new monsters come, and until a boss does. */
 export const REFILL_SECONDS = 7;

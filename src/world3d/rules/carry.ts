@@ -43,7 +43,7 @@ const GRAVITY = 14;
 const AIM_HEIGHT = 0.35;
 const KNOCK = 7;
 /** How high each thing on a square stops a rock. */
-const TALL = { tree: 2.6, building: 2.6, solid: 1, bush: 0.7, rock: 0.5, flowers: 0 };
+const TALL = { tree: 2.6, building: 2.6, solid: 1, cactus: 1, bush: 0.7, rock: 0.5, flowers: 0 };
 
 /** The nearest thing he can pick up from where he is. */
 export function looseNear({ leo, here }: World3dState): Loose | null {

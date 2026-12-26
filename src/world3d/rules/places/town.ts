@@ -13,9 +13,9 @@ const DEPTH = 48;
 /** Squares at the edge that are always trees. */
 const BORDER = 2;
 const START = { x: 20.5, z: 23.5 };
-/** The stones are in a row along the main street. The next one, to Skyline
- *  City, goes at x 25.5, and the desert's at 28.5. */
+/** The stones are in a row along the main street. */
 const TO_FOREST = { x: 17.5, z: 23.5 };
+const TO_DESERT = { x: 28.5, z: 23.5 };
 
 /** The first and last square across each street. */
 const STREETS_DOWN = [
@@ -239,6 +239,7 @@ export const town = (): Place => ({
   exits: [
     { kind: "stone", x: 25.5, z: 23.5, to: "city", arrive: { x: 14.5, z: 23.8, face: 0 } },
       { kind: "stone", ...TO_FOREST, to: "forest", arrive: { x: 12.5, z: 24.5, face: 0 } },
+    { kind: "stone", ...TO_DESERT, to: "desert", arrive: { x: 8.5, z: 24.5, face: 0 } },
     ...OPEN.map((shop) => wayInto(houseOf(shop), shop, roomEntrance(ROOM_ROWS))),
   ],
   stations: [],
