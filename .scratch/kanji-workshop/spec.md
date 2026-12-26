@@ -58,6 +58,7 @@ A new folder `src/content/parts/`, with one `gradeN.json` per grade, picked up a
 | `stack` | top, bottom | 男 = 田 力, 音 = 立 日 |
 | `tri` | top, bottom left, bottom right | 森 = 木 木 木 |
 | `box` | around, inside | 国 = 囗 玉 |
+| `gate` | around, inside (lower down) | 間 = 門 日 |
 
 - `reading` must be a taught reading of the kanji, with okurigana written out.
 - **Example word:** where another kanji in the game's data has the same reading, the entry needs a `word`, shown with a blank: 校 (こう) as 学□ (がっこう). A test checks this. Of the grade 1 kanji below it applies to 早, 村, 校, 町, 字, 名, 貝, 天, 花 and 森, since the check covers every grade (速 is also はやい).
