@@ -23,12 +23,29 @@ export const strings = {
   soundEffects: { en: text`Sound`, ja: text`音{おと}` },
   music: { en: text`Music`, ja: text`音楽{おんがく}` },
 
+  // The 3D world
+  world3d: { en: text`3D World`, ja: text`3Dの世界{せかい}` },
+  jump: { en: text`Jump`, ja: text`ジャンプ` },
+  swing3d: { en: text`Swing`, ja: text`けん` },
+  grab3d: { en: text`Grab`, ja: text`つかむ` },
+  shield3d: { en: text`Shield`, ja: text`たて` },
+  help3d: {
+    en: text`Walk: arrow keys, or drag on the left. Jump: K. Swing: space. Grab or use: E. Shield: hold F.`,
+    ja: text`歩{ある}く：やじるしキーか、左{ひだり}がわをなぞる。ジャンプ：K。けん：スペース。つかむ・使{つか}う：E。たて：Fをおしつづける。`,
+  },
+  no3d: {
+    en: text`Sorry, the 3D world can’t run on this device.`,
+    ja: text`ごめんね。3Dの世界{せかい}は、このきかいではうごかないよ。`,
+  },
+
   // Title page
   tagline: {
     en: text`Munch the right answers. Run from the monster!`,
     ja: text`正{ただ}しいこたえを食{た}べよう。モンスターからにげろ！`,
   },
   start: { en: text`Start`, ja: text`スタート` },
+  start3d: { en: text`Start in 3D`, ja: text`3Dでスタート` },
+  titlePage: { en: text`Title`, ja: text`タイトル` },
   pressStart: { en: text`Press space or tap Start.`, ja: text`スペースか「スタート」をおしてね。` },
 
   // World map

@@ -15,5 +15,8 @@
   "貝": {"layout": "stack", "parts": ["目", "八"], "reading": "かい", "en": "a shell", "word": "□がら", "wordReading": "かいがら"},
   "百": {"layout": "stack", "parts": ["一", "白"], "reading": "ひゃく", "en": "a hundred"},
   "天": {"layout": "stack", "parts": ["一", "大"], "reading": "てん", "en": "the sky", "word": "□気", "wordReading": "てんき"},
-  "花": {"layout": "stack", "parts": ["艹", "化"], "reading": "はな", "en": "a flower", "word": "□火", "wordReading": "はなび"}
+  "花": {"layout": "stack", "parts": ["艹", "化"], "reading": "はな", "en": "a flower", "word": "□火", "wordReading": "はなび"},
+  "空": {"layout": "stack", "parts": ["穴", "工"], "reading": "そら", "en": "the sky"},
+  "四": {"layout": "box", "parts": ["囗", "儿"], "reading": "よん", "en": "four"},
+  "正": {"layout": "stack", "parts": ["一", "止"], "reading": "ただしい", "en": "right, correct"}
 }

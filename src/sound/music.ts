@@ -3,6 +3,8 @@
 // the one before it and "." is a rest. "|" only marks bars for reading.
 // All tunes here are original.
 
+import { tracks3d, type Track3d } from "./music3d";
+
 export type TrackName =
   | "map"
   | "room"
@@ -16,19 +18,35 @@ export type TrackName =
   | "inkForest"
   | "inkVolcano"
   | "inkSea"
-  | "inkIce";
+  | "inkIce"
+  | Track3d;
 export type Wave = "square" | "triangle" | "sawtooth" | "sine";
 
 export interface Voice {
   wave: Wave;
   /** Loudness from 0 to 1, before the music volume. */
   gain: number;
+  /** How much of its length each note sounds for: 0.9 if not given, which
+   *  leaves a small gap so repeated notes stay separate. */
+  hold?: number;
   notes: string;
 }
 
 export interface Track {
   bpm: number;
+  /** Takes the edge off the notes and gives them a faint echo. */
+  soft?: boolean;
+  /** How loud a tick each eighth note has, over and over. */
+  ticks?: readonly number[];
   voices: Voice[];
+}
+
+/** What to play: a track, and maybe a battle track in time with it. */
+export interface Tune {
+  readonly track: TrackName;
+  readonly battle?: TrackName;
+  /** From 0, only the track, to 1, only the battle. */
+  readonly danger?: number;
 }
 
 export interface Note {
@@ -260,6 +278,7 @@ export const tracks: Record<TrackName, Track> = {
       { wave: "square", gain: 0.08, notes: "B4 . . . B4 . . . | G4 . . . G4 . . . | E4 . . . E4 . . . | D#4 . . . F#4 . . ." },
     ],
   },
+  ...tracks3d,
 };
 
 /** Each region's room and boss music, by region id. */

@@ -9,7 +9,7 @@ import { strings } from "../../text/strings";
 import { kanjiByGrade, taughtReadings } from "../kanji";
 
 /** How the parts sit in the kanji's frame. */
-export type Layout = "side" | "stack" | "tri" | "box";
+export type Layout = "side" | "stack" | "tri" | "box" | "gate";
 
 /** A kanji to build. */
 export interface Build {
@@ -58,6 +58,7 @@ const GAPS: Record<Layout, readonly Bilingual[]> = {
   stack: [strings.gapTop, strings.gapBottom],
   tri: [strings.gapTop, strings.gapBottomLeft, strings.gapBottomRight],
   box: [strings.gapAround, strings.gapInside],
+  gate: [strings.gapAround, strings.gapInside],
 };
 
 /** Where each gap of a layout is, in writing order. */

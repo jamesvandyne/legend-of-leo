@@ -33,7 +33,24 @@ export interface Progress {
   readonly words: WordResults;
   /** How well each kanji has been built at the Kanji Workshop, by kanji. */
   readonly built: BuiltResults;
+  /** What Leo has won at the 3D world's games. */
+  readonly fun3d: Fun3d;
 }
+
+/** The 3D world's games for fun. None of it counts anywhere else. */
+export interface Fun3d {
+  /** Won at the Toy Shop. */
+  readonly tickets: number;
+  /** The most points in a round of Whack-a-Slime. */
+  readonly whackBest: number;
+  /** How many of each prize the claw machine has given, by prize. */
+  readonly prizes: Readonly<Record<string, number>>;
+  /** Games won against the computer. */
+  readonly paddleWins: number;
+  readonly hockeyWins: number;
+}
+
+export const NO_FUN: Fun3d = { tickets: 0, whackBest: 0, prizes: {}, paddleWins: 0, hockeyWins: 0 };
 
 /** A wheel with every paddle lit is finished. One finished with every first
  *  answer right is golden, and stays golden. */
@@ -66,12 +83,12 @@ const OLD_KEY = "kanji-muncher/progress";
 /** Version 2 added records, version 3 the grades the Ink King was beaten
  *  with, version 4 the Kanji Book, version 5 what is new in it, version 6
  *  Leo's gear, version 7 the Number Mill's wheels, version 8 the Word
- *  Bakery's loaves, and version 9 the Kanji Workshop's kanji. Older saves
- *  load with none. */
-const VERSION = 9;
+ *  Bakery's loaves, version 9 the Kanji Workshop's kanji, and version 10
+ *  what was won at the 3D world's games. Older saves load with none. */
+const VERSION = 10;
 
 export function freshProgress(defaultGrades: readonly number[]): Progress {
-  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR, wheels: {}, words: {}, built: {} };
+  return { cleared: [], grades: defaultGrades, records: {}, inkKingGrades: [], kanji: {}, newKanji: [], dojoNews: false, gear: STARTING_GEAR, wheels: {}, words: {}, built: {}, fun3d: NO_FUN };
 }
 
 /** Load saved progress, keeping only grades that still have data. */
@@ -96,7 +113,7 @@ function parse(saved: unknown): Progress | null {
   if (typeof saved !== "object" || saved === null) return null;
   const s = saved as Record<string, unknown>;
   const version = s.version as number;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, VERSION].includes(version)) return null;
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, VERSION].includes(version)) return null;
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   const numbers = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number");
   if (!strings(s.cleared) || !numbers(s.grades)) return null;
@@ -117,6 +134,8 @@ function parse(saved: unknown): Progress | null {
   if (!isWords(words)) return null;
   const built = version >= 9 ? s.built : {};
   if (!isBuilt(built)) return null;
+  const fun3d = version >= 10 ? s.fun3d : NO_FUN;
+  if (!isFun3d(fun3d)) return null;
   return {
     cleared: s.cleared as string[],
     grades: s.grades as number[],
@@ -129,6 +148,7 @@ function parse(saved: unknown): Progress | null {
     wheels,
     words,
     built,
+    fun3d,
   };
 }
 
@@ -152,6 +172,13 @@ function isWords(v: unknown): v is WordResults {
 function isBuilt(v: unknown): v is BuiltResults {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
   return Object.values(v).every((r) => r === "built" || r === "golden");
+}
+
+function isFun3d(v: unknown): v is Fun3d {
+  if (typeof v !== "object" || v === null) return false;
+  const f = v as Record<string, unknown>;
+  const counts = [f.tickets, f.whackBest, f.paddleWins, f.hockeyWins];
+  return counts.every((n) => typeof n === "number") && typeof f.prizes === "object" && f.prizes !== null && Object.values(f.prizes).every((n) => typeof n === "number");
 }
 
 function isBook(v: unknown): v is KanjiBook {

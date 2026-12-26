@@ -2,6 +2,7 @@
 // the synth turns these names into actual sound.
 
 import type { GameEvent } from "../game";
+import type { Effect3d } from "./effects3d";
 
 export type CueName =
   | "step"
@@ -31,12 +32,15 @@ export type CueName =
   /** A word came out of the Word Bakery's oven. */
   | "bake"
   /** A kanji was finished at the Kanji Workshop. */
-  | "hammer";
+  | "hammer"
+  /** The 3D world's, which src/world3d/sound.ts picks from. */
+  | Effect3d;
 
 export interface Cue {
   readonly name: CueName;
   /** For "yum": the streak so far, so each munch in a row sounds a little
-   *  higher. For "star": which star, so each one chimes higher. */
+   *  higher. For "star": which star, so each one chimes higher. For
+   *  "sleepHeart": Leo's half hearts now, the same way. */
   readonly level?: number;
   /** For "newInBook": how long to hold it back, so it rings after the tune
    *  the room ends with. */

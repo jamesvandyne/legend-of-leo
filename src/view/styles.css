@@ -53,7 +53,9 @@ h2{font-size:22px;margin:12px 0 4px}
 .title-art .s1{animation-delay:-.4s}.title-art .s2{width:110px;height:110px;animation-delay:-.8s}
 .title-art svg{width:100%;height:100%}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.title .b.start{font-size:24px;padding:12px 48px;margin:16px 0 8px;box-shadow:0 0 12px 3px #ffe45c}
+.starts{display:flex;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.title .b.start{font-size:22px;line-height:1.35;width:210px;max-width:44%;padding:12px 6px;margin:8px;box-shadow:0 0 12px 3px #ffe45c}
+@media (max-width:480px){.title .b.start{font-size:16px;margin:8px 5px}}
 .overworld{position:relative;aspect-ratio:4/3;margin:12px 0;border:4px solid #c99a3b;border-radius:10px;overflow:hidden}
 .overworld .land{position:absolute;inset:0;width:100%;height:100%}
 .place{position:absolute;transform:translate(-50%,-50%);border:3px solid #c99a3b;border-radius:10px;background:#fdf6dc;color:#222;font-family:inherit;font-size:clamp(9px,2.8vw,13px);font-weight:700;line-height:1.5;padding:1px 6px;white-space:nowrap}
@@ -285,6 +287,83 @@ body[data-phase=ice]{--ink-tint:#bfe8ff}
 .paused[hidden]{display:none}
 .paused p{font-size:24px;font-weight:700;color:#ffe45c}
 .paused .b{font-size:20px;padding:10px 32px;box-shadow:0 0 12px 3px #ffe45c}
+/* The 3D world: a wide picture, with a stick and a button over it on touch
+   screens. */
+body[data-area=world3d]{min-height:100vh;background:#0e2418}
+body[data-area=world3d] main{max-width:1240px}
+.stage3d{position:relative;margin:10px 4px 8px;height:calc(100vh - 156px);min-height:300px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #5b3a22}
+.stage3d[hidden]{display:none}
+.stage3d canvas{display:block;width:100%;height:100%;touch-action:none}
+.stick{position:absolute;left:0;bottom:0;width:50%;height:75%;touch-action:none}
+.knob{position:absolute;left:28px;bottom:28px;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:3px solid #fff9;background:#fff3;pointer-events:none}
+.pads{position:absolute;right:10px;bottom:12px;width:156px;height:156px}
+.pads button{position:absolute;width:74px;height:74px;padding:0;border-radius:50%;border:3px solid #1d3b2a;color:#1d2b22;font-size:12px;line-height:1.25;font-weight:700;touch-action:none;-webkit-user-select:none;user-select:none}
+.pads [hidden]{display:none}
+#swing{right:0;bottom:0;background:#ffd76a}
+#jump{left:0;bottom:0;background:#8fd0ff}
+#grab{right:0;top:0;background:#c9f0a8}
+#shield{left:0;top:0;background:#e6d3ff}
+.message3d,.hint3d,.bubble3d{position:absolute;pointer-events:none;line-height:1.35}
+.message3d{left:50%;top:54px;transform:translateX(-50%);width:max-content;max-width:88%;box-sizing:border-box;padding:8px 18px;border-radius:12px;background:#0d1f15dd;color:#fff6d5;font-size:18px;font-weight:700}
+.hint3d{left:50%;bottom:12px;transform:translateX(-50%);max-width:88%;box-sizing:border-box;padding:6px 14px;border-radius:10px;background:#0d1f15dd;font-size:15px}
+.hint3d kbd{display:inline-block;min-width:20px;padding:0 4px;border-radius:5px;background:#fdf6dc;color:#222;font:700 14px/20px system-ui,sans-serif}
+.bubble3d{left:0;top:0;width:max-content;max-width:220px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#fffdf5;color:#2a1a0e;font-size:14px;box-shadow:0 3px 0 #0004}
+.bubble3d b{display:block;color:#8a4a1e;font-size:12px}
+.message3d[hidden],.hint3d[hidden],.bubble3d[hidden]{display:none}
+@media (hover:none) and (pointer:coarse){.hint3d{bottom:178px}.hint3d kbd{display:none}}
+/* Sideways on a phone there is room between the stick and the buttons. */
+@media (hover:none) and (pointer:coarse) and (max-height:480px){.hint3d{bottom:10px;max-width:40%}}
+.status3d{position:absolute;left:0;right:0;top:0;height:46px;box-sizing:border-box;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:linear-gradient(#000a,#0000);font-size:13px;line-height:1.25;font-weight:700;text-shadow:0 1px 2px #000,0 0 3px #000}
+.hearts3d,.gems3d{display:flex;align-items:center;width:92px}
+.hearts3d>svg{width:26px;height:24px;margin-right:3px}
+.gems3d{justify-content:flex-end;font-size:18px}.gems3d svg{width:16px;height:19px;margin-right:5px}
+.boss3d{position:absolute;left:50%;top:46px;width:62%;max-width:420px;transform:translateX(-50%);pointer-events:none;color:#ffe45c;font-size:14px;line-height:1.7;text-shadow:0 1px 2px #000,0 0 3px #000}
+.boss3d b{display:block}
+.boss3d div{height:12px;box-sizing:border-box;border:2px solid #000;border-radius:6px;overflow:hidden;background:#3a1414}
+.boss3d i{display:block;height:100%;background:linear-gradient(#8ef06a,#3f8f2a);transition:width .2s}
+.stage3d.bossing .message3d{top:90px;padding:3px 14px;font-size:15px;line-height:1.25}
+.fair3d{position:absolute;left:50%;top:46px;transform:translateX(-50%);width:max-content;max-width:96%;box-sizing:border-box;padding:4px 6px;border-radius:12px;background:#0d1f15dd;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:12px;line-height:1.3}
+.fair3d>*{margin:0 7px}
+.fair3d b{color:#f4c542}
+.fair3d i{display:block;min-width:28px;font:700 22px/1.1 system-ui,sans-serif}
+.fair3d p{font-size:15px;line-height:1.35;font-weight:700}
+.fair3d p:last-child:not(:first-child){color:#f4c542}
+.fair3d.over{flex-wrap:wrap}.fair3d.over p{white-space:nowrap}
+.fair3d[hidden]{display:none}
+.stage3d.playing .message3d{top:118px;padding:3px 14px;font-size:15px;line-height:1.25}
+@media (min-width:600px){.fair3d{top:4px}.stage3d.playing .message3d{top:auto;bottom:62px}}
+.arrow3d{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none}
+.arrow3d svg{display:block;width:100%;height:100%;animation:point3d 1s ease-in-out infinite}
+@keyframes point3d{50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.arrow3d svg{animation:none}}
+.lost3d{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:#2a0505b8}
+.lost3d>b{color:#ffc9c0;font-size:28px;line-height:1.35}.lost3d p{margin:10px 0 14px;font-size:16px;line-height:1.7}
+.lost3d .b{opacity:.5;transition:opacity .2s}.lost3d.ready .b{opacity:1}
+.boss3d[hidden],.arrow3d[hidden],.lost3d[hidden]{display:none}
+.bite3d{position:absolute;left:0;top:0;right:0;bottom:0;padding:86px 8px 0;background:#1a120899;outline:none}
+.bite3d[hidden]{display:none}
+.bite3d .box{box-sizing:border-box;max-width:460px;margin:0 auto;padding:10px 12px 14px;border:4px solid #f2c63a;border-radius:16px;background:#1f1a14;color:#fff}
+.bite3d p{margin:0;font-size:16px;font-weight:700;line-height:1.4;color:#ffe48a}
+.bite3d #bite3d-question{margin:4px 0 8px;font-size:38px;line-height:1.25;color:#fff}
+.bite3d .answers{display:flex;margin:0 -4px;opacity:.6}
+.bite3d.ready .answers{opacity:1}
+.bite3d button{position:relative;flex:1;min-width:0;min-height:66px;margin:0 4px;padding:0;border:3px solid #000;border-bottom-width:6px;border-radius:12px;background:#f4c542;color:#2a1a0e;font:700 28px system-ui,sans-serif;cursor:pointer}
+.bite3d button:focus{outline:4px solid #fff;outline-offset:-1px}
+.bite3d button small{position:absolute;right:6px;bottom:1px;font-size:12px}
+.bite3d.over button{opacity:.45;cursor:default}
+.bite3d.over button.right{opacity:1;background:#8ef06a}
+.bite3d.over button.wrong{opacity:1;background:#f0897c;text-decoration:line-through}
+.bite3d .left{height:10px;margin-top:12px;border-radius:5px;overflow:hidden;background:#ffffff33}
+.bite3d .left i{display:block;height:100%;background:#8ef06a}
+@media (max-height:520px){.bite3d{padding-top:8px}}
+.night3d{position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,30,70,.25),rgba(5,10,35,.75));opacity:0;pointer-events:none;transition:opacity 1.2s}
+.night3d.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.night3d{transition:none}}
+.fade3d{position:absolute;left:0;top:0;right:0;bottom:0;background:#0b140e;opacity:0;pointer-events:none}
+.fade3d.now{animation:fade3d .7s ease-out}
+@keyframes fade3d{0%,25%{opacity:1}100%{opacity:0}}
+.no3d{margin:60px 0;font-size:19px}
+.no3d[hidden]{display:none}
 /* Old iPads on iOS 12 (Safari 12) have neither aspect-ratio (Safari 15) nor
    flex gap (14.1), so one test covers both. Squares get their height from the
    board's width (main's, less its padding) and --cols, set by roomView. */
@@ -451,3 +530,45 @@ body[data-area=workshop]{min-height:100vh;background:#38474b radial-gradient(cir
 .millwheel{animation:millwheel 14s linear infinite}
 @keyframes millwheel{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.turn,.num,.spin .turn,.spin .num{transition:none}.sack.yes,.sack.no,.millwheel{animation:none}}
+/* The arcade's games: a neon room, with each machine's own colour. */
+body[data-area=paddle]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b0614}
+body[data-area=paddle]{background-image:linear-gradient(#ff3fa40d 1px,transparent 1px),linear-gradient(90deg,#3fe0ff0d 1px,transparent 1px);background-size:24px 24px}
+body[data-area=paddle] main,body[data-area=claw] main,body[data-area=hockey] main{max-width:960px}
+body[data-area=hockey]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b1430 radial-gradient(#3fe0ff22 1.5px,transparent 2px);background-size:22px 22px}
+body[data-area=claw]{min-height:100vh;--neon:#ff3fa4;--rim:#ff3fa4;background:#140a24 radial-gradient(#ff3fa422 1.5px,transparent 2px);background-size:22px 22px}
+.arcade-sign{color:var(--neon);text-shadow:0 0 12px var(--neon);font-size:clamp(16px,4.4vw,20px);line-height:1.6}
+/* The name goes up beside the sound buttons, to leave the picture more room. */
+#arcade .headed{justify-content:flex-start;pointer-events:none}
+@media (min-width:360px){#arcade .headed{margin-top:-40px}}
+#arcade .headed>*{pointer-events:auto}
+#arcade .headed h2{margin:2px 10px 2px 0}
+#arcade .b{min-height:44px;box-sizing:border-box;font-size:15px;padding:4px 14px;line-height:1.4}
+#arcade .b.go{font-size:18px;padding:6px 26px;background:#ffd34d}
+#arcade .b[aria-pressed=true]{background:var(--neon)}
+#arcade .b[aria-disabled=true]{opacity:.5}
+#arcade .b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.arcade-menu{max-width:560px;margin:8px auto}
+.arcade-menu .goal{font-size:18px;font-weight:700;line-height:1.8}
+.arcade-menu .b.go{display:block;margin:12px auto}
+.arcade-menu .how{font-size:14px;line-height:1.8;color:#d9d3ee}
+.arcade-menu .wins{color:#ffe14a;font-weight:700;line-height:1.8;margin-top:8px}
+.arcade-stage{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+.arcade-screen{flex:none;border:6px solid var(--rim);border-radius:14px;box-shadow:0 0 24px var(--neon);overflow:hidden;line-height:0}
+.arcade-screen canvas{display:block;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.arcade-side{box-sizing:border-box;width:100%;max-width:560px;padding-top:4px}
+.arcade-side .say{min-height:60px;margin:6px 0 2px}
+.arcade-side .say:empty{visibility:hidden}
+.arcade-controls .b{margin:4px;vertical-align:middle}
+.claw-pad{display:flex;justify-content:center}
+#arcade .claw-pad .b{padding:4px 8px}
+#arcade .claw-arrow{min-width:64px;height:64px;font-size:26px;background:#3fe0ff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#arcade .claw-drop{min-width:92px;height:64px;font-size:18px;font-weight:700;background:#ff3fa4;color:#fff;text-shadow:0 1px 2px #5a0033}
+.prizes-name{font-size:13px;line-height:1.8}
+.prizes{display:flex;flex-wrap:wrap;justify-content:center;min-height:46px}
+.prize{position:relative;width:42px;height:46px}
+.prize canvas{display:block;width:40px;height:40px}
+.prize b{position:absolute;right:0;bottom:0;padding:0 3px;border-radius:6px;background:#0b0614d0;color:#ffe14a;font-size:12px;line-height:16px}
+/* Words beside the picture, where there is more room across than down. */
+@media (orientation:landscape) and (max-height:480px){.arcade-stage{flex-direction:row;align-items:flex-start;justify-content:center}.arcade-side{flex:none;width:250px;padding:0 0 0 10px}}
+@media (orientation:landscape) and (min-width:620px){.arcade-stage.tall{flex-direction:row;align-items:flex-start;justify-content:center}.arcade-stage.tall .arcade-side{flex:none;width:250px;padding:0 0 0 14px}}
+@media (max-height:480px){.arcade-side .say{min-height:48px;font-size:13px;line-height:1.5;padding:2px 8px}.prizes-name{display:none}#arcade .claw-arrow,#arcade .claw-drop{height:50px;padding:2px 8px}#arcade .claw-drop{font-size:15px;line-height:1.25}}

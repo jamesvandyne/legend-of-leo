@@ -37,6 +37,7 @@ describe("the workshop's kanji", () => {
   it("gives each gap a name, in writing order", () => {
     expect(gapNames("tri").map((g) => g.en.strings.join(""))).toEqual(["top", "bottom left", "bottom right"]);
     expect(gapNames("box")).toHaveLength(2);
+    expect(gapNames("gate")).toHaveLength(2);
   });
 
   it("lists the kanji of the selected grades, lowest grade first", () => {

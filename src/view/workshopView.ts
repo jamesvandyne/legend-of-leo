@@ -57,6 +57,11 @@ const GAP_AT: Record<Layout, readonly (readonly [number, number, number, number]
     [0, 0, 100, 100],
     [26, 26, 48, 48],
   ],
+  // 門 over a part, as in 間: its inside is lower down.
+  gate: [
+    [0, 0, 100, 100],
+    [28, 36, 44, 50],
+  ],
 };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
