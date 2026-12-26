@@ -1,6 +1,7 @@
 // How the parts of the 3D picture fit together.
 
 import type { Group, PerspectiveCamera } from "three";
+import type { Progress } from "../../world/progress";
 import type { World3dEvent, World3dState } from "../rules";
 import type { Height } from "./land";
 
@@ -18,6 +19,8 @@ export interface Frame {
   /** How high the ground is in this place. */
   readonly height: Height;
   readonly camera: PerspectiveCamera;
+  /** What is saved, such as the kanji built at the workshop. */
+  readonly progress: Progress;
 }
 
 /** A place's own look, made the first time Leo goes there. Only the one he

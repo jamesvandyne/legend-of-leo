@@ -18,12 +18,30 @@ The workshop room's shelf shows the kanji built most recently, golden ones in go
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 Design: `../spec.md`
 
-- [ ] A loaf, a kanji and a star earned from the 3D town show in the Village, and the other way round.
-- [ ] Opened from the Village, all three go back to the Village as before.
-- [ ] Keys pressed in a game don't move Leo, and none stays held when he comes back.
-- [ ] The Gear Shop's coins still count kanji mastered from the 3D town.
+- [x] A loaf, a kanji and a star earned from the 3D town show in the Village, and the other way round.
+- [x] Opened from the Village, all three go back to the Village as before.
+- [x] Keys pressed in a game don't move Leo, and none stays held when he comes back.
+- [x] The Gear Shop's coins still count kanji mastered from the 3D town.
 - [ ] New text is in `strings.ts` in English and Japanese, and the project notes (CLAUDE.md) are up to date.
+
+## Comments
+
+**2026-12-26, Claude:** Built.
+
+- The three rooms are the prototype's. The games are the game's own screens, opened with `{ type: "open", screen }`.
+- "Going back" was mostly there already. Fixed: the end panel of a practice round led to the picture world, and now leads to the 3D World when that is where the book was opened; and coming back scrolls to the top, for a long shelf or book.
+- The oven's fire has no light of its own (the prototype's had one), to save old iPads the work.
+- The workshop's shelf shows the last eight kanji, newest first. Saves have no dates, so this is the order in which each was first built: building one again doesn't move it.
+- The baker, the woodworker and the teacher are the prototype's people. Their lines don't name a key, since a touch screen has none.
+- Checked in the browser with real keys and clicks: a word baked, a whole round of five kanji built, and a star from practice, each started from its room. Each was in the save, the star was seen in the Village's Kanji Book, and each way back (the button and both end panels) led to the spot where Leo stood. Walking was held down while each game opened, and arrows, E and K pressed in it: he didn't move, and nothing stayed held. From the Village, all three lead back to the Village.
+- The Gear Shop's coins are worked out from the same saved kanji as before, so nothing there changed. Not mastered one for real, which takes two days.
+- Not checked: a real iPad. Not playtested.
+- The last box is left open for whoever updates CLAUDE.md. The text is in `src/text/world3d/town.ts`, in both languages.
+
+For the project notes:
+- Player: in Maple Town the Word Bakery, the Kanji Workshop and the Kanji School each have a room with someone in it who says what to do. Using the counter, the workbench or the teacher's desk opens the same game as in the Village, with the same save, and leaving it goes back to the room.
+- Code: `createWorld3dScreen` is given `progress`, and every `Frame` has it as `progress`, for places that show something saved.

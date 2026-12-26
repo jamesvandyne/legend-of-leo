@@ -282,6 +282,7 @@ const world3d = createWorld3dScreen(
   { stick: $("stick"), knob: $("knob"), jump: $("jump"), swing: $("swing"), grab: $("grab"), shield: $("shield") },
   (screen) => openFrom3d(screen),
   () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
+  () => progress,
 );
 const view = createRoomView({ grid: $("grid"), hud: $("hud"), clock: $("clock"), best: $("best"), rule: $("rule"), message: $("msg"), lantern: $("fight-lantern") }, tap, drawLeo);
 

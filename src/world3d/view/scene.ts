@@ -14,6 +14,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import type { Progress } from "../../world/progress";
 import type { PlaceId, World3dEvent, World3dState } from "../rules";
 import { drawBall } from "./ball";
 import { drawFloats } from "./floats";
@@ -43,8 +44,8 @@ interface Shown extends PlaceView {
 
 /** Get everything ready to draw on a canvas, with words over it in `stage`.
  *  Throws if the device has no WebGL. With `calm`, nothing sways and the
- *  camera doesn't drift. */
-export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, calm: boolean): SceneView {
+ *  camera doesn't drift. `progress` gives what is saved now. */
+export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, calm: boolean, progress: () => Progress): SceneView {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
@@ -128,7 +129,7 @@ export function createSceneView(canvas: HTMLCanvasElement, stage: HTMLElement, c
       sun.position.set(target.x + 8, 16, target.z + 5);
       sun.target.position.copy(target);
 
-      const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera };
+      const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera, progress: progress() };
       place.animate?.(frame);
       place.stones.animate(frame);
       place.people.animate(frame);

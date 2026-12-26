@@ -172,8 +172,10 @@ const houseOf = (shop: Shop) => townPlan().houses.find((h) => h.shop === shop)!;
 /** Where Leo stands when he comes out of a building into the town. */
 export const outsideShop = (shop: Shop): Stance => outsideOf(houseOf(shop));
 
-/** The buildings that are open, with how many rows of floor their rooms have. */
-const OPEN: readonly { readonly shop: Shop & PlaceId; readonly rows: number }[] = [{ shop: "home", rows: 9 }];
+/** The buildings that are open. The rest say so on a board. */
+const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school"];
+/** Every room in town has this many rows of floor. */
+const ROOM_ROWS = 9;
 
 export const town = (): Place => ({
   id: "town",
@@ -181,7 +183,7 @@ export const town = (): Place => ({
   map: townPlan().map,
   exits: [
     { kind: "stone", ...TO_FOREST, to: "forest", arrive: { x: 12.5, z: 24.5, face: 0 } },
-    ...OPEN.map(({ shop, rows }) => wayInto(houseOf(shop), shop, roomEntrance(rows))),
+    ...OPEN.map((shop) => wayInto(houseOf(shop), shop, roomEntrance(ROOM_ROWS))),
   ],
   stations: [],
   people: [],
