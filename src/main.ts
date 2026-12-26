@@ -280,6 +280,7 @@ const millView = createMillView($("millpage"), { turn: (wheel) => turnWheel(whee
 const world3d = createWorld3dScreen(
   { stage: $("stage3d"), canvas: $("canvas3d") as HTMLCanvasElement },
   { stick: $("stick"), knob: $("knob"), jump: $("jump"), swing: $("swing"), grab: $("grab"), shield: $("shield") },
+  sound,
   (screen) => openFrom3d(screen),
   () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
 );
@@ -412,13 +413,15 @@ function openFrom3d(screen: ScreenId) {
 function openWorld3d() {
   showScene("world3d");
   setArea("world3d");
-  sound.music("map");
   sound.play({ name: "select" });
   const works = world3d.open(clock.now());
   $("stage3d").hidden = !works;
   $("help3d").hidden = !works;
   $("no3d").hidden = works;
-  if (!works) $("no3d-world").focus();
+  // The 3D world has its own music.
+  if (works) return;
+  sound.music("map");
+  $("no3d-world").focus();
 }
 
 /** Back to the world from the 3D one, with focus on the way in. */

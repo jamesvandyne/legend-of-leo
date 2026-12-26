@@ -67,9 +67,18 @@ export class FakeNode {
     const freq = this.frequency.changes[0]?.[1];
     this.played.push({ kind: this.kind, start: this.startsAt, end, wave: this.type, freq, node: this });
   }
-  /** Everything this sound goes through, nearest first. */
+  /** Everything this sound goes through, nearest first, each once. */
   path(): FakeNode[] {
-    return this.to.flatMap((n) => [n, ...n.path()]);
+    const through: FakeNode[] = [];
+    const follow = (node: FakeNode) => {
+      for (const n of node.to)
+        if (!through.includes(n)) {
+          through.push(n);
+          follow(n);
+        }
+    };
+    follow(this);
+    return through;
   }
 }
 

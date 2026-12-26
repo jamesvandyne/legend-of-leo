@@ -135,6 +135,8 @@ export interface World3dState {
   /** Off just after he arrives, until he has stepped away from the way out
    *  he came by, so he isn't sent straight back. */
   readonly exitsOpen: boolean;
+  /** How near trouble is, from 0 to 1. The music follows it. */
+  readonly danger: number;
   /** Out of hearts. Nothing moves until he tries again. */
   readonly lost: boolean;
 }

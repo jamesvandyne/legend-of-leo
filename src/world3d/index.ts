@@ -3,8 +3,10 @@
 // first time it is opened and kept, so coming back is quick and he is where
 // he was.
 
+import type { Sound } from "../sound/synth";
 import { bindControls, type TouchParts } from "./controls";
 import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
+import { cuesFor3d, tuneFor } from "./sound";
 import { createSceneView, type SceneView } from "./view/scene";
 
 export interface World3d {
@@ -21,10 +23,12 @@ export interface Stage {
   readonly canvas: HTMLCanvasElement;
 }
 
-/** `openScreen` puts up a game that covers the world, such as the bakery. */
+/** Its effects and music go to `sound`, and `openScreen` puts up a game that
+ *  covers the world, such as the bakery. */
 export function createWorld3dScreen(
   { stage, canvas }: Stage,
   touch: TouchParts,
+  sound: Pick<Sound, "play" | "music">,
   openScreen: (screen: ScreenId) => void,
   reducedMotion: () => boolean,
 ): World3d {
@@ -43,6 +47,10 @@ export function createWorld3dScreen(
     state = next.state;
     view!.draw(state, next.events, seconds);
     return next.events;
+  };
+  const hear = (events: readonly World3dEvent[]) => {
+    for (const cue of cuesFor3d(events)) sound.play(cue);
+    sound.music(tuneFor(state));
   };
   const openScreens = (events: readonly World3dEvent[]) => {
     for (const e of events) if (e.type === "opened") openScreen(e.screen);
@@ -64,6 +72,7 @@ export function createWorld3dScreen(
             events.push(...next.events);
           }
           view!.draw(state, events, 0.05);
+          hear(events);
           openScreens(events);
           return events;
         },
@@ -95,6 +104,7 @@ export function createWorld3dScreen(
       isOpen = true;
       last = now;
       view.resize();
+      sound.music(tuneFor(state));
       return true;
     },
     close() {
@@ -105,7 +115,11 @@ export function createWorld3dScreen(
       if (!isOpen || held) return;
       const seconds = (now - last) / 1000;
       last = now;
-      if (seconds > 0) openScreens(play(controls.read(), seconds));
+      if (seconds <= 0) return;
+      const events = play(controls.read(), seconds);
+      hear(events);
+      // Last, since it leaves the 3D world, and the screen has its own music.
+      openScreens(events);
     },
   };
 }

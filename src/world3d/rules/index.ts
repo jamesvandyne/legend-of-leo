@@ -3,6 +3,7 @@
 // state and plays the events.
 
 import type { Rng } from "../../rng";
+import { stepDanger } from "./danger";
 import { MAX_HALVES } from "./hearts";
 import { getPlace } from "./places";
 import { sophieBeside, stepSophie } from "./sophie";
@@ -20,7 +21,7 @@ export { goTo, stationNear } from "./travel";
 const LONGEST_STEP = 0.05;
 
 /** Played in this order every step. */
-const STEPS: readonly Step[] = [stepStations, stepWalk, stepTravel, stepSophie];
+const STEPS: readonly Step[] = [stepStations, stepWalk, stepTravel, stepSophie, stepDanger];
 
 /** Leo at the start of a place, or at a spot in it. */
 export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): World3dState {
@@ -40,6 +41,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     },
     sophie: sophieBeside(place.map, stance),
     exitsOpen: false,
+    danger: 0,
     lost: false,
   };
 }

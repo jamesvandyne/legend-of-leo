@@ -31,6 +31,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     leo: { ...world.leo, x: at.x, z: at.z, face: at.face, height: 0, rise: 0, walking: false, push: { x: 0, z: 0 }, busy: null },
     sophie: sophieBeside(place.map, at),
     exitsOpen: false,
+    danger: 0,
   };
 }
 
