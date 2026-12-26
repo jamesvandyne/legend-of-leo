@@ -81,7 +81,11 @@ export function forest(): Place {
     id: "forest",
     name: strings3d.forest,
     map: forestMap(),
-    exits: [{ kind: "stone", x: 9.5, z: 22.5, to: "home", arrive: roomEntrance(9) }],
+    exits: [
+      { kind: "stone", x: 9.5, z: 22.5, to: "home", arrive: roomEntrance(9) },
+      // TEMPORARY, until Skyline City has the arcade's door.
+      { kind: "stone", x: 15.5, z: 26.5, to: "arcade", arrive: roomEntrance(9) },
+    ],
     stations: [],
     people: [],
   };
