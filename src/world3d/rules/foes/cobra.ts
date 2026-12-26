@@ -5,6 +5,8 @@
 // "dizzy".
 
 import { biteLeo } from "../bite";
+import { fits } from "../map";
+import { isClear, wayTo } from "../route";
 import { facing, towards } from "./moves";
 import type { FoeRules, Foe, Moment, Turn } from "./types";
 
@@ -18,6 +20,7 @@ const DIG_WIDTH = 2.5;
 const FURTHEST = 3.6;
 const NEAREST = 2.4;
 const BITE_FROM = 6;
+const WIDTH = 0.45;
 const BITE_SPEED = 4.5;
 /** His head comes down this far in front of him, and catches anyone within
  *  `BITE_REACH` of there. */
@@ -26,7 +29,8 @@ const BITE_REACH = 1.1;
 
 export const cobra: FoeRules = {
   hits: HITS,
-  radius: 1,
+  // Thinner than he looks, so cacti don't hem him in.
+  radius: WIDTH,
   touch: 0,
   clear: 0,
   tall: 3.2,
@@ -72,7 +76,14 @@ function act(foe: Foe, moment: Moment): Turn {
         // He is quicker below half health.
         return { foe: { ...foe, mood: "rear", left: foe.hits < HITS / 2 ? 0.6 : 0.85 } };
       }
-      return { foe, go: away > FURTHEST ? towards(toLeo, 1.3) : away < NEAREST ? towards(toLeo, -0.9) : undefined };
+      const { map } = world.place;
+      const free = (x: number, z: number) => fits(map, x, z, WIDTH);
+      // Near enough to bite, unless something is in the way: then round it.
+      if (away > FURTHEST || (away > NEAREST && !isClear(free, foe, leo))) {
+        const { spot } = wayTo(map, free, foe, leo);
+        return { foe, go: towards(Math.atan2(spot.x - foe.x, spot.z - foe.z), 1.3) };
+      }
+      return { foe, go: away < NEAREST ? towards(toLeo, -0.9) : undefined };
     }
   }
 }

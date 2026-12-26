@@ -52,3 +52,5 @@ Design: `../spec.md`
 For the project notes:
 - Player: the desert has ten monsters (4 fast scorpions, 3 slow cactlings, 3 sand slimes), then the King Cobra, drawn by the game's first player: 18 hits. Only his bite hurts. When it lands everything stops for a question from the Number Mill's facts, with four answers and 8 seconds, the only countdown in the game. Right blocks it and makes him dizzy; wrong or late costs a whole heart. Losing starts again at him.
 - Code: `rules/foes/cobra.ts`, `rules/foes/chaser.ts` (monsters that just chase) and `rules/bite.ts` (the question, played alone while `state.bite` is set); `view/foes/` has the looks and `view/bite.ts` the panel. The answer reaches the rules as `answer` in `Input`.
+
+**2026-12-26, Claude:** Checked by someone who didn't build it. The cobra was hemmed in by cacti: in 35 of 120 fights he never got near enough to bite. He is thinner now and goes round what is in the way, and a test stands Leo in 60 places against both bosses. The whole fight wasn't played again in the browser after that.
