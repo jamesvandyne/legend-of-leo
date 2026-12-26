@@ -179,7 +179,7 @@ const houseOf = (shop: Shop) => townPlan().houses.find((h) => h.shop === shop)!;
 export const outsideShop = (shop: Shop): Stance => outsideOf(houseOf(shop));
 
 /** The buildings that are open. The rest say so on a board. */
-const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school", "cafe"];
+const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school", "cafe", "toys"];
 /** Every room in town has this many rows of floor. */
 const ROOM_ROWS = 9;
 

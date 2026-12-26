@@ -22,6 +22,7 @@ import { drawBursts } from "./bursts";
 import { drawBushes } from "./bushes";
 import { drawCarried } from "./carried";
 import { drawDrops } from "./drops";
+import { createFairStatus } from "./fairStatus";
 import { drawFoes } from "./foes";
 import type { Progress } from "../../world/progress";
 import { drawBall } from "./ball";
@@ -89,7 +90,7 @@ export function createSceneView(
   /** Drawn in every place, in this order. */
   const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawBall(), drawFloats(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press)];
+  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createFairStatus(stage)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;

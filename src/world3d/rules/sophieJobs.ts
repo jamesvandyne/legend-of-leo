@@ -1,7 +1,8 @@
 // What Sophie does by herself when she isn't just following Leo: she brings
-// the ball back, and has a nap while he sleeps.
+// the ball back, has a nap while he sleeps, and watches him at the Toy Shop.
 
 import { dogBringsBall, dogTakesBall } from "./ball";
+import { isPlaying, WATCH_FROM } from "./fair";
 import { tellSophie } from "./sophie";
 import type { Step, World3dState } from "./types";
 
@@ -20,6 +21,9 @@ export const stepSophieJobs: Step = (world, _input, _seconds, emit) => {
     return tellSophie(world, { type: "nap", job: "nap", ...bed });
   }
   if (sophie.task?.job === "nap") return tellSophie(world, null);
+
+  if (isPlaying(world)) return sophie.task?.job === "fair" ? world : tellSophie(world, { type: "goTo", job: "fair", ...WATCH_FROM });
+  if (sophie.task?.job === "fair") return tellSophie(world, null);
 
   if (!ball || ball.thrown === null || ball.state === "held") return stopFetching(world);
   if (ball.state !== "fetched") {

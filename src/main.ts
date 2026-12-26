@@ -140,6 +140,7 @@ import {
   seeKanji,
   type Progress,
 } from "./world/progress";
+import { addFairRound } from "./world/fairWins";
 import { createWorld3dScreen } from "./world3d";
 import type { ScreenId } from "./world3d/rules";
 import { village, type Building, type BuildingKind } from "./world/village";
@@ -286,6 +287,7 @@ const world3d = createWorld3dScreen(
   (screen) => openFrom3d(screen),
   () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
   () => progress,
+  (result) => keep({ ...progress, fun3d: addFairRound(progress.fun3d, result) }),
 );
 const arcade = createArcade(
   $("arcade-name"),

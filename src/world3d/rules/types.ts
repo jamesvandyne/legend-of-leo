@@ -6,6 +6,7 @@ import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
 import type { Carry } from "./carry";
 import type { FoeDeed, FoeKind, FoePlan } from "./foes/types";
+import type { Fair, FairGame, FairResult } from "./fair";
 import type { Here } from "./here";
 import type { Ball } from "./ball";
 import type { WorldMap } from "./map";
@@ -64,7 +65,8 @@ export type Use =
   | { readonly type: "open"; readonly screen: ScreenId }
   /** Leo gets up again where the station is. */
   | { readonly type: "sleep"; readonly bed: Bed }
-  | { readonly type: "snack" };
+  | { readonly type: "snack" }
+  | { readonly type: "play"; readonly game: FairGame };
 
 /** Someone who says something when Leo comes near. They stand on a square
  *  that the map marks "solid". */
@@ -192,6 +194,8 @@ export interface World3dState {
   readonly sleep: Sleep | null;
   /** Seconds until Leo can have another cookie. */
   readonly snackWait: number;
+  /** A round of one of the Toy Shop's games, and for a while after it. */
+  readonly fair: Fair | null;
 }
 
 export type World3dEvent =
@@ -245,6 +249,16 @@ export type World3dEvent =
   | { readonly type: "ballThrown" }
   | { readonly type: "ballBounced" }
   | { readonly type: "ballFetched" }
+  | { readonly type: "fairStarted"; readonly game: FairGame }
+  /** Tickets are won only here. */
+  | { readonly type: "fairOver"; readonly result: FairResult }
+  /** A slime comes out of its hole. */
+  | { readonly type: "slimeUp"; readonly gold: boolean }
+  | { readonly type: "slimeWhacked"; readonly gold: boolean; readonly at: Spot }
+  /** A ball thrown at the cans. */
+  | { readonly type: "tossed" }
+  | { readonly type: "canHit" }
+  | { readonly type: "canFell" }
   /** `healed` if it gave anything back. */
   | { readonly type: "ate"; readonly snack: Snack; readonly healed: boolean };
 

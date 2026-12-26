@@ -8,6 +8,7 @@ import { stepLost } from "./again";
 import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
+import { stepFair } from "./fair";
 import { stepFoes, stepRoom } from "./foes";
 import { restingBall, stepBall } from "./ball";
 import { MAX_HALVES } from "./hearts";
@@ -39,6 +40,7 @@ const LONGEST_STEP = 0.05;
 /** Played in this order every step. */
 const STEPS: readonly Step[] = [
   stepRoom,
+  stepFair,
   stepStations,
   stepShield,
   stepWalk,
@@ -90,6 +92,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     ball: restingBall(place),
     sleep: null,
     snackWait: 0,
+    fair: null,
   };
 }
 
