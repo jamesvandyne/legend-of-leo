@@ -480,3 +480,32 @@ body[data-area=workshop]{min-height:100vh;background:#38474b radial-gradient(cir
 .millwheel{animation:millwheel 14s linear infinite}
 @keyframes millwheel{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.turn,.num,.spin .turn,.spin .num{transition:none}.sack.yes,.sack.no,.millwheel{animation:none}}
+/* The arcade's games: a neon room, with each machine's own colour. */
+body[data-area=paddle]{min-height:100vh;--neon:#3fe0ff;--rim:#2f3fd8;background:#0b0614}
+body[data-area=paddle]{background-image:linear-gradient(#ff3fa40d 1px,transparent 1px),linear-gradient(90deg,#3fe0ff0d 1px,transparent 1px);background-size:24px 24px}
+body[data-area=paddle] main{max-width:960px}
+.arcade-sign{color:var(--neon);text-shadow:0 0 12px var(--neon);font-size:20px;line-height:1.6}
+/* The name goes up beside the sound buttons, to leave the picture more room. */
+#arcade .headed{justify-content:flex-start;margin-top:-40px;pointer-events:none}
+#arcade .headed>*{pointer-events:auto}
+#arcade .headed h2{margin:2px 10px 2px 0}
+#arcade .b{min-height:44px;box-sizing:border-box;font-size:15px;padding:4px 14px;line-height:1.4}
+#arcade .b.go{font-size:18px;padding:6px 26px;background:#ffd34d}
+#arcade .b[aria-pressed=true]{background:var(--neon)}
+#arcade .b[aria-disabled=true]{opacity:.5}
+#arcade .b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.arcade-menu{max-width:560px;margin:8px auto}
+.arcade-menu .goal{font-size:18px;font-weight:700;line-height:1.8}
+.arcade-menu .b.go{display:block;margin:12px auto}
+.arcade-menu .how{font-size:14px;line-height:1.8;color:#d9d3ee}
+.arcade-menu .wins{color:#ffe14a;font-weight:700;line-height:1.8;margin-top:8px}
+.arcade-stage{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+.arcade-screen{flex:none;border:6px solid var(--rim);border-radius:14px;box-shadow:0 0 24px var(--neon);overflow:hidden;line-height:0}
+.arcade-screen canvas{display:block;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.arcade-side{box-sizing:border-box;width:100%;max-width:560px;padding-top:4px}
+.arcade-side .say{min-height:60px;margin:6px 0 2px}
+.arcade-side .say:empty{visibility:hidden}
+.arcade-controls .b{margin:4px}
+/* Words beside the picture, where there is more room across than down. */
+@media (orientation:landscape) and (max-height:480px){.arcade-stage{flex-direction:row;justify-content:center}.arcade-side{flex:none;width:190px;padding:0 0 0 10px}}
+@media (orientation:landscape) and (min-width:620px){.arcade-stage.tall{flex-direction:row;justify-content:center}.arcade-stage.tall .arcade-side{flex:none;width:200px;padding:0 0 0 14px}}

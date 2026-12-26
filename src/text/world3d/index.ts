@@ -2,10 +2,13 @@
 // place. Written like strings.ts: see there for how furigana is marked.
 
 import { text } from "../index";
+import { arcadeText } from "./arcade";
 
 export const strings3d = {
   // Places
   forest: { en: text`The Forest`, ja: text`森{もり}` },
   town: { en: text`Maple Town`, ja: text`かえで町{まち}` },
   home: { en: text`Leo’s Room`, ja: text`レオの部屋{へや}` },
+
+  arcade: arcadeText,
 };
