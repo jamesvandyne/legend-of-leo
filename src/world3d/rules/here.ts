@@ -2,14 +2,20 @@
 // Leo leaves and taken out when he comes back.
 
 import type { Loose, Thrown } from "./carry";
+import type { Blob } from "./blobs";
 import type { Drop } from "./drops";
-import type { Foe } from "./foes/types";
+import type { Foe, FoeKind } from "./foes/types";
 
 export interface Here {
   readonly foes: readonly Foe[];
-  /** "empty" is before monsters come, for `wait` more seconds. */
-  readonly stage: "empty" | "foes";
+  /** "empty" is before monsters come, for `wait` more seconds. "boss" is
+   *  his fight, and he comes after `wait` too. */
+  readonly stage: "empty" | "foes" | "boss";
   readonly wait: number;
+  /** Kinds that have been announced. */
+  readonly met: readonly FoeKind[];
+  /** Slime in the air. */
+  readonly blobs: readonly Blob[];
   readonly drops: readonly Drop[];
   /** Lying about for Leo to pick up, and in the air. */
   readonly loose: readonly Loose[];
@@ -18,4 +24,18 @@ export interface Here {
   readonly fresh: boolean;
 }
 
-export const NOTHING_HERE: Here = { foes: [], stage: "empty", wait: 0, drops: [], loose: [], thrown: [], fresh: true };
+export const NOTHING_HERE: Here = { foes: [], stage: "empty", wait: 0, met: [], blobs: [], drops: [], loose: [], thrown: [], fresh: true };
+
+/** Seconds until new monsters come, and until a boss does. */
+export const REFILL_SECONDS = 7;
+export const BOSS_SECONDS = 1;
+
+/** A place while Leo is away or trying again: what was in the air is gone,
+ *  and a boss starts his fight over. */
+export const settled = (here: Here): Here => ({
+  ...here,
+  ...(here.stage === "boss" ? { foes: [], wait: BOSS_SECONDS } : {}),
+  thrown: [],
+  blobs: [],
+  fresh: true,
+});

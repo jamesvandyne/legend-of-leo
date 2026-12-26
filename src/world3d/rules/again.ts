@@ -1,7 +1,8 @@
 // Out of hearts: nothing moves until Leo tries again. Monsters he has beaten
-// stay beaten.
+// stay beaten, and a boss starts over.
 
 import { MAX_HALVES } from "./hearts";
+import { settled } from "./here";
 import type { Step } from "./types";
 
 /** So a button he was already pressing doesn't start it at once. */
@@ -34,6 +35,6 @@ export const stepLost: Step = (world, input, seconds, emit) => {
       carry: null,
       swim: 0,
     },
-    here: { ...world.here, drops: [], thrown: [], fresh: true },
+    here: { ...settled(world.here), drops: [] },
   };
 };

@@ -2,7 +2,7 @@
 // to him.
 
 import { pick, type Rng } from "../../../rng";
-import { reachableFrom } from "../map";
+import { fits, reachableFrom } from "../map";
 import type { Spot, World3dState } from "../types";
 import { FOES } from "./kinds";
 import type { Foe, FoeKind, FoePlan } from "./types";
@@ -11,6 +11,12 @@ import type { Foe, FoeKind, FoePlan } from "./types";
  *  this far away. */
 const TOO_CLOSE = 4;
 const PUT_AWAY = 6;
+/** How far from Leo a boss lands, and how wide a space it needs. */
+const BOSS_NEAREST = 4;
+const BOSS_FURTHEST = 6;
+const BOSS_ROOM = 0.7;
+/** Within this to each side, so he is in the picture on a narrow phone. */
+const BOSS_ASIDE = 2.5;
 
 export function newFoe(kind: FoeKind, id: number, at: Spot, rng: Rng): Foe {
   return {
@@ -27,7 +33,10 @@ export function newFoe(kind: FoeKind, id: number, at: Spot, rng: Rng): Foe {
     left: 0,
     heading: rng() * 2 * Math.PI,
     turn: 0,
+    cool: 0,
+    attacks: 0,
     height: 0,
+    rise: 0,
     ...FOES[kind].start?.(rng),
   };
 }
@@ -55,6 +64,28 @@ export function spawnFoes(world: World3dState, plan: FoePlan, rng: Rng): World3d
     Array.from({ length: count }, () => newFoe(kind, nextId++, farSpot(spots, world.leo, away, rng), rng)),
   );
   return { ...world, nextId, here: { ...world.here, foes } };
+}
+
+/** Where a boss lands: a few squares from Leo, away from the camera if it can
+ *  be, with no water or trees under it. */
+function bossSpot(world: World3dState, rng: Rng): Spot {
+  const { leo, place } = world;
+  const spots = openSpots(world);
+  const roomy = spots
+    .filter((s) => fits(place.map, s.x, s.z, BOSS_ROOM))
+    .map((s) => ({ ...s, away: Math.hypot(s.x - leo.x, s.z - leo.z) }))
+    .filter((s) => s.away >= BOSS_NEAREST);
+  const near = roomy.filter((s) => s.away <= BOSS_FURTHEST);
+  const behind = near.filter((s) => s.z < leo.z && Math.abs(s.x - leo.x) < BOSS_ASIDE);
+  if (near.length) return pick(rng, behind.length ? behind : near);
+  return roomy.length ? roomy.reduce((a, b) => (b.away < a.away ? b : a)) : farSpot(spots, leo, BOSS_NEAREST, rng);
+}
+
+export function spawnBoss(world: World3dState, kind: FoeKind, rng: Rng): World3dState {
+  const { leo, here, nextId } = world;
+  const at = bossSpot(world, rng);
+  const boss = { ...newFoe(kind, nextId, at, rng), face: Math.atan2(leo.x - at.x, leo.z - at.z) };
+  return { ...world, nextId: nextId + 1, here: { ...here, foes: [boss] } };
 }
 
 /** Give Leo room when he comes to a place or tries again. */

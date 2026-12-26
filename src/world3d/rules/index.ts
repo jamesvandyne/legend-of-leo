@@ -4,6 +4,7 @@
 
 import type { Rng } from "../../rng";
 import { stepLost } from "./again";
+import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
 import { stepFoes, stepRoom } from "./foes";
@@ -18,7 +19,7 @@ import { stepWalk } from "./walk";
 import { stepWater } from "./water";
 
 export { aimTarget, looseNear, type Carry } from "./carry";
-export { nearestFoe, type Foe, type FoeKind } from "./foes";
+export { bossOf, nearestFoe, type Foe, type FoeKind } from "./foes";
 export type { WorldMap } from "./map";
 export * from "./types";
 export { goTo, stationNear } from "./travel";
@@ -39,6 +40,7 @@ const STEPS: readonly Step[] = [
   stepSword,
   stepCarry,
   stepFoes,
+  stepBlobs,
   stepDrops,
   stepTravel,
 ];

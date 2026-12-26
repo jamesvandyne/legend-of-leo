@@ -1,6 +1,6 @@
 // Going from place to place, and using what is near.
 
-import { NOTHING_HERE } from "./here";
+import { NOTHING_HERE, settled } from "./here";
 import { getPlace } from "./places";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
 
@@ -25,8 +25,8 @@ export const stepTravel: Step = (world, _input, _seconds, emit) => {
 /** Leo in another place, or somewhere else in this one, standing still. */
 export function goTo(world: World3dState, id: World3dState["place"]["id"], at: Stance): World3dState {
   const { place, here } = world;
-  const away = { ...world.away, [place.id]: { place, here: { ...here, thrown: [] } } };
-  const there = away[id] ?? { place: getPlace(id), here: NOTHING_HERE };
+  const away = place.id === id ? world.away : { ...world.away, [place.id]: { place, here: settled(here) } };
+  const there = place.id === id ? { place, here } : (away[id] ?? { place: getPlace(id), here: NOTHING_HERE });
   return {
     ...world,
     place: there.place,

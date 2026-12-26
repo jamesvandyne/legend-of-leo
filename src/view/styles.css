@@ -313,6 +313,11 @@ body[data-area=world3d] main{max-width:1240px}
 .hearts3d,.gems3d{display:flex;align-items:center;width:92px}
 .hearts3d>svg{width:26px;height:24px;margin-right:3px}
 .gems3d{justify-content:flex-end;font-size:18px}.gems3d svg{width:16px;height:19px;margin-right:5px}
+.boss3d{position:absolute;left:50%;top:46px;width:62%;max-width:420px;transform:translateX(-50%);pointer-events:none;color:#ffe45c;font-size:14px;line-height:1.7;text-shadow:0 1px 2px #000,0 0 3px #000}
+.boss3d b{display:block}
+.boss3d div{height:12px;box-sizing:border-box;border:2px solid #000;border-radius:6px;overflow:hidden;background:#3a1414}
+.boss3d i{display:block;height:100%;background:linear-gradient(#8ef06a,#3f8f2a);transition:width .2s}
+.stage3d.bossing .message3d{top:90px;padding:3px 14px;font-size:15px;line-height:1.25}
 .arrow3d{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none}
 .arrow3d svg{display:block;width:100%;height:100%;animation:point3d 1s ease-in-out infinite}
 @keyframes point3d{50%{transform:scale(1.2)}}
@@ -320,7 +325,7 @@ body[data-area=world3d] main{max-width:1240px}
 .lost3d{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:#2a0505b8}
 .lost3d>b{color:#ffc9c0;font-size:28px;line-height:1.35}.lost3d p{margin:10px 0 14px;font-size:16px;line-height:1.7}
 .lost3d .b{opacity:.5;transition:opacity .2s}.lost3d.ready .b{opacity:1}
-.arrow3d[hidden],.lost3d[hidden]{display:none}
+.boss3d[hidden],.arrow3d[hidden],.lost3d[hidden]{display:none}
 .fade3d{position:absolute;left:0;top:0;right:0;bottom:0;background:#0b140e;opacity:0;pointer-events:none}
 .fade3d.now{animation:fade3d .7s ease-out}
 @keyframes fade3d{0%,25%{opacity:1}100%{opacity:0}}

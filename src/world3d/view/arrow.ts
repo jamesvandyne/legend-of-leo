@@ -2,7 +2,8 @@
 // when none is in sight.
 
 import { Vector3 } from "three";
-import { nearestFoe } from "../rules";
+import { nearestFoe, type Foe } from "../rules";
+import { FOES } from "../rules/foes/kinds";
 import type { Frame } from "./types";
 
 const HALF = 22;
@@ -23,7 +24,12 @@ export function createArrow(stage: HTMLElement): { draw(frame: Frame): void } {
   el.hidden = true;
   stage.append(el);
   const spot = new Vector3();
-  const inSight = ({ camera, height }: Frame, x: number, z: number) => {
+  /** Whether the side of a monster nearer to Leo is in the picture. */
+  const inSight = ({ camera, height, state: { leo } }: Frame, foe: Foe) => {
+    const wide = FOES[foe.kind].radius * 1.5;
+    const away = Math.hypot(leo.x - foe.x, leo.z - foe.z) || 1;
+    const x = foe.x + ((leo.x - foe.x) / away) * wide;
+    const z = foe.z + ((leo.z - foe.z) / away) * wide;
     spot.set(x, height(x, z) + 0.5, z).applyMatrix4(camera.matrixWorldInverse);
     if (spot.z > 0) return false; // behind the camera
     spot.applyMatrix4(camera.projectionMatrix);
@@ -33,7 +39,7 @@ export function createArrow(stage: HTMLElement): { draw(frame: Frame): void } {
     draw(frame) {
       const { leo, here, lost } = frame.state;
       const nearest = nearestFoe(frame.state, leo);
-      el.hidden = !nearest || lost || here.foes.some((f) => inSight(frame, f.x, f.z));
+      el.hidden = !nearest || lost || here.foes.some((f) => inSight(frame, f));
       if (el.hidden || !nearest) return;
       const { x, y, turn } = arrowAt(nearest.foe.x - leo.x, nearest.foe.z - leo.z, stage.clientWidth, stage.clientHeight);
       el.style.transform = `translate(${x - HALF}px,${y - HALF}px) rotate(${turn}rad)`;

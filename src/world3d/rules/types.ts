@@ -5,7 +5,7 @@
 import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
 import type { Carry } from "./carry";
-import type { FoeKind, FoePlan } from "./foes/types";
+import type { FoeDeed, FoeKind, FoePlan } from "./foes/types";
 import type { Here } from "./here";
 import type { WorldMap } from "./map";
 
@@ -177,7 +177,18 @@ export type World3dEvent =
   | { readonly type: "swung" }
   | { readonly type: "foeHit"; readonly kind: FoeKind; readonly at: Spot }
   | { readonly type: "foeBeaten"; readonly kind: FoeKind; readonly at: Spot }
-  /** The last monster is beaten. */
+  /** What a monster was seen to do: shake its horns, charge, run into
+   *  something, spit, jump or land. */
+  | { readonly type: "foeDid"; readonly kind: FoeKind; readonly did: FoeDeed; readonly at: Spot }
+  /** The first of a kind that is announced comes near. */
+  | { readonly type: "foeMet"; readonly kind: FoeKind }
+  /** `again` when he starts over after Leo lost to him or left. */
+  | { readonly type: "bossArrived"; readonly kind: FoeKind; readonly again: boolean }
+  /** Said instead of "foeBeaten". */
+  | { readonly type: "bossBeaten"; readonly kind: FoeKind; readonly at: Spot }
+  /** A blob of slime burst on Leo or the ground. */
+  | { readonly type: "splat"; readonly at: Spot }
+  /** The last monster is beaten, where they have no boss. */
   | { readonly type: "cleared" }
   | { readonly type: "gem"; readonly worth: number }
   /** The shield stopped something. */

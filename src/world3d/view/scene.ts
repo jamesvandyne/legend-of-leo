@@ -17,6 +17,7 @@ import {
 import type { Input, PlaceId, World3dEvent, World3dState } from "../rules";
 import { getPlace } from "../rules/places";
 import { createArrow } from "./arrow";
+import { drawBlobs } from "./blobs";
 import { drawBursts } from "./bursts";
 import { drawBushes } from "./bushes";
 import { drawCarried } from "./carried";
@@ -81,9 +82,9 @@ export function createSceneView(
   const camera = new PerspectiveCamera(38, 1, 0.1, 90);
 
   /** Drawn in every place, in this order. */
-  const layers: readonly Layer[] = [drawLeo(), drawFoes(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
+  const layers: readonly Layer[] = [drawLeo(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const overlays = [createHud(stage), createArrow(stage), createStatus(stage, press)];
+  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;

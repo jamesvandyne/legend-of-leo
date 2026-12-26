@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorld3d, goTo, nearestFoe, stepWorld3d, NO_INPUT, type FoeKind } from "../../src/world3d/rules";
 import { LOST_SECONDS } from "../../src/world3d/rules/again";
-import { REFILL_SECONDS } from "../../src/world3d/rules/foes";
+import { REFILL_SECONDS } from "../../src/world3d/rules/here";
 import { FOES } from "../../src/world3d/rules/foes/kinds";
 import { MAX_HALVES } from "../../src/world3d/rules/hearts";
 import { reachableFrom, squareAt } from "../../src/world3d/rules/map";
@@ -30,14 +30,14 @@ describe("monsters in the forest", () => {
     }
   });
 
-  it("are 5 slimes and 3 thornlings", () => {
+  it("are 5 slimes, 3 thornlings and 2 Dokkas", () => {
     const count = (kind: FoeKind) => spawned(1).here.foes.filter((f) => f.kind === kind).length;
-    expect([count("slime"), count("thornling")]).toEqual([5, 3]);
+    expect([count("slime"), count("thornling"), count("dokka")]).toEqual([5, 3, 2]);
   });
 
   it("stay as they were while he is somewhere else, but give him room when he is back", () => {
     const world = spawned(3);
-    const near = { ...world, here: { ...world.here, foes: world.here.foes.slice(2).map((f) => ({ ...f, x: 11, z: 24 })) } };
+    const near = { ...world, here: { ...world.here, foes: world.here.foes.slice(4).map((f) => ({ ...f, x: 11, z: 24 })) } };
     const home = goTo(near, "home", { x: 7, z: 9, face: 0 });
     expect(home.here.foes).toEqual([]);
     const back = stepWorld3d(goTo(home, "forest", { x: 10.8, z: 23.6, face: 0 }), NO_INPUT, 0.001, seededRng(1)).state;

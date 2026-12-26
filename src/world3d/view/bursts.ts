@@ -23,6 +23,8 @@ export interface Burst {
 const FOE_COLORS: Readonly<Record<FoeKind, readonly string[]>> = {
   slime: ["#7fe07a", "#c8ffb8", "#ffffff"],
   thornling: ["#a9764d", "#3f9b3c", "#ffffff"],
+  dokka: ["#2f6fd8", "#b8262a", "#ffffff"],
+  slimeKing: ["#6fd84a", "#f2d43a", "#ffffff", "#a6f07a"],
 };
 
 const DROPS = ["#bfe6ff", "#ffffff", "#6fb8ee"];
@@ -36,6 +38,14 @@ function burstFor(event: World3dEvent, leo: Stance): Burst | null {
       return { ...event.at, up: 0.4, colors: ["#ffffff", "#ffe38a"], count: 6, speed: 2.5 };
     case "foeBeaten":
       return { ...event.at, up: 0.4, colors: FOE_COLORS[event.kind], count: 16, speed: 3 };
+    case "bossBeaten":
+      return { ...event.at, up: 1.2, colors: FOE_COLORS[event.kind], count: 40, speed: 5 };
+    case "foeDid":
+      if (event.did === "lands") return { ...event.at, up: 0.2, colors: FOE_COLORS[event.kind], count: 24, speed: 4 };
+      if (event.did === "bonks") return { ...event.at, up: 0.4, colors: ["#cfd2d6", "#ffffff"], count: 6, speed: 1.5 };
+      return null;
+    case "splat":
+      return { ...event.at, up: 0.25, colors: ["#6fd84a", "#a6f07a", "#3f8f2a"], count: 10, speed: 1.8 };
     case "clang":
       // Off the middle of the shield.
       return { x: leo.x + Math.sin(leo.face) * 0.35, z: leo.z + Math.cos(leo.face) * 0.35, up: 0.7, colors: ["#ffffff", "#ffe38a"], count: 6, speed: 2 };

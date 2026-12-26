@@ -1,11 +1,13 @@
 // Leo's hearts, the monsters left and his gems along the top of the picture,
-// and the panel for when he is out of hearts.
+// a boss's health under them, and the panel for when he is out of hearts.
 
 import { inline, stacked, toHtml, toPlain } from "../../text";
 import { strings } from "../../text/strings";
 import { strings3d } from "../../text/world3d";
-import type { Input } from "../rules";
+import { bossName } from "../messages";
+import { bossOf, type Input } from "../rules";
 import { LOST_SECONDS } from "../rules/again";
+import { FOES } from "../rules/foes/kinds";
 import { MAX_HALVES } from "../rules/hearts";
 import type { Frame } from "./types";
 
@@ -35,6 +37,12 @@ export function createStatus(stage: HTMLElement, press: (input: Partial<Input>) 
   const gems = add(bar, "span", "gems3d");
   gems.setAttribute("role", "img");
 
+  const boss = add(stage, "div", "boss3d");
+  boss.setAttribute("role", "progressbar");
+  boss.hidden = true;
+  const bossLabel = add(boss, "b", "");
+  const health = add(add(boss, "div", ""), "i", "");
+
   const panel = add(stage, "div", "lost3d");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", toPlain(strings.ohNo.en));
@@ -47,6 +55,7 @@ export function createStatus(stage: HTMLElement, press: (input: Partial<Input>) 
   again.onclick = () => press({ swing: true });
 
   let shown = "";
+  let fighting = "";
   return {
     draw({ state }) {
       const { leo, here, place, lost, lostFor } = state;
@@ -59,6 +68,22 @@ export function createStatus(stage: HTMLElement, press: (input: Partial<Input>) 
         foes.innerHTML = place.foes ? `${toHtml(left.en)}<br>${toHtml(left.ja)}` : "";
         gems.innerHTML = `${GEM}${state.gems}`;
         gems.setAttribute("aria-label", `${state.gems} gems`);
+      }
+      const foe = bossOf(state);
+      const fight = foe ? `${foe.kind} ${foe.hits}` : "";
+      if (fight !== fighting) {
+        fighting = fight;
+        boss.hidden = !foe;
+        // Messages make room for the bar.
+        stage.classList.toggle("bossing", foe !== null);
+        if (foe) {
+          const name = bossName(foe.kind);
+          bossLabel.innerHTML = inline(name);
+          boss.setAttribute("aria-label", toPlain(name.en));
+          const left = Math.round((foe.hits / FOES[foe.kind].hits) * 100);
+          boss.setAttribute("aria-valuenow", String(left));
+          health.style.width = `${left}%`;
+        }
       }
       if (panel.hidden === lost) {
         panel.hidden = !lost;

@@ -158,7 +158,7 @@ function flyOne(world: World3dState, from: Thrown, seconds: number, emit: Emit, 
 
   const foe = here.foes.find((f) => {
     const { radius, tall } = FOES[f.kind];
-    return Math.hypot(f.x - at.x, f.z - at.z) < radius + 0.2 && thing.height - f.height < tall;
+    return Math.hypot(f.x - at.x, f.z - at.z) < radius + 0.2 && thing.height - f.height < tall && thing.height > f.height - 0.3;
   });
   if (foe) {
     breaks();

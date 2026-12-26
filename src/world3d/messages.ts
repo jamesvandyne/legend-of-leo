@@ -2,7 +2,7 @@
 
 import type { Bilingual } from "../text";
 import { strings3d } from "../text/world3d";
-import type { World3dEvent, World3dState } from "./rules";
+import type { FoeKind, World3dEvent, World3dState } from "./rules";
 
 /** The message for an event, or null if it has none. */
 export function messageFor3d(event: World3dEvent, state: World3dState): Bilingual | null {
@@ -10,8 +10,22 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
     case "arrived":
       return state.place.name;
     case "cleared":
-      return strings3d.forestCleared;
+      return strings3d.allBeaten;
+    case "foeMet":
+      return event.kind === "dokka" ? strings3d.dokkaAppears : null;
+    case "bossArrived":
+      return (event.again ? strings3d.bossIsBack : strings3d.bossAppears)(bossName(event.kind));
+    case "bossBeaten":
+      return strings3d.bossBeaten(bossName(event.kind));
     default:
       return null;
   }
+}
+
+const BOSS_NAMES: Partial<Record<FoeKind, Bilingual>> = { slimeKing: strings3d.slimeKing };
+
+export function bossName(kind: FoeKind): Bilingual {
+  const name = BOSS_NAMES[kind];
+  if (!name) throw new Error(`No name for the boss "${kind}"`);
+  return name;
 }

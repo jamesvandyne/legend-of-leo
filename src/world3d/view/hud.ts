@@ -49,7 +49,7 @@ export function createHud(stage: HTMLElement): Hud {
         left = MESSAGE_SECONDS;
       }
       left -= seconds;
-      message.hidden = left <= 0;
+      message.hidden = left <= 0 || state.lost;
 
       const does = grabDoes(state);
       const says = does ? `<kbd>E</kbd> ${inline(does)}` : "";

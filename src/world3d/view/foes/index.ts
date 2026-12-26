@@ -4,13 +4,17 @@ import { Color, Group } from "three";
 import type { Foe, FoeKind } from "../../rules";
 import { keeper } from "../keep";
 import type { Layer } from "../types";
+import { drawDokka } from "./dokka";
 import { drawSlime } from "./slime";
+import { drawSlimeKing } from "./slimeKing";
 import { drawThornling } from "./thornling";
 import type { FoeLook } from "./types";
 
 const LOOKS: Readonly<Record<FoeKind, () => FoeLook>> = {
   slime: drawSlime,
   thornling: drawThornling,
+  dokka: drawDokka,
+  slimeKing: drawSlimeKing,
 };
 const WHITE = new Color("#ffffff");
 

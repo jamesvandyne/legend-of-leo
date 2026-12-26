@@ -4,10 +4,13 @@ import type { Rng } from "../../../rng";
 import type { Emit, Spot, Stance, World3dState } from "../types";
 
 /** Each has its rules listed in kinds.ts and its look in view/foes/. */
-export type FoeKind = "slime" | "thornling";
+export type FoeKind = "slime" | "thornling" | "dokka" | "slimeKing";
 
 /** What a monster is busy with. Each kind uses the ones it needs. */
-export type Mood = "walk" | "hop";
+export type Mood = "walk" | "hop" | "wind" | "charge" | "rest" | "enter" | "spit" | "again";
+
+/** What it was seen to do. */
+export type FoeDeed = "winds" | "charges" | "bonks" | "spits" | "jumps" | "lands";
 
 /** Every kind has the same fields, and its own file says how it uses them. */
 export interface Foe extends Stance {
@@ -28,8 +31,13 @@ export interface Foe extends Stance {
   readonly heading: number;
   /** Seconds until it picks another way to wander. */
   readonly turn: number;
-  /** How high it is above the ground. */
+  /** Seconds until it may attack again. */
+  readonly cool: number;
+  /** How many times it has attacked. */
+  readonly attacks: number;
+  /** How high it is above the ground, and how fast it is rising. */
   readonly height: number;
+  readonly rise: number;
 }
 
 /** What a monster does in one step. */
@@ -68,6 +76,11 @@ export interface FoeRules {
   readonly swordReach: number;
   /** How far a hit knocks it, where 1 is as usual. */
   readonly knock: number;
+  /** It comes alone when the others are beaten, and has a health bar. While
+   *  its mood is "enter" nothing can hit it. */
+  readonly boss?: boolean;
+  /** The first one this near Leo is announced. */
+  readonly announced?: number;
   /** What is different about a new one from the usual start. */
   start?(rng: Rng): Partial<Foe>;
   play(foe: Foe, moment: Moment): Turn;
@@ -81,4 +94,6 @@ export interface FoePlan {
     /** How far from Leo they start. */
     readonly away: number;
   }[];
+  /** Who comes when they are all beaten. */
+  readonly boss?: FoeKind;
 }
