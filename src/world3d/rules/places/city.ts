@@ -198,7 +198,11 @@ export const city = (): Place => ({
   id: "city",
   name: strings3d.city.name,
   map: cityPlan().map,
-  exits: [{ kind: "door", ...HOTEL_DOOR, to: "lobby", arrive: LOBBY_ENTRANCE }],
+  exits: [
+    // TEMPORARY: goes to Maple Town once that is built.
+    { kind: "stone", x: 14.5, z: 22.7, to: "forest", arrive: { x: 5.5, z: 23.7, face: 0 } },
+    { kind: "door", ...HOTEL_DOOR, to: "lobby", arrive: LOBBY_ENTRANCE },
+  ],
   stations: [],
   people: people(),
 });
