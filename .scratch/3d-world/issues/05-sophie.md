@@ -25,7 +25,7 @@ Design: `../spec.md`
 
 **2026-12-26, Claude:** Built.
 
-- **Rules** are in `src/world3d/rules/sophie.ts`, and her model and movement in `view/sophie.ts`. Shapes, colours, speeds and timings are the prototype's. Each part of her that moves is one mesh (`view/merge.ts`), 12 in all.
+- **Rules** are in `src/world3d/rules/sophie.ts`, and her model and movement in `view/sophie.ts`. Shapes, colours, speeds and timings are the prototype's. Each part of her that moves is one mesh (`view/merge.ts`), 11 in all.
 - **Telling her what to do:** `tellSophie(world, task)` with `goTo`, `nap`, `seat`, or null to follow Leo again. `sophie.there` says when she has got there. Read it before telling her again, because a new `goTo` clears it.
 - **Finding her way** is new. The prototype's Sophie ran straight at things and hopped; here she goes round them (`rules/route.ts`). If there is no way, she pops up beside Leo, or beside where she was sent, with a puff.
 - **Barking at monsters** asks `nearestFoe` in `rules/foes.ts`, which finds nobody until the monsters are merged in.
