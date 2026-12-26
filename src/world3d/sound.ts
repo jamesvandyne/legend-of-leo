@@ -4,6 +4,7 @@
 import type { Cue, CueName } from "../sound/cues";
 import type { TrackName, Tune } from "../sound/music";
 import { bossOf, type FoeKind, type PlaceId, type World3dEvent, type World3dState } from "./rules";
+import { PILED_CANS } from "./rules/cans";
 import type { FoeDeed } from "./rules/foes";
 
 /** The desert's boss has a tune of his own, until Leo is out of hearts. */
@@ -54,6 +55,9 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   ballThrown: "throw",
   ballBounced: "ballBounces",
   ballFetched: "bark",
+  gotOn: "ride",
+  whee: "whee",
+  greeted: (e) => ({ name: e.person.family ? "helloFamily" : "hello" }),
   rested: "rested",
   ate: "cookie",
   pricked: "cactus",
@@ -62,6 +66,13 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   weedBumped: "tumbleweed",
   asked: "cobraAsks",
   answered: (e) => ({ name: e.right ? "clang" : "cobraBites" }),
+  fairStarted: (e) => ({ name: e.game === "whack" ? "whackStart" : "cansStart" }),
+  fairOver: ({ result }) => ({ name: result.game === "whack" ? "whackOver" : result.down === PILED_CANS.length ? "cansAllDown" : "cansLeft" }),
+  slimeUp: (e) => ({ name: e.gold ? "goldSlimePops" : "slimePops" }),
+  slimeWhacked: (e) => ({ name: e.gold ? "goldSlimeWhacked" : "slimeWhacked" }),
+  tossed: "throw",
+  canHit: "canHit",
+  canFell: "canFalls",
 };
 
 /** The effects for what just happened. The same one twice at once is only

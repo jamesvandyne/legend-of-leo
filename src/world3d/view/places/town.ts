@@ -8,6 +8,7 @@ import { FOUNTAIN, townPlan, type Shop, type Town } from "../../rules/places/tow
 import { drawHouses, type HouseLook } from "../buildings";
 import type { Height } from "../land";
 import { material, part } from "../make";
+import { drawPlayground } from "../playground";
 import { drawGrass, drawGround, drawSmallThings, drawTrees } from "../nature";
 import { createPile } from "../pile";
 import { CLOTH, drawBench, drawCafeTable, drawCup, drawLamps, drawRoadLine, drawUmbrella, paintStreets, streetHeight } from "../streets";
@@ -71,6 +72,7 @@ export function drawTown(place: Place): PlaceView {
   const height = streetHeight(map);
   const wind = { value: 0 };
   const fountain = drawFountain(height);
+  const playground = drawPlayground(height);
   const isOpen = (shop: Shop) => place.exits.some((e) => e.to === shop);
   const houses = plan.houses.map((h) => ({
     ...h,
@@ -85,12 +87,15 @@ export function drawTown(place: Place): PlaceView {
     drawLamps(plan.lamps, height),
     drawFurniture(plan, height),
     fountain.group,
+    playground.group,
   );
   return {
     group,
     height,
     haze: "#b9d3e3",
-    animate({ time, calm }) {
+    animate(frame) {
+      playground.animate(frame);
+      const { time, calm } = frame;
       if (calm) return;
       wind.value = time;
       fountain.animate(time);

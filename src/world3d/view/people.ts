@@ -4,14 +4,14 @@
 import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "three";
 import { stacked } from "../../text";
 import type { Person, PersonLook, Place } from "../rules";
+import { inTalkReach } from "../rules/talk";
 import { turnTo } from "../rules/walk";
 import { bakeJoints } from "./bake";
 import { fitTogether, placeBubbles } from "./bubbles";
 import { material, part } from "./make";
 import type { Frame } from "./types";
 
-/** How near Leo is when someone starts to talk, and to look at him. */
-const TALK_REACH = 2.4;
+/** How near Leo is when someone looks at him. */
 const LOOK_REACH = 5;
 const WAVE_SECONDS = 1.6;
 const LINE_SECONDS = 4;
@@ -55,7 +55,7 @@ export function drawPeople(place: Place, height: Frame["height"], stage: HTMLEle
         const { person, body, bubble } = p;
         const { leo } = state;
         const away = Math.hypot(leo.x - person.x, leo.z - person.z);
-        const near = away < TALK_REACH;
+        const near = inTalkReach(leo, person);
         p.talking += seconds;
         p.waving -= seconds;
         if (near && (!p.near || p.talking > LINE_SECONDS)) {

@@ -1,11 +1,13 @@
 // Going from place to place, and using what is near.
 
 import { NOTHING_HERE, settled } from "./here";
+import { holdsStations, startFair } from "./fair";
 import type { Rng } from "../../rng";
 import { holdsBall, restingBall } from "./ball";
 import { getPlace } from "./places";
 import { camelStation, getOff, rideCamel } from "./camels";
 import { sophieBeside } from "./sophie";
+import { getOn } from "./rides";
 import { fallAsleep } from "./sleep";
 import { eatSnack } from "./snack";
 import type { Emit, Spot, Stance, Station, Step, World3dState } from "./types";
@@ -45,19 +47,24 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     ball: restingBall(there.place),
     sleep: null,
     bite: null,
+    ride: null,
+    sophieRide: null,
+    talking: [],
+    fair: null,
   };
 }
 
-/** The nearest thing Leo can use from where he is, unless his hands are full. */
+/** The nearest thing Leo can use from where he is, unless his hands are full
+ *  or the ball is nearer. */
 export function stationNear(world: World3dState): Station | null {
-  const { place, leo } = world;
-  if (leo.carry || holdsBall(world)) return null;
+  const { place, leo, ball } = world;
+  if (leo.carry || holdsBall(world) || holdsStations(world)) return null;
   let best = camelStation(world);
   // On a camel, the only thing to do is get off.
   if (leo.mount !== null) return best;
   for (const s of place.stations)
     if (distance(leo, s) <= s.reach && (!best || distance(leo, s) < distance(leo, best))) best = s;
-  return best;
+  return best && ball?.state === "resting" && distance(leo, ball) <= distance(leo, best) ? null : best;
 }
 
 /** Use the station Leo is at, if he asked to. Each kind of `Use` has a line here. */
@@ -75,11 +82,15 @@ function useStation(world: World3dState, station: Station, emit: Emit, rng: Rng)
       return world;
     case "sleep":
       return fallAsleep(world, use.bed, station, emit);
+    case "ride":
+      return getOn(world, use.ride, emit);
     case "snack":
       return eatSnack(world, emit, rng);
-    case "ride":
+    case "mount":
       return rideCamel(world, use.camel, emit);
-    case "getOff":
+    case "dismount":
       return getOff(world, emit);
+    case "play":
+      return startFair(world, use.game, emit);
   }
 }

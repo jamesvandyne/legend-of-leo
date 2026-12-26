@@ -4,6 +4,7 @@
 import { text } from "../index";
 import { desertText } from "./desert";
 import { cityStrings, hotelStrings } from "./city";
+import { fairStrings } from "./fair";
 import { fights } from "./fights";
 import { townStrings } from "./town";
 import { arcadeText } from "./arcade";
@@ -24,6 +25,8 @@ export const strings3d = {
   ...fights,
 
   ...townStrings,
+
+  fair: fairStrings,
 
   arcade: arcadeText,
 

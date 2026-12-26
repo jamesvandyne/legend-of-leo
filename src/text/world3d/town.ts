@@ -10,6 +10,11 @@ export const townStrings = {
   pickUpBall: { en: text`Pick up the ball`, ja: text`ボールを持{も}つ` },
   throwBall: { en: text`Throw`, ja: text`投{な}げる` },
 
+  // The playground
+  slide: { en: text`Slide`, ja: text`すべる` },
+  ride: { en: text`Ride`, ja: text`乗{の}る` },
+  getOff: { en: text`Get off`, ja: text`おりる` },
+
   // The Word Bakery
   bakeWords: { en: text`Bake words`, ja: text`ことばのパンを焼{や}く` },
   baker: { en: text`Hana the baker`, ja: text`パン屋{や}のハナさん` },

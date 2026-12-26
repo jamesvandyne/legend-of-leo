@@ -318,6 +318,16 @@ body[data-area=world3d] main{max-width:1240px}
 .boss3d div{height:12px;box-sizing:border-box;border:2px solid #000;border-radius:6px;overflow:hidden;background:#3a1414}
 .boss3d i{display:block;height:100%;background:linear-gradient(#8ef06a,#3f8f2a);transition:width .2s}
 .stage3d.bossing .message3d{top:90px;padding:3px 14px;font-size:15px;line-height:1.25}
+.fair3d{position:absolute;left:50%;top:46px;transform:translateX(-50%);width:max-content;max-width:96%;box-sizing:border-box;padding:4px 6px;border-radius:12px;background:#0d1f15dd;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:12px;line-height:1.3}
+.fair3d>*{margin:0 7px}
+.fair3d b{color:#f4c542}
+.fair3d i{display:block;min-width:28px;font:700 22px/1.1 system-ui,sans-serif}
+.fair3d p{font-size:15px;line-height:1.35;font-weight:700}
+.fair3d p:last-child:not(:first-child){color:#f4c542}
+.fair3d.over{flex-wrap:wrap}.fair3d.over p{white-space:nowrap}
+.fair3d[hidden]{display:none}
+.stage3d.playing .message3d{top:118px;padding:3px 14px;font-size:15px;line-height:1.25}
+@media (min-width:600px){.fair3d{top:4px}.stage3d.playing .message3d{top:auto;bottom:62px}}
 .arrow3d{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none}
 .arrow3d svg{display:block;width:100%;height:100%;animation:point3d 1s ease-in-out infinite}
 @keyframes point3d{50%{transform:scale(1.2)}}

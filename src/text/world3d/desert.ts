@@ -9,7 +9,6 @@ export const desertText = {
   // The Camel Park
   camelPark: { en: text`Camel Park`, ja: text`らくだ公園{こうえん}` },
   rideCamel: { en: text`Ride the camel`, ja: text`らくだに乗{の}る` },
-  getOff: { en: text`Get off the camel`, ja: text`らくだからおりる` },
   riding: { en: text`Leo and Sophie ride the camel!`, ja: text`レオとソフィーがらくだに乗{の}ったよ！` },
   hopOff: { en: text`Leo and Sophie hop off.`, ja: text`レオとソフィーがらくだからおりたよ。` },
 

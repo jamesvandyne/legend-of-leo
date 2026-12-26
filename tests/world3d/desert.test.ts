@@ -61,7 +61,7 @@ describe("the camels", () => {
   const ride = (rows?: string[]) => playFor(beside(rows), { grab: true }, 0.05);
 
   it("are offered to Leo near one, and carry him and Sophie", () => {
-    expect(stationNear(beside())?.use).toMatchObject({ type: "ride" });
+    expect(stationNear(beside())?.use).toMatchObject({ type: "mount" });
     expect(stationNear(leoAt(beside(), { x: 8 }))).toBeNull();
     const { state, types } = ride();
     expect(types).toEqual(["mounted"]);

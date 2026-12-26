@@ -9,6 +9,7 @@ import { stepBite } from "./bite";
 import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
 import { stepDrops } from "./drops";
+import { stepFair } from "./fair";
 import { stepFoes, stepRoom } from "./foes";
 import { restingBall, stepBall } from "./ball";
 import { MAX_HALVES } from "./hearts";
@@ -18,11 +19,13 @@ import { sophieBeside, stepSophie } from "./sophie";
 import { stepCactus } from "./cactus";
 import { stepCamels } from "./camels";
 import { stepWeeds } from "./weeds";
+import { stepRides } from "./rides";
 import { stepSophieJobs } from "./sophieJobs";
 import { stepShield } from "./shield";
 import { stepSword } from "./sword";
 import { stepSleep } from "./sleep";
 import { stepSnack } from "./snack";
+import { stepTalk } from "./talk";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
@@ -32,6 +35,7 @@ export { aimTarget, looseNear, type Carry } from "./carry";
 export { bossOf, nearestFoe, type Foe, type FoeKind } from "./foes";
 export type { WorldMap } from "./map";
 export * from "./types";
+export { steadySpot, type RideKind } from "./rides";
 export { SWIMMING, tellSophie, type Sophie, type SophieTask } from "./sophie";
 export { goTo, stationNear } from "./travel";
 export { isSwimming } from "./water";
@@ -43,6 +47,7 @@ const LONGEST_STEP = 0.05;
 /** Played in this order every step. */
 const STEPS: readonly Step[] = [
   stepRoom,
+  stepFair,
   stepStations,
   stepShield,
   stepWalk,
@@ -58,8 +63,10 @@ const STEPS: readonly Step[] = [
   stepBlobs,
   stepDrops,
   stepSleep,
+  stepRides,
   stepSnack,
   stepTravel,
+  stepTalk,
   stepSophieJobs,
   stepSophie,
   stepDanger,
@@ -98,10 +105,14 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     nextId: 1,
     ball: restingBall(place),
     sleep: null,
+    ride: null,
+    sophieRide: null,
     snackWait: 0,
     prickWait: 0,
     bite: null,
     factsAsked: [],
+    talking: [],
+    fair: null,
   };
 }
 

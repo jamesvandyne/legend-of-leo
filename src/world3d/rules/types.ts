@@ -8,9 +8,11 @@ import type { Bilingual } from "../../text";
 import type { Rng } from "../../rng";
 import type { Carry } from "./carry";
 import type { FoeDeed, FoeKind, FoePlan } from "./foes/types";
+import type { Fair, FairGame, FairResult } from "./fair";
 import type { Here } from "./here";
 import type { Ball } from "./ball";
 import type { WorldMap } from "./map";
+import type { Ride, RideKind, SophieRide } from "./rides";
 import type { Sophie } from "./sophie";
 import type { Bed, Sleep } from "./sleep";
 import type { Snack } from "./snack";
@@ -66,10 +68,12 @@ export type Use =
   | { readonly type: "open"; readonly screen: ScreenId }
   /** Leo gets up again where the station is. */
   | { readonly type: "sleep"; readonly bed: Bed }
-  | { readonly type: "snack" }
   /** Get on this camel, or off the one he is on. */
-  | { readonly type: "ride"; readonly camel: number }
-  | { readonly type: "getOff" };
+  | { readonly type: "mount"; readonly camel: number }
+  | { readonly type: "dismount" }
+  | { readonly type: "ride"; readonly ride: RideKind }
+  | { readonly type: "snack" }
+  | { readonly type: "play"; readonly game: FairGame };
 
 /** Someone who says something when Leo comes near. They stand on a square
  *  that the map marks "solid". */
@@ -78,6 +82,8 @@ export interface Person extends Stance {
   readonly look: PersonLook;
   /** Said in turn, one each time he comes. */
   readonly lines: readonly Bilingual[];
+  /** Leo's mum or dad. */
+  readonly family?: boolean;
 }
 
 /** Colours are CSS. Only the first four are needed. */
@@ -212,6 +218,9 @@ export interface World3dState {
   readonly ball: Ball | null;
   /** While `leo.busy` is "sleeping". */
   readonly sleep: Sleep | null;
+  /** What Leo is on at the playground, while `leo.busy` is "riding". */
+  readonly ride: Ride | null;
+  readonly sophieRide: SophieRide | null;
   /** Seconds until Leo can have another cookie. */
   readonly snackWait: number;
   /** Seconds until a cactus can prick him again. */
@@ -220,6 +229,10 @@ export interface World3dState {
   readonly bite: Bite | null;
   /** The questions asked already, oldest first. */
   readonly factsAsked: readonly string[];
+  /** The people Leo is near enough to talk to. */
+  readonly talking: readonly Person[];
+  /** A round of one of the Toy Shop's games, and for a while after it. */
+  readonly fair: Fair | null;
 }
 
 export type World3dEvent =
@@ -265,6 +278,12 @@ export type World3dEvent =
   | { readonly type: "swam"; readonly in: boolean }
   /** Something small fell in the water. */
   | { readonly type: "splash"; readonly at: Spot }
+  /** Leo has come near someone, who starts to talk. */
+  | { readonly type: "greeted"; readonly person: Person }
+  /** Leo gets on something at the playground. */
+  | { readonly type: "gotOn"; readonly ride: RideKind }
+  /** He sets off down the slide. */
+  | { readonly type: "whee" }
   | { readonly type: "asleep" }
   /** All his hearts are back. `nap` if none were missing. */
   | { readonly type: "rested"; readonly nap: boolean }
@@ -285,6 +304,16 @@ export type World3dEvent =
   | { readonly type: "biteOver"; readonly fact: string; readonly end: "blocked" | "wrong" | "late" }
   /** A tumbleweed rolled into Leo. */
   | { readonly type: "weedBumped"; readonly at: Spot }
+  | { readonly type: "fairStarted"; readonly game: FairGame }
+  /** Tickets are won only here. */
+  | { readonly type: "fairOver"; readonly result: FairResult }
+  /** A slime comes out of its hole. */
+  | { readonly type: "slimeUp"; readonly gold: boolean }
+  | { readonly type: "slimeWhacked"; readonly gold: boolean; readonly at: Spot }
+  /** A ball thrown at the cans. */
+  | { readonly type: "tossed" }
+  | { readonly type: "canHit" }
+  | { readonly type: "canFell" }
   /** `healed` if it gave anything back. */
   | { readonly type: "ate"; readonly snack: Snack; readonly healed: boolean };
 

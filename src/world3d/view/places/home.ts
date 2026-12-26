@@ -3,6 +3,7 @@
 import { CircleGeometry, CylinderGeometry, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RingGeometry, TorusGeometry } from "three";
 import type { Place } from "../../rules";
 import { hash } from "../../rules/noise";
+import { bake } from "../bake";
 import { box, material, painted, part, roughen } from "../make";
 import type { PlaceView } from "../types";
 import { drawRoom } from "./room";
@@ -15,6 +16,7 @@ export function drawHome(place: Place): PlaceView {
   const trim = material("#b98a5a", { roughness: 0.8 });
   const wood = material("#8a5a34", { roughness: 0.8 });
   const white = material("#f7f5ef", { roughness: 0.7 });
+  const covers = BOOKS.map((c) => material(c));
 
   box(group, [12, 0.9, 0.05], trim, 7, 0.45, 1.03);
   for (const x of [1.03, 12.97]) box(group, [0.05, 0.9, 9], trim, x, 0.45, 5.5);
@@ -43,7 +45,7 @@ export function drawHome(place: Place): PlaceView {
   box(group, [0.6, 0.06, 0.6], wood, 10.4, 0.45, 2.45);
   box(group, [0.6, 0.6, 0.06], wood, 10.4, 0.75, 2.75);
   for (const x of [10.15, 10.65]) for (const z of [2.2, 2.7]) box(group, [0.05, 0.44, 0.05], wood, x, 0.22, z);
-  BOOKS.slice(0, 4).forEach((c, i) => box(group, [0.5, 0.07, 0.36], material(c), 9.6, 0.84 + i * 0.075, 1.45));
+  covers.slice(0, 4).forEach((c, i) => box(group, [0.5, 0.07, 0.36], c, 9.6, 0.84 + i * 0.075, 1.45));
 
   // A bookshelf.
   box(group, [0.5, 1.9, 2.8], wood, 12.7, 0.95, 4.5);
@@ -51,7 +53,7 @@ export function drawHome(place: Place): PlaceView {
     box(group, [0.46, 0.05, 2.7], trim, 12.66, 0.2 + shelf * 0.45, 4.5);
     for (let i = 0; i < 9; i++) {
       const tall = 0.24 + hash(shelf, i) * 0.14;
-      box(group, [0.3, tall, 0.2], material(BOOKS[(shelf * 3 + i) % 6]), 12.6, 0.23 + shelf * 0.45 + tall / 2, 3.4 + i * 0.27);
+      box(group, [0.3, tall, 0.2], covers[(shelf * 3 + i) % 6], 12.6, 0.23 + shelf * 0.45 + tall / 2, 3.4 + i * 0.27);
     }
   }
 
@@ -67,6 +69,7 @@ export function drawHome(place: Place): PlaceView {
   const cushion = part(group, new TorusGeometry(0.42, 0.14, 10, 24), material("#8e6bbf", { roughness: 1 }), 4.6, 0.12, 2.4);
   cushion.rotation.x = Math.PI / 2;
   disc(new CircleGeometry(0.4, 24), "#c9b6e8", 4.6, 0.06, 2.4);
+  bake(group);
   return view;
 
   function disc(shape: CircleGeometry | RingGeometry, css: string, x: number, y: number, z: number) {

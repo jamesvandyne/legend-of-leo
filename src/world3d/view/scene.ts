@@ -14,7 +14,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import type { Input, PlaceId, World3dEvent, World3dState } from "../rules";
+import { steadySpot, type Input, type PlaceId, type World3dEvent, type World3dState } from "../rules";
 import { getPlace } from "../rules/places";
 import { createArrow } from "./arrow";
 import { drawBlobs } from "./blobs";
@@ -22,6 +22,7 @@ import { drawBursts } from "./bursts";
 import { drawBushes } from "./bushes";
 import { drawCarried } from "./carried";
 import { drawDrops } from "./drops";
+import { createFairStatus } from "./fairStatus";
 import { drawFoes } from "./foes";
 import type { Progress } from "../../world/progress";
 import { drawBall } from "./ball";
@@ -94,7 +95,7 @@ export function createSceneView(
   /** Drawn in every place, in this order. */
   const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawBall(), drawFloats(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createBitePanel(stage, press)];
+  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createFairStatus(stage), createBitePanel(stage, press)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;
@@ -133,7 +134,8 @@ export function createSceneView(
   /** What the camera looks at: Leo, but not past the edge of the map, or the
    *  middle of the room he is in. */
   const goal = (state: World3dState) => {
-    const { leo, place: { map, camera, roam } } = state;
+    const { map, camera, roam } = state.place;
+    const leo = calm ? steadySpot(state) : state.leo;
     return camera
       ? new Vector3(near(camera.x, leo.x, roam?.x), 0, near(camera.z, leo.z - 1.6, roam?.z))
       : new Vector3(Math.max(4, Math.min(map.width - 4, leo.x)), 0, Math.max(5, Math.min(map.depth - 2, leo.z - roomAbove(state))));

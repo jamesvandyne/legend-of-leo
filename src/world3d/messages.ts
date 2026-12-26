@@ -20,6 +20,8 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
       return strings3d.bossBeaten(bossName(event.kind));
     case "rested":
       return event.nap ? strings3d.nap : strings3d.rested;
+    case "fairStarted":
+      return event.game === "whack" ? strings3d.fair.readyGo : strings3d.fair.lineUp;
     case "ate":
       return strings3d.ate(event.snack, event.healed);
     case "biteOver":

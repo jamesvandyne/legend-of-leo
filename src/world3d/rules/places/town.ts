@@ -6,6 +6,7 @@ import { doorOf, outsideOf, wayInto, type House } from "../buildings";
 import type { Ground, Thing, WorldMap } from "../map";
 import { seededRng } from "../noise";
 import type { Person, Place, PlaceId, Spot, Stance } from "../types";
+import { PARK_BALL, RIDE_SQUARES, rideStations } from "./playground";
 import { roomEntrance } from "./room";
 
 const WIDTH = 64;
@@ -43,8 +44,7 @@ const BLOCKS_DOWN = [
   [38, 45],
 ] as const;
 
-/** The park, where the playground goes: its ground is left clear for that.
- *  Its rides are at (35-38, 13), (44-46, 13), (36, 18) and (45-46, 17-18). */
+/** The park, with the playground in it (playground.ts). */
 const PARK = { left: 34, right: 48, top: 11, bottom: 20 };
 const PARK_TREES = [
   [34, 11],
@@ -109,7 +109,7 @@ function build(): Town {
   each(PARK.left, PARK.right, PARK.top, PARK.bottom, (x, z) => (ground[at(x, z)] = "plaza"));
   each(39, 43, 14, 18, (x, z) => (things[at(x, z)] = "flowers"));
   each(40, 42, 15, 17, (x, z) => (things[at(x, z)] = "solid"));
-  for (const [x, z] of BENCHES) things[at(x, z)] = "solid";
+  for (const [x, z] of [...BENCHES, ...RIDE_SQUARES]) things[at(x, z)] = "solid";
   for (const [x, z] of PARK_TREES) things[at(x, z)] = "tree";
 
   const houses: Town["houses"][number][] = [];
@@ -179,7 +179,7 @@ const houseOf = (shop: Shop) => townPlan().houses.find((h) => h.shop === shop)!;
 export const outsideShop = (shop: Shop): Stance => outsideOf(houseOf(shop));
 
 /** The buildings that are open. The rest say so on a board. */
-const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school", "cafe"];
+const OPEN: readonly (Shop & PlaceId)[] = ["home", "bakery", "workshop", "school", "cafe", "toys"];
 /** Every room in town has this many rows of floor. */
 const ROOM_ROWS = 9;
 
@@ -209,6 +209,7 @@ function parents(): Person[] {
         mug: true,
       },
       lines: strings3d.mumLines,
+      family: true,
     },
     {
       name: strings3d.dad,
@@ -228,6 +229,7 @@ function parents(): Person[] {
         mug: true,
       },
       lines: strings3d.dadLines,
+      family: true,
     },
   ];
 }
@@ -242,6 +244,7 @@ export const town = (): Place => ({
     { kind: "stone", ...TO_DESERT, to: "desert", arrive: { x: 8.5, z: 24.5, face: 0 } },
     ...OPEN.map((shop) => wayInto(houseOf(shop), shop, roomEntrance(ROOM_ROWS))),
   ],
-  stations: [],
+  stations: rideStations(),
   people: parents(),
+  ball: PARK_BALL,
 });

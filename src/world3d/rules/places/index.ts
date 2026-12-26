@@ -10,6 +10,7 @@ import { forest } from "./forest";
 import { home } from "./home";
 import { lobby, suite } from "./hotel";
 import { school } from "./school";
+import { toys } from "./toys";
 import { town } from "./town";
 import { workshop } from "./workshop";
 
@@ -27,6 +28,7 @@ const MAKE: Partial<Record<PlaceId, () => Place>> = {
   cafe,
   arcade,
   desert,
+  toys,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];

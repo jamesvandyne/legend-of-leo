@@ -54,7 +54,7 @@ const REST_SECONDS = 2;
 /** What Leo can do with a camel from where he is: get off his own, or on the
  *  nearest. */
 export function camelStation({ leo, here }: World3dState): Station | null {
-  if (leo.mount !== null) return { x: leo.x, z: leo.z, reach: RIDE_REACH, hint: strings3d.desert.getOff, use: { type: "getOff" } };
+  if (leo.mount !== null) return { x: leo.x, z: leo.z, reach: RIDE_REACH, hint: strings3d.getOff, use: { type: "dismount" } };
   if (isSwimming(leo)) return null;
   let best: Camel | null = null;
   let nearest = RIDE_REACH;
@@ -64,7 +64,7 @@ export function camelStation({ leo, here }: World3dState): Station | null {
     nearest = away;
     best = camel;
   }
-  return best && { x: best.x, z: best.z, reach: RIDE_REACH, hint: strings3d.desert.rideCamel, use: { type: "ride", camel: best.id } };
+  return best && { x: best.x, z: best.z, reach: RIDE_REACH, hint: strings3d.desert.rideCamel, use: { type: "mount", camel: best.id } };
 }
 
 export function rideCamel(world: World3dState, id: number, emit: Emit): World3dState {

@@ -19,8 +19,9 @@ import {
 import { isSwimming } from "../rules";
 import { SWING_SECONDS } from "../rules/sword";
 import { holdsBall } from "../rules/ball";
-import { sitOnCamel, standUp } from "./camelSeat";
+import { bakeJoints } from "./bake";
 import { color, material, part } from "./make";
+import { poseOf } from "./poses";
 import type { Layer } from "./types";
 
 const SCALE = 1.08;
@@ -158,6 +159,8 @@ export function drawLeo(): Layer {
   part(drawn, new BoxGeometry(0.06, 0.015, 0.62), steel, 0, 0, 0.5);
   part(drawn, new ConeGeometry(0.03, 0.08, 4), steel, 0, 0, 0.85).rotation.x = Math.PI / 2;
 
+  // He is about seventy shapes, each drawn again for his shadow and outline.
+  bakeJoints(group, material("#ffffff", { vertexColors: true, roughness: 0.7, side: DoubleSide }));
   const outline = addOutline(group);
   const sweep = new RingGeometry(0.3, 1.02, TRAIL_PARTS, 1, -SWING - Math.PI / 2, SWING * 2);
   sweep.rotateX(-Math.PI / 2);
@@ -223,7 +226,7 @@ export function drawLeo(): Layer {
         arms[1].top.rotation.x = -1.2;
       }
 
-      throwing = events.some((e) => e.type === "threw" || e.type === "ballThrown") ? THROW : throwing - seconds;
+      throwing = events.some((e) => e.type === "threw" || e.type === "ballThrown" || e.type === "tossed") ? THROW : throwing - seconds;
       if (leo.carry || holdsBall(state))
         arms.forEach(({ top, bend }, i) => {
           top.rotation.set(-2.9, 0, i ? 0.15 : -0.15);
@@ -234,6 +237,21 @@ export function drawLeo(): Layer {
         const stroke = calm && !leo.walking ? 0 : time * (leo.walking ? 7 : 3);
         arms.forEach(({ top }, i) => top.rotation.set(-1.5 + Math.sin(stroke + i * Math.PI) * 1.5, 0, i ? 0.2 : -0.2));
         legs.forEach(({ top }, i) => (top.rotation.x = Math.sin(stroke * 1.6) * (i ? -0.5 : 0.5)));
+      }
+
+      const pose = poseOf(state);
+      legs.forEach(({ top }, i) => (top.rotation.z = (i ? 1 : -1) * (pose?.astride ?? 0)));
+      if (pose) {
+        legs.forEach(({ top, bend }, i) => {
+          top.rotation.x = pose.hips[i];
+          bend.rotation.x = pose.knees;
+        });
+        arms.forEach(({ top, bend }, i) => {
+          top.rotation.set(pose.shoulders[i], 0, (i ? 1 : -1) * (pose.armsOut ?? 0));
+          bend.rotation.x = pose.elbows;
+        });
+        group.scale.setScalar(SCALE);
+        if (pose.up) group.position.y = ground + pose.up;
       }
 
       // The shield hangs on his left arm, and comes round to the front.
@@ -253,13 +271,9 @@ export function drawLeo(): Layer {
         arms[0].top.rotation.x = -1.35 * raised;
         arms[0].top.rotation.z = 0.3 * raised;
       }
-      if (leo.mount === null) standUp(legs);
-      else {
-        const camel = state.here.camels.find((c) => c.id === leo.mount);
-        sitOnCamel(group, legs, arms, ground, camel?.stride ?? 0, swung < 1 || raised > 0.05);
-      }
       const asleep = leo.busy === "sleeping";
-      group.rotation.x = asleep ? -Math.PI / 2 : 0;
+      if (asleep) group.rotation.x = -Math.PI / 2;
+      else if (pose) group.rotation.x = pose.lean ?? 0;
       if (asleep) sword.visible = shield.visible = false;
       // He sinks into the covers, which don't hide him.
       outline.visible = !asleep;
