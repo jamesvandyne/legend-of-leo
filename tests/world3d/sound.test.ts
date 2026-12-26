@@ -20,6 +20,8 @@ describe("the 3D world's effects", () => {
     [{ type: "healed" }, ["heart"]],
     [{ type: "lost" }, ["lost"]],
     [{ type: "barked" }, ["bark"]],
+    [{ type: "gotOn", ride: "swing" }, ["ride"]],
+    [{ type: "whee" }, ["whee"]],
     // The screen that opens has its own sound.
     [{ type: "opened", screen: "bakery" }, []],
     [{ type: "caughtUp" }, []],

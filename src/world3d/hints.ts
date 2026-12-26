@@ -8,6 +8,7 @@ import { ballNear, holdsBall } from "./rules/ball";
 export function hintFor(state: World3dState): Bilingual | null {
   const { leo, lost } = state;
   if (state.sleep) return strings3d.getUp;
+  if (state.ride) return state.ride.kind === "slide" ? null : strings3d.getOff;
   if (leo.busy || lost || isSwimming(leo)) return null;
   if (holdsBall(state)) return strings3d.throwBall;
   if (leo.carry) return strings3d.throwIt;

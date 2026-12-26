@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createWorld3d, NO_INPUT, stepWorld3d } from "../../src/world3d/rules";
 import { doorOf } from "../../src/world3d/rules/buildings";
-import { fits, isOpen, squareAt } from "../../src/world3d/rules/map";
+import { fits, squareAt } from "../../src/world3d/rules/map";
 import { getPlace } from "../../src/world3d/rules/places";
+import { SANDBOX } from "../../src/world3d/rules/places/playground";
 import { outsideShop, SHOPS, townPlan, type Shop } from "../../src/world3d/rules/places/town";
 import { LEO_RADIUS } from "../../src/world3d/rules/walk";
 
@@ -23,9 +24,8 @@ describe("Maple Town", () => {
     }
   });
 
-  it("leaves room for the playground and the stones still to come", () => {
-    for (const [x, z] of [[36, 13], [37, 13], [44, 13], [46, 13], [36, 16], [36, 18], [45, 17], [46, 18]])
-      expect(isOpen(map, squareAt(map, x, z))).toBe(true);
+  it("leaves the sandbox open, and room for the stones still to come", () => {
+    expect(fits(map, SANDBOX.x, SANDBOX.z, 1)).toBe(true);
     for (const x of [25.5, 28.5]) expect(fits(map, x, 23.5, LEO_RADIUS)).toBe(true);
   });
 

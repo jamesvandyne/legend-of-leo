@@ -40,3 +40,5 @@ For the project notes:
 
 - 3D World: each place has its own tune, softer than the picture world's. In the forest and the desert it fades to a battle theme when a monster comes near, and drifts back when Leo is safe. Sound and Music toggles work there. Not listened to yet.
 - `src/sound/music3d.ts` and `effects3d.ts` have the 3D World's tunes and effects; `src/world3d/sound.ts` picks them from its events and state (pure, like `cuesFor`). `synth.ts` can play two tracks in time and fade between them.
+
+**2026-12-26, Claude:** People now make a sound when Leo comes near and they start to talk (`hello`, or `helloFamily` for Mum and Dad). `rules/talk.ts` remembers who he is near and gives a `greeted` event; the speech bubbles use its distance and are otherwise unchanged. Tested, but not listened to.
