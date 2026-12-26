@@ -85,7 +85,7 @@ export function drawDesert(place: Place): PlaceView {
 
 /** Rolling dunes, flatter along the paths and in the park, that dip under
  *  the oasis. */
-const duneHeight =
+export const duneHeight =
   (map: WorldMap): Height =>
   (x, z) => {
     const water = groundShare(map, x, z, "water");
@@ -97,7 +97,7 @@ const duneHeight =
   };
 
 /** Sand in waves, with paths, the park's grass and the oasis's banks. */
-function paintSand(map: WorldMap): Paint {
+export function paintSand(map: WorldMap): Paint {
   const sand = [color("#ebc480"), color("#d39a58")];
   const path = [color("#c9a27a"), color("#b98f66")];
   const grass = [color("#8fb35a"), color("#a8c46a")];

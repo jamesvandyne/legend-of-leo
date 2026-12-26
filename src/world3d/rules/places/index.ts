@@ -1,6 +1,7 @@
 // Every place in the 3D world. Each is made the first time Leo goes there.
 
 import type { Place, PlaceId } from "../types";
+import { dunes, glade } from "./arenas";
 import { city } from "./city";
 import { bakery } from "./bakery";
 import { cafe } from "./cafe";
@@ -29,6 +30,8 @@ const MAKE: Partial<Record<PlaceId, () => Place>> = {
   arcade,
   desert,
   toys,
+  glade,
+  dunes,
 };
 
 export const placeIds = Object.keys(MAKE) as PlaceId[];

@@ -1,6 +1,6 @@
 # The 3D World
 
-Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 to 18 are built, 19 needs a real iPad. Not playtested.
+Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 to 18 and 20 are built, 19 needs a real iPad. Not playtested.
 
 Leo walks around in a 3D world seen from above: a forest and a desert with monsters and bosses, a small town, and a big city. The Village's learning games are inside its buildings.
 
@@ -79,6 +79,7 @@ Don't assume these work because the code is there:
 | 17 | Desert monsters and the cobra | 04, 06, 16 |
 | 18 | Math games in the desert | 08, 16 |
 | 19 | Try it on a real iPad | 01 |
+| 20 | Random battles | 02, 17 |
 
 The first playable version worth showing is 01 to 06. Ticket 19 can start as soon as 01 is in, and should: if an old iPad can't draw the forest, it changes the rest.
 

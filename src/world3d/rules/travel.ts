@@ -47,6 +47,7 @@ export function goTo(world: World3dState, id: World3dState["place"]["id"], at: S
     ball: restingBall(there.place),
     sleep: null,
     bite: null,
+    battle: null,
     ride: null,
     sophieRide: null,
     talking: [],

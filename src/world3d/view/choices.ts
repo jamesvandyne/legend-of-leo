@@ -4,7 +4,7 @@
 import type { Input } from "../rules";
 
 const DIGIT = /^(?:Digit|Numpad)([1-4])$/;
-const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
 
 /** Put `count` buttons in `row`, and play them with keys while the panel is
  *  up. Hidden ones are passed over. */

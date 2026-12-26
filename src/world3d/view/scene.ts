@@ -16,7 +16,9 @@ import {
 } from "three";
 import { steadySpot, type Input, type PlaceId, type World3dEvent, type World3dState } from "../rules";
 import { getPlace } from "../rules/places";
+import { aimAtStage, onStage, staged } from "./arena";
 import { createArrow } from "./arrow";
+import { createBattlePanel } from "./battle";
 import { drawBlobs } from "./blobs";
 import { drawBursts } from "./bursts";
 import { drawBushes } from "./bushes";
@@ -95,7 +97,7 @@ export function createSceneView(
   /** Drawn in every place, in this order. */
   const layers: readonly Layer[] = [drawLeo(), drawSophie(), drawBall(), drawFloats(), drawFoes(), drawBlobs(), drawDrops(), drawCarried(), drawRipples(), drawBursts()];
   scene.add(...layers.map((l) => l.group));
-  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createFairStatus(stage), createBitePanel(stage, press)];
+  const overlays = [createArrow(stage), createHud(stage), createStatus(stage, press), createFairStatus(stage), createBitePanel(stage, press), createBattlePanel(stage, press)];
 
   const places = new Map<PlaceId, Shown>();
   let shown: Shown | undefined;
@@ -153,7 +155,8 @@ export function createSceneView(
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     },
-    draw(state, events, seconds) {
+    draw(world, events, seconds) {
+      const state = staged(world, calm);
       time += seconds;
       const arrived = shownPlace !== state.place.id;
       const place = arrived || !shown ? show(state) : shown;
@@ -165,7 +168,10 @@ export function createSceneView(
       camera.position.set(target.x, 9.2 * back, target.z + 9.4 * back);
       camera.lookAt(target.x, 0.3, target.z - 0.6);
       camera.updateMatrixWorld();
-      sun.position.set(target.x + 8, 16, target.z + 5);
+      const battling = onStage(state, calm);
+      if (battling) aimAtStage(camera);
+      // In a battle the sun is behind the camera, so it is on their faces.
+      sun.position.set(target.x + (battling ? -4 : 8), 16, target.z + (battling ? 12 : 5));
       sun.target.position.copy(target);
 
       const frame: Frame = { state, events, seconds, time, calm, height: place.height, camera, progress: progress() };

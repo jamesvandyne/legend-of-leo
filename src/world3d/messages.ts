@@ -37,6 +37,13 @@ export function messageFor3d(event: World3dEvent, state: World3dState): Bilingua
   }
 }
 
+/** A monster's name in a battle. */
+export function foeName(kind: FoeKind): Bilingual {
+  const { battle } = strings3d;
+  if (kind === "slimeKing" || kind === "cobra") return bossName(kind);
+  return battle[kind];
+}
+
 const BOSS_NAMES: Partial<Record<FoeKind, Bilingual>> = { slimeKing: strings3d.slimeKing, cobra: strings3d.desert.cobra };
 
 export function bossName(kind: FoeKind): Bilingual {

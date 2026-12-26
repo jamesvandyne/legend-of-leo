@@ -356,6 +356,36 @@ body[data-area=world3d] main{max-width:1240px}
 .bite3d .left{height:10px;margin-top:12px;border-radius:5px;overflow:hidden;background:#ffffff33}
 .bite3d .left i{display:block;height:100%;background:#8ef06a}
 @media (max-height:520px){.bite3d{padding-top:8px}}
+.battle3d{position:absolute;left:0;top:0;right:0;bottom:0;outline:none}
+.battle3d[hidden],.battle3d [hidden]{display:none}
+.battle3d .box{position:absolute;left:8px;right:8px;bottom:8px;box-sizing:border-box;max-width:760px;margin:0 auto;padding:8px 10px 10px;border:3px solid #fff;border-radius:12px;background:#1b2559f2;box-shadow:0 0 0 3px #1b2559;color:#fff}
+.battle3d p{margin:0;font-size:16px;font-weight:700;line-height:1.45}
+.battle3d .ask{font-size:36px;line-height:1.2;color:#ffe48a}
+.battle3d .answers{display:flex;flex-wrap:wrap;margin:4px -4px 0;opacity:.6}
+.battle3d.ready .answers{opacity:1}
+.battle3d button{position:relative;flex:1 1 40%;min-width:0;min-height:52px;margin:4px;padding:2px 14px;border:3px solid #000;border-bottom-width:6px;border-radius:12px;background:#f4c542;color:#2a1a0e;font:700 24px/1.2 system-ui,sans-serif;cursor:pointer}
+.battle3d .commands button{flex-basis:28%;padding:2px 4px;font-size:15px;line-height:1.5}
+.battle3d button.math{background:#ffb46a}.battle3d button.kanji{background:#9ad7ff}.battle3d button.run{background:#dcdcd2}
+.battle3d button:focus{outline:4px solid #fff;outline-offset:-1px}
+.battle3d button small{position:absolute;right:6px;bottom:1px;font-size:12px;line-height:1.2}
+.battle3d button.off{opacity:.45;cursor:default}
+.battle3d button.right{background:#8ef06a;cursor:default}
+.battle3d button.wrong{background:#f0897c;text-decoration:line-through;cursor:default}
+.battle3d .foe{position:absolute;right:10px;top:50px;width:190px;max-width:52%;box-sizing:border-box;padding:4px 10px 8px;border:3px solid #fff;border-radius:10px;background:#1b2559e6;color:#fff;font-size:14px;line-height:1.7}
+.battle3d .foe div{height:12px;box-sizing:border-box;border:2px solid #000;border-radius:6px;overflow:hidden;background:#3a1414}
+.battle3d .foe i{display:block;height:100%;background:linear-gradient(#8ef06a,#3f8f2a);transition:width .3s}
+.battle3d .flies,.battle3d .blow{position:absolute;left:0;top:0;pointer-events:none;font:900 46px/1 system-ui,sans-serif;color:#ffe45c;text-shadow:0 0 3px #000,0 2px 2px #000,0 0 16px #ff9d2e}
+.battle3d .blow{color:#fff;font-size:38px;text-shadow:0 0 3px #000,0 2px 2px #000,0 0 12px #e0301e}
+.stage3d.battling .touch-only{display:none}
+@media (max-width:599px){.battle3d .commands button{margin:4px 3px;padding:2px 0 10px;font-size:13px}}
+@media (min-width:600px){.battle3d .answers{flex-wrap:nowrap}.battle3d button{flex-basis:0}}
+@media (max-height:520px){.battle3d .box{padding:4px 8px}.battle3d p{font-size:14px;line-height:1.35}.battle3d p br{display:none}.battle3d .ask{font-size:26px}.battle3d button{min-height:42px;font-size:20px}}
+/* The picture closes to a point round Leo, and opens on the battle. */
+.iris3d{position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.iris3d.close{box-shadow:0 0 0 200vmax #0b140e;animation:iris-close .6s ease-in both}
+.iris3d.open{box-shadow:0 0 0 200vmax #0b140e;animation:iris-open .45s ease-out both}
+@keyframes iris-close{from{width:150vmax;height:150vmax}to{width:0;height:0}}
+@keyframes iris-open{from{width:0;height:0}to{width:150vmax;height:150vmax}}
 .night3d{position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,30,70,.25),rgba(5,10,35,.75));opacity:0;pointer-events:none;transition:opacity 1.2s}
 .night3d.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.night3d{transition:none}}

@@ -42,7 +42,7 @@ export function createHud(stage: HTMLElement): Hud {
         left = MESSAGE_SECONDS;
       }
       left -= seconds;
-      message.hidden = left <= 0 || state.lost;
+      message.hidden = left <= 0 || state.lost || state.battle !== null;
 
       night.classList.toggle("on", state.sleep !== null);
       const here = hintFor(state);

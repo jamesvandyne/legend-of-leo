@@ -2,6 +2,7 @@
 // Sophie, rides...) has its own file with a `Step`, and index.ts plays them
 // in turn.
 
+import type { Attack, Battle, Prowl, Wild } from "./battle";
 import type { Bite } from "./bite";
 import type { CamelPark } from "./camels";
 import type { Bilingual } from "../../text";
@@ -41,7 +42,10 @@ export type PlaceId =
   | "lobby"
   | "suite"
   | "arcade"
-  | "desert";
+  | "desert"
+  /** Only seen in battles: nothing leads there. */
+  | "glade"
+  | "dunes";
 
 /** The games that cover the 3D world while they are played. */
 export type ScreenId = "bakery" | "workshop" | "book" | "mill" | "munch" | "paddle" | "claw" | "hockey";
@@ -124,6 +128,8 @@ export interface Place {
   readonly people: readonly Person[];
   /** The monsters that live here, if any. */
   readonly foes?: FoePlan;
+  /** The battles that surprise Leo while he walks here, if any. */
+  readonly wild?: Wild;
   /** How many small rocks lie about, to throw. */
   readonly rocks?: number;
   /** Where the red ball is, in places that have it. */
@@ -182,7 +188,7 @@ export interface Leo extends Stance {
 }
 
 /** Each part of the game that takes hold of Leo adds its own. */
-export type Busy = "sleeping" | "riding" | "throwing" | "asked";
+export type Busy = "sleeping" | "riding" | "throwing" | "asked" | "battling";
 
 /** What the rules need to know about the player. */
 export interface Player {
@@ -229,6 +235,12 @@ export interface World3dState {
   readonly bite: Bite | null;
   /** The questions asked already, oldest first. */
   readonly factsAsked: readonly string[];
+  /** The kanji asked in battles already, oldest first. */
+  readonly kanjiAsked: readonly string[];
+  /** A battle, until it is over. */
+  readonly battle: Battle | null;
+  /** How far off the next one is. */
+  readonly prowl: Prowl;
   /** The people Leo is near enough to talk to. */
   readonly talking: readonly Person[];
   /** A round of one of the Toy Shop's games, and for a while after it. */
@@ -303,6 +315,13 @@ export type World3dEvent =
   | { readonly type: "answered"; readonly right: boolean }
   /** The answer has been shown, and the fight goes on. */
   | { readonly type: "biteOver"; readonly fact: string; readonly end: "blocked" | "wrong" | "late" }
+  /** A wild monster pulls Leo into a battle. */
+  | { readonly type: "battleBegan"; readonly kind: FoeKind }
+  /** He has picked an attack, and a question is up. */
+  | { readonly type: "battleAsked"; readonly attack: Attack }
+  | { readonly type: "battleMissed" }
+  | { readonly type: "battleWon"; readonly kind: FoeKind; readonly gems: number }
+  | { readonly type: "battleFled" }
   /** A tumbleweed rolled into Leo. */
   | { readonly type: "weedBumped"; readonly at: Spot }
   | { readonly type: "fairStarted"; readonly game: FairGame }
