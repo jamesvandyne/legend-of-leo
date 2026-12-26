@@ -2,21 +2,15 @@
 // the Number Mill, with four answers and a few seconds. A right answer
 // blocks the bite. A wrong one, or none, costs Leo a whole heart.
 
-import { fact, paddleNumbers, sacksFor, wheelsFor } from "../../content/mill";
-import { pick, type Rng } from "../../rng";
+import type { Rng } from "../../rng";
+import { askFact, type FactAsked } from "./facts";
 import type { Foe } from "./foes/types";
 import { hurtLeo } from "./hearts";
 import type { Emit, Step, World3dState } from "./types";
 
-export interface Bite {
+export interface Bite extends FactAsked {
   /** Whose it is. */
   readonly foe: number;
-  /** "6 × 7 = ?", and with its answer, "6 × 7 = 42". */
-  readonly question: string;
-  readonly fact: string;
-  readonly answer: number;
-  /** Four, in the order they are shown. */
-  readonly choices: readonly number[];
   /** Seconds since it was asked, or since it was answered. */
   readonly time: number;
   /** Which choice Leo picked, "late" if he didn't, or null so far. */
@@ -37,17 +31,13 @@ export const isRight = ({ picked, choices, answer }: Bite): boolean => typeof pi
 
 /** Ask a question he hasn't been asked yet, or any once he has had them all. */
 export function biteLeo(world: World3dState, foe: Foe, emit: Emit, rng: Rng): World3dState {
-  const all = wheelsFor(world.player.grades).flatMap((wheel) => paddleNumbers(wheel).map((n) => ({ wheel, n, key: `${wheel.id} ${n}` })));
-  const fresh = all.filter((f) => !world.factsAsked.includes(f.key));
-  const last = world.factsAsked[world.factsAsked.length - 1];
-  const { wheel, n, key } = pick(rng, fresh.length ? fresh : all.filter((f) => f.key !== last));
-  const { question, answer, ask, makes } = fact(wheel, n);
+  const { asked, factsAsked } = askFact(world, rng);
   emit({ type: "asked" });
   return {
     ...world,
     leo: { ...world.leo, busy: "asked", walking: false, swing: null, shield: false },
-    bite: { foe: foe.id, question, fact: `${ask} ${makes}`, answer, choices: sacksFor(wheel, n, rng), time: 0, picked: null },
-    factsAsked: fresh.length ? [...world.factsAsked, key] : [key],
+    bite: { ...asked, foe: foe.id, time: 0, picked: null },
+    factsAsked,
   };
 }
 
