@@ -47,6 +47,7 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   ballThrown: "throw",
   ballBounced: "ballBounces",
   ballFetched: "bark",
+  greeted: (e) => ({ name: e.person.family ? "helloFamily" : "hello" }),
   rested: "rested",
   ate: "cookie",
 };

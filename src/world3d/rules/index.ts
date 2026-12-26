@@ -19,6 +19,7 @@ import { stepShield } from "./shield";
 import { stepSword } from "./sword";
 import { stepSleep } from "./sleep";
 import { stepSnack } from "./snack";
+import { stepTalk } from "./talk";
 import { stepStations, stepTravel } from "./travel";
 import type { Input, Place, PlaceId, Stance, Step, World3dEvent, World3dState } from "./types";
 import { stepWalk } from "./walk";
@@ -53,6 +54,7 @@ const STEPS: readonly Step[] = [
   stepSleep,
   stepSnack,
   stepTravel,
+  stepTalk,
   stepSophieJobs,
   stepSophie,
   stepDanger,
@@ -90,6 +92,7 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     ball: restingBall(place),
     sleep: null,
     snackWait: 0,
+    talking: [],
   };
 }
 

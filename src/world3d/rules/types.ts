@@ -73,6 +73,8 @@ export interface Person extends Stance {
   readonly look: PersonLook;
   /** Said in turn, one each time he comes. */
   readonly lines: readonly Bilingual[];
+  /** Leo's mum or dad. */
+  readonly family?: boolean;
 }
 
 /** Colours are CSS. Only the first four are needed. */
@@ -192,6 +194,8 @@ export interface World3dState {
   readonly sleep: Sleep | null;
   /** Seconds until Leo can have another cookie. */
   readonly snackWait: number;
+  /** The people Leo is near enough to talk to. */
+  readonly talking: readonly Person[];
 }
 
 export type World3dEvent =
@@ -237,6 +241,8 @@ export type World3dEvent =
   | { readonly type: "swam"; readonly in: boolean }
   /** Something small fell in the water. */
   | { readonly type: "splash"; readonly at: Spot }
+  /** Leo has come near someone, who starts to talk. */
+  | { readonly type: "greeted"; readonly person: Person }
   | { readonly type: "asleep" }
   /** All his hearts are back. `nap` if none were missing. */
   | { readonly type: "rested"; readonly nap: boolean }

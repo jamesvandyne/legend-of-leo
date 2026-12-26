@@ -209,6 +209,7 @@ function parents(): Person[] {
         mug: true,
       },
       lines: strings3d.mumLines,
+      family: true,
     },
     {
       name: strings3d.dad,
@@ -228,6 +229,7 @@ function parents(): Person[] {
         mug: true,
       },
       lines: strings3d.dadLines,
+      family: true,
     },
   ];
 }
