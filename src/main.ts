@@ -412,6 +412,8 @@ function openFrom3d(screen: ScreenId) {
 function openWorld3d() {
   showScene("world3d");
   setArea("world3d");
+  // A long shelf or book may have been scrolled down.
+  window.scrollTo(0, 0);
   sound.music("map");
   sound.play({ name: "select" });
   const works = world3d.open(clock.now());
@@ -524,7 +526,11 @@ function nextDojoBoard() {
     ],
     cards,
     chime: mastered.length ? { afterMs: 600, play: () => sound.play({ name: "newInBook" }) } : undefined,
-    buttons: [again, { label: strings.backToBook, onPress: closeDojo }, { label: strings.world, onPress: () => openWorld() }],
+    buttons: [
+      again,
+      { label: strings.backToBook, onPress: closeDojo },
+      from3d ? { label: strings.world3d, onPress: openWorld3d } : { label: strings.world, onPress: () => openWorld() },
+    ],
   });
 }
 
