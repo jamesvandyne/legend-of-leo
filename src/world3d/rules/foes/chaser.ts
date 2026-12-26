@@ -1,14 +1,14 @@
-// The thornling, a walking stump, wanders and then chases Leo.
+// Monsters that wander about, and chase Leo when he is near.
 
 import { facing, towards, wander } from "./moves";
 import type { FoeRules } from "./types";
 
 const SIGHT = 7;
-const CHASE_SPEED = 1.9;
 const WANDER_SPEED = 0.8;
 
-export const thornling: FoeRules = {
-  hits: 3,
+/** One that takes so many hits, and chases at so many squares a second. */
+export const chaser = (hits: number, speed: number): FoeRules => ({
+  hits,
   radius: 0.3,
   touch: 0.62,
   clear: 0.6,
@@ -19,7 +19,7 @@ export const thornling: FoeRules = {
     const next = wander(foe, moment, SIGHT);
     return {
       foe: facing(next, next.heading, moment.seconds, 8),
-      go: foe.hurt > 0 ? undefined : towards(next.heading, moment.away < SIGHT ? CHASE_SPEED : WANDER_SPEED),
+      go: foe.hurt > 0 ? undefined : towards(next.heading, moment.away < SIGHT ? speed : WANDER_SPEED),
     };
   },
-};
+});
