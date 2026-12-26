@@ -23,7 +23,10 @@ export const arcade = (): Place =>
     ],
     // TEMPORARY: this belongs to Skyline City, once it is built.
     out: { to: "forest", arrive: { x: 17.3, z: 26.6, face: Math.PI / 2 } },
-    stations: [{ x: 7, z: 3.2, reach: 1.1, hint: words.playPaddle, use: { type: "open", screen: "paddle" } }],
+    stations: [
+      { x: 7, z: 3.2, reach: 1.1, hint: words.playPaddle, use: { type: "open", screen: "paddle" } },
+      { x: 11.25, z: 6.6, reach: 1.1, hint: words.playClaw, use: { type: "open", screen: "claw" } },
+    ],
     people: [
       {
         name: words.max,
@@ -31,7 +34,7 @@ export const arcade = (): Place =>
         x: 5.4,
         z: 3.2,
         face: 0.4,
-        lines: [words.welcome, words.tryPaddle, words.bringFriend],
+        lines: [words.welcome, words.tryPaddle, words.tryClaw, words.bringFriend],
       },
     ],
   });

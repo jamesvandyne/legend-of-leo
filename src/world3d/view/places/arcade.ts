@@ -3,6 +3,7 @@
 
 import {
   BoxGeometry,
+  ConeGeometry,
   CylinderGeometry,
   Group,
   Mesh,
@@ -14,7 +15,7 @@ import {
   type CanvasTexture,
 } from "three";
 import type { Place } from "../../rules";
-import { box, color, many, material, painted, shadowed, type Placed } from "../make";
+import { box, color, many, material, painted, part, shadowed, type Placed } from "../make";
 import { neonSign, neonTexture } from "../neon";
 import type { PlaceView } from "../types";
 import { drawRoom, tiled } from "./room";
@@ -72,6 +73,7 @@ export function drawArcade(place: Place): PlaceView {
 
   const screen = livePaddleBall();
   drawCabinets(group, [PADDLE_BALL, ...OTHERS], screen.texture);
+  group.add(clawMachine(12.1, 6.6, -EAST));
   // A counter for tokens.
   box(group, [1.4, 0.9, 0.5], material("#3fe0ff", { roughness: 0.5, emissive: color("#0b4a5a") }), 3.8, 0.45, 8.6);
 
@@ -154,6 +156,33 @@ function drawCabinets(group: Group, cabinets: readonly Cabinet[], live: CanvasTe
     );
     group.add(front);
   });
+}
+
+/** Pink, with a glass box full of prizes. */
+function clawMachine(x: number, z: number, turn: number): Group {
+  const machine = new Group();
+  machine.position.set(x, 0, z);
+  machine.rotation.y = turn;
+  const pink = material(NEON[0], { roughness: 0.5 });
+  const steel = material("#ccc", { metalness: 0.8 });
+  box(machine, [0.95, 0.8, 0.95], pink, 0, 0.4, 0);
+  box(machine, [0.95, 0.12, 0.95], pink, 0, 1.76, 0);
+  const balls = Array.from({ length: 7 }, (_, i): Placed => ({
+    x: -0.28 + (i % 3) * 0.28,
+    y: 0.9 + Math.floor(i / 3) * 0.12,
+    z: -0.25 + ((i * 2) % 3) * 0.25,
+    size: [1, 1, 1],
+    color: color(["#f4c542", "#3fe0ff", "#7cff5a", "#e74c3c", "#fff"][i % 5]),
+  }));
+  machine.add(shadowed(many(new SphereGeometry(0.11, 10, 8), material("#fff", { roughness: 0.6 }), balls)));
+  part(machine, new CylinderGeometry(0.01, 0.01, 0.35, 5), steel, 0, 1.52, 0);
+  part(machine, new ConeGeometry(0.09, 0.12, 4), steel, 0, 1.3, 0);
+  const glass = new Mesh(new BoxGeometry(0.9, 0.9, 0.9), material("#cfe8ff", { transparent: true, opacity: 0.22, roughness: 0.05 }));
+  glass.position.y = 1.25;
+  machine.add(glass);
+  box(machine, [0.95, 0.3, 0.05], material("#1a0d2a"), 0, 1.98, 0.47);
+  neonSign(machine, "CLAW", NEON[0], 0.9, 0.26, 0, 1.98, 0.5);
+  return machine;
 }
 
 function stillScreen([above, below]: readonly [string, string]): CanvasTexture {
