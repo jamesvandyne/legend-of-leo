@@ -242,7 +242,8 @@ export type World3dEvent =
   | { readonly type: "arrived"; readonly by: Exit["kind"] }
   | { readonly type: "opened"; readonly screen: ScreenId }
   | { readonly type: "hurt" }
-  | { readonly type: "healed" }
+  /** `inBed` is how many half hearts he has now, when sleep gave one back. */
+  | { readonly type: "healed"; readonly inBed?: number }
   | { readonly type: "lost" }
   /** Sophie barks. */
   | { readonly type: "barked" }

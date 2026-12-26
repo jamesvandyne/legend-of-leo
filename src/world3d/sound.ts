@@ -21,14 +21,13 @@ const DEEDS: Partial<Record<FoeKind, Partial<Record<FoeDeed, CueName>>>> = {
 };
 
 /** The effect for each event, by name, or worked out from the event. An
- *  event not listed is silent. The names are in src/sound/effects3d.ts, with
- *  some for parts of the 3D world that aren't built yet. */
+ *  event not listed is silent. The names are in src/sound/effects3d.ts. */
 const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   jumped: "jump",
   landed: "land",
   arrived: (e) => ({ name: e.by }),
   hurt: "hurt3d",
-  healed: "heart",
+  healed: (e) => (e.inBed ? { name: "sleepHeart", level: e.inBed } : { name: "heart" }),
   lost: "lost",
   barked: "bark",
   swung: "sword",

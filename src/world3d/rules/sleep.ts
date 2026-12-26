@@ -49,7 +49,7 @@ export const stepSleep: Step = (world, input, seconds, emit) => {
   let next = world;
   let toHeart = sleep.toHeart - seconds;
   if (toHeart <= 0 && world.leo.halves < MAX_HALVES) {
-    next = healLeo(world, 1, emit);
+    next = healLeo(world, 1, () => emit({ type: "healed", inBed: world.leo.halves + 1 }));
     toHeart = HALF_HEART_SECONDS;
   }
   let { restedAt } = sleep;

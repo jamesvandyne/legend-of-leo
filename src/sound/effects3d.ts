@@ -74,7 +74,6 @@ export const effects3d = {
 
   // The Slime King
   kingComes: [note(110, 0.6, "sawtooth", 0.06, 55), note(98, 0.8, "square", 0.05, 49, 0.4)],
-  kingDrops: [note(90, 0.4, "square", 0.07, 45)],
   kingSpits: [note(260, 0.18, "square", 0.06, 120), note(200, 0.15, "square", 0.05, 90, 0.09)],
   kingJumps: [note(180, 0.3, "sawtooth", 0.05, 360)],
   kingStomps: [note(80, 0.4, "square", 0.08, 40)],
@@ -140,7 +139,6 @@ export const effects3d = {
   clawPrize: tune([...WIN, 1318], 0.11, 0.16, "square", 0.05),
 
   // Air hockey
-  hockeyStart: [note(660, 0.08, "square", 0.05, 990)],
   hockeyHit: [note(700, 0.03, "square", 0.05, 500)],
   hockeyWall: [note(400, 0.02, "square", 0.03)],
   hockeyGoal: [note(880, 0.25, "square", 0.06, 1320)],
