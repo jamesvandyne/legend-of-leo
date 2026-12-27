@@ -5,9 +5,8 @@ import { stacked, toPlain } from "../../text";
 import { strings3d } from "../../text/world3d";
 import type { Input } from "../rules";
 import { BITE_SECONDS, isRight, READY_SECONDS, type Bite } from "../rules/bite";
+import { createChoices } from "./choices";
 import type { Frame } from "./types";
-
-const DIGIT = /^(?:Digit|Numpad)([1-4])$/;
 
 export function createBitePanel(stage: HTMLElement, press: (input: Partial<Input>) => void): { draw(frame: Frame): void } {
   const panel = document.createElement("div");
@@ -22,38 +21,8 @@ export function createBitePanel(stage: HTMLElement, press: (input: Partial<Input
   const [title, question] = Array.from(panel.querySelectorAll("p"));
   const time = panel.querySelector<HTMLElement>(".left")!;
   const bar = panel.querySelector("i")!;
-  const buttons = [0, 1, 2, 3].map((i) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.onclick = () => press({ answer: i });
-    panel.querySelector(".answers")!.append(button);
-    return button;
-  });
+  const buttons = createChoices(stage, panel, panel.querySelector(".answers")!, 4, press);
   stage.append(panel);
-
-  /** Not when the whole 3D world is hidden, either. */
-  const isUp = () => !panel.hidden && stage.offsetParent !== null;
-  window.addEventListener("keydown", (e) => {
-    const digit = DIGIT.exec(e.code);
-    if (!digit || !isUp() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    e.preventDefault();
-    press({ answer: Number(digit[1]) - 1 });
-  });
-  panel.addEventListener("keydown", (e) => {
-    const at = buttons.indexOf(e.target as HTMLButtonElement);
-    const pressing = e.key === " " || e.key === "Enter";
-    // A key still held from the fight presses nothing, and keys don't
-    // scroll the page. The fight's own keys don't hear a button's.
-    if (pressing && (at < 0 || e.repeat)) e.preventDefault();
-    if (pressing) e.stopPropagation();
-    if (e.key === "Tab") {
-      // It stays among the four.
-      e.preventDefault();
-      buttons[(at + (e.shiftKey ? (at < 0 ? 4 : 3) : 1)) % 4].focus();
-    }
-    if (e.repeat || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-    buttons[at < 0 ? 0 : (at + (e.key === "ArrowRight" ? 1 : 3)) % 4].focus();
-  });
 
   let shown: Bite | null = null;
   const fill = (bite: Bite) => {

@@ -10,6 +10,9 @@ import type { FoeDeed } from "./rules/foes";
 /** The desert's boss has a tune of his own, until Leo is out of hearts. */
 const cobraIsHere = (world: World3dState) => !world.lost && bossOf(world)?.kind === "cobra";
 
+/** Until it is won or he is away, so the end is quiet for its own sound. */
+const isBattling = ({ battle }: World3dState) => battle !== null && battle.phase !== "won" && battle.phase !== "fled";
+
 type EventType = World3dEvent["type"];
 type CueFor<T extends EventType> = CueName | ((event: Extract<World3dEvent, { type: T }>) => Cue | null);
 
@@ -65,6 +68,11 @@ const CUES: { readonly [T in EventType]?: CueFor<T> } = {
   weedBumped: "tumbleweed",
   asked: "cobraAsks",
   answered: (e) => ({ name: e.right ? "clang" : "cobraBites" }),
+  battleBegan: "battleBegins",
+  battleAsked: "battleAsks",
+  battleMissed: "battleMisses",
+  battleWon: "battleWon",
+  battleFled: "battleFled",
   fairStarted: (e) => ({ name: e.game === "whack" ? "whackStart" : "cansStart" }),
   fairOver: ({ result }) => ({ name: result.game === "whack" ? "whackOver" : result.down === PILED_CANS.length ? "cansAllDown" : "cansLeft" }),
   slimeUp: (e) => ({ name: e.gold ? "goldSlimePops" : "slimePops" }),
@@ -102,6 +110,9 @@ const TRACKS: Readonly<Record<PlaceId, TrackName>> = {
   suite: "city3d",
   arcade: "forest3d",
   desert: "desert3d",
+  // A battle keeps the tune of where Leo is.
+  glade: "forest3d",
+  dunes: "desert3d",
 };
 /** Where there are monsters, a battle track is kept ready. */
 const WILD: readonly PlaceId[] = ["forest", "desert"];
@@ -110,5 +121,5 @@ const WILD: readonly PlaceId[] = ["forest", "desert"];
 export function tuneFor(world: World3dState): Tune {
   if (cobraIsHere(world)) return { track: "cobra3d" };
   const track = TRACKS[world.place.id];
-  return WILD.includes(world.place.id) ? { track, battle: "battle3d", danger: world.danger } : { track };
+  return WILD.includes(world.place.id) ? { track, battle: "battle3d", danger: isBattling(world) ? 1 : world.danger } : { track };
 }

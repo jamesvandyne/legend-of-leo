@@ -6,7 +6,8 @@
 import type { Sound } from "../sound/synth";
 import type { Progress } from "../world/progress";
 import { bindControls, type TouchParts } from "./controls";
-import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
+import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type FoeKind, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
+import { startBattle } from "./rules/battle";
 import { leaveFair, type FairResult } from "./rules/fair";
 import { cuesFor3d, tuneFor } from "./sound";
 import { createSceneView, type SceneView } from "./view/scene";
@@ -93,6 +94,9 @@ export function createWorld3dScreen(
           state = goTo(state, id, { x: x ?? at.x, z: z ?? at.z, face });
           view!.draw(state, [], 1);
         },
+        battle: (kind: FoeKind) => {
+          state = startBattle(state, kind, () => {});
+        },
         get state() {
           return state;
         },
@@ -118,7 +122,7 @@ export function createWorld3dScreen(
       state = { ...state, player: { grades: progress().grades, calm: reducedMotion() } };
       view.resize();
       // Left with a question or "Try again" up, it is ready to answer.
-      stage.querySelector<HTMLElement>(".lost3d:not([hidden]) button,.bite3d:not([hidden])")?.focus();
+      stage.querySelector<HTMLElement>(".lost3d:not([hidden]) button,.bite3d:not([hidden]),.battle3d:not([hidden])")?.focus();
       sound.music(tuneFor(state));
       return true;
     },

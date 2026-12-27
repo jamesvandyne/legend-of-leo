@@ -5,6 +5,7 @@
 import type { Rng } from "../../rng";
 import { stepDanger } from "./danger";
 import { stepLost } from "./again";
+import { stepBattle, stepProwl, FIRST_BATTLE } from "./battle";
 import { stepBite } from "./bite";
 import { stepBlobs } from "./blobs";
 import { stepCarry } from "./carry";
@@ -66,6 +67,7 @@ const STEPS: readonly Step[] = [
   stepRides,
   stepSnack,
   stepTravel,
+  stepProwl,
   stepTalk,
   stepSophieJobs,
   stepSophie,
@@ -111,6 +113,9 @@ export function createWorld3d(where: PlaceId | Place = "forest", at?: Stance): W
     prickWait: 0,
     bite: null,
     factsAsked: [],
+    kanjiAsked: [],
+    battle: null,
+    prowl: { left: FIRST_BATTLE, from: { x: stance.x, z: stance.z } },
     talking: [],
     fair: null,
   };
@@ -131,7 +136,8 @@ export function stepWorld3d(
     const step = Math.min(left, LONGEST_STEP);
     if (state.lost) state = stepLost(state, now, step, emit, rng);
     else if (state.bite) state = stepBite(state, now, step, emit, rng);
-    else for (const play of STEPS) if (!state.lost && !state.bite) state = play(state, now, step, emit, rng);
+    else if (state.battle) state = stepBattle(state, now, step, emit, rng);
+    else for (const play of STEPS) if (!state.lost && !state.bite && !state.battle) state = play(state, now, step, emit, rng);
     // A press counts once.
     now = { ...now, jump: false, swing: false, grab: false, answer: undefined };
   }

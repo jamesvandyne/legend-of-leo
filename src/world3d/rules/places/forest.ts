@@ -84,6 +84,7 @@ export function forest(): Place {
     stations: [],
     people: [],
     rocks: 45,
+    wild: { kinds: ["slime", "thornling", "dokka"], arena: "glade" },
     foes: {
       groups: [
         { kind: "slime", count: 5, away: 9 },

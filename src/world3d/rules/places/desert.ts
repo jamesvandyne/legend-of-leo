@@ -131,6 +131,7 @@ export const desert = (): Place => ({
   ],
   people: [],
   rocks: 45,
+  wild: { kinds: ["scorpion", "cactling", "sandSlime"], arena: "dunes", notOn: "grass" },
   foes: {
     groups: [
       { kind: "scorpion", count: 4, away: 9 },
