@@ -9,11 +9,10 @@ import { bossOf, type Input } from "../rules";
 import { LOST_SECONDS } from "../rules/again";
 import { FOES } from "../rules/foes/kinds";
 import { MAX_HALVES } from "../rules/hearts";
+import { showGems } from "../../view/gems";
 import type { Frame } from "./types";
 
 const HEART = "M7 11.5 1.2 5.6A3.3 3.3 0 0 1 7 2a3.3 3.3 0 0 1 5.8 3.6z";
-const GEM =
-  '<svg viewBox="0 0 10 12"><path d="M5 .6 9.4 4 5 11.4.6 4z" fill="#25b85a" stroke="#000"/><path d="M5 1.8 3 4h4z" fill="#a5f5b9"/></svg>';
 
 /** One heart: empty, half or full (0, 1 or 2). */
 const heart = (halves: number) => {
@@ -66,8 +65,7 @@ export function createStatus(stage: HTMLElement, press: (input: Partial<Input>) 
         hearts.setAttribute("aria-label", `${leo.halves / 2} of ${MAX_HALVES / 2} hearts`);
         const left = strings3d.foesLeft(here.foes.length);
         foes.innerHTML = place.foes ? `${toHtml(left.en)}<br>${toHtml(left.ja)}` : "";
-        gems.innerHTML = `${GEM}${state.gems}`;
-        gems.setAttribute("aria-label", `${state.gems} gems`);
+        showGems(gems, state.gems);
       }
       const foe = bossOf(state);
       const fight = foe ? `${foe.kind} ${foe.hits}` : "";
