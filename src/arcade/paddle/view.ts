@@ -4,10 +4,11 @@ import { strings } from "../../text/strings";
 import type { Bilingual } from "../../text";
 import { arcadeText } from "../../text/world3d/arcade";
 import { addPaddleWin } from "../../world/arcadeWins";
-import { button, lateButton } from "../buttons";
+import { button, lateButton, shortOfGems } from "../buttons";
 import { bindFingers, bindKeys, type Finger } from "../controls";
 import type { MatchOptions, Side } from "../match";
 import { showMatchMenu } from "../matchMenu";
+import { PRICES } from "../prices";
 import { createStage, type GameStage } from "../stage";
 import type { ArcadeGame, ArcadeHost } from "../types";
 import { newPaddleGame, PADDLE, stepPaddle, TABLE, type PaddleEvent, type PaddleMove, type PaddleState } from "./rules";
@@ -35,6 +36,8 @@ export function createPaddle(page: HTMLElement, host: ArcadeHost, onEvent: (even
       how: arcadeText.paddleHow,
       wins: host.fun().paddleWins,
       options,
+      price: PRICES.paddle,
+      canPay: host.gems() >= PRICES.paddle,
       start(chosen) {
         options = chosen;
         start();
@@ -51,6 +54,7 @@ export function createPaddle(page: HTMLElement, host: ArcadeHost, onEvent: (even
   }
 
   function start() {
+    if (!host.pay(PRICES.paddle)) return;
     leave();
     game = newPaddleGame(options, Math.random);
     stage = createStage(page, { name: arcadeText.paddle, ...TABLE, widest: 720 });
@@ -94,8 +98,10 @@ export function createPaddle(page: HTMLElement, host: ArcadeHost, onEvent: (even
       if (alone && won) host.keep(addPaddleWin(host.fun()));
       const says: Bilingual = alone ? (won ? arcadeText.leoWins : arcadeText.computerWins) : won ? arcadeText.leftWins : arcadeText.rightWins;
       stage!.say(says, won || !alone ? "good" : "bad");
-      again = lateButton(strings.playAgain, start);
-      stage!.controls.prepend(again.el);
+      if (host.gems() >= PRICES.paddle) {
+        again = lateButton(arcadeText.priced(strings.playAgain, PRICES.paddle), start);
+        stage!.controls.prepend(again.el);
+      } else stage!.controls.prepend(shortOfGems(PRICES.paddle));
       stage!.resize();
     }
   }

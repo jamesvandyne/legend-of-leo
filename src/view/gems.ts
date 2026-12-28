@@ -6,5 +6,5 @@ const GEM =
 /** Show them in an element with the role of a picture. */
 export function showGems(el: HTMLElement, gems: number): void {
   el.innerHTML = `${GEM}${gems}`;
-  el.setAttribute("aria-label", `${gems} gems`);
+  el.setAttribute("aria-label", `${gems} ${gems === 1 ? "gem" : "gems"}`);
 }

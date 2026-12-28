@@ -4,10 +4,11 @@ import type { Bilingual } from "../../text";
 import { strings } from "../../text/strings";
 import { arcadeText } from "../../text/world3d/arcade";
 import { addHockeyWin } from "../../world/arcadeWins";
-import { button, lateButton } from "../buttons";
+import { button, lateButton, shortOfGems } from "../buttons";
 import { bindFingers, bindKeys, type Finger, type Point } from "../controls";
 import type { MatchOptions, Side } from "../match";
 import { showMatchMenu } from "../matchMenu";
+import { PRICES } from "../prices";
 import { createStage, type GameStage } from "../stage";
 import type { ArcadeGame, ArcadeHost } from "../types";
 import { MALLET, newHockeyGame, PUCK, stepHockey, TABLE, type HockeyEvent, type HockeyMove, type HockeyState } from "./rules";
@@ -42,6 +43,8 @@ export function createHockey(page: HTMLElement, host: ArcadeHost, onEvent: (even
       how: words.how,
       wins: host.fun().hockeyWins,
       options,
+      price: PRICES.hockey,
+      canPay: host.gems() >= PRICES.hockey,
       start(chosen) {
         options = chosen;
         start();
@@ -58,6 +61,7 @@ export function createHockey(page: HTMLElement, host: ArcadeHost, onEvent: (even
   }
 
   function start() {
+    if (!host.pay(PRICES.hockey)) return;
     leave();
     game = newHockeyGame(options);
     stage = createStage(page, { name: words.name, ...TABLE, widest: 520 });
@@ -101,8 +105,10 @@ export function createHockey(page: HTMLElement, host: ArcadeHost, onEvent: (even
       if (alone && won) host.keep(addHockeyWin(host.fun()));
       const says: Bilingual = alone ? (won ? arcadeText.leoWins : arcadeText.computerWins) : won ? words.bottomWins : words.topWins;
       stage!.say(says, won || !alone ? "good" : "bad");
-      again = lateButton(strings.playAgain, start);
-      stage!.controls.prepend(again.el);
+      if (host.gems() >= PRICES.hockey) {
+        again = lateButton(arcadeText.priced(strings.playAgain, PRICES.hockey), start);
+        stage!.controls.prepend(again.el);
+      } else stage!.controls.prepend(shortOfGems(PRICES.hockey));
       stage!.resize();
     }
   }

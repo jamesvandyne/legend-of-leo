@@ -8,6 +8,7 @@ import type { Progress } from "../world/progress";
 import { bindControls, type TouchParts } from "./controls";
 import { createWorld3d, goTo, NO_INPUT, stepWorld3d, type FoeKind, type Input, type PlaceId, type ScreenId, type World3dEvent, type World3dState } from "./rules";
 import { startBattle } from "./rules/battle";
+import { spendGems } from "./rules/purse";
 import { leaveFair, type FairResult } from "./rules/fair";
 import { cuesFor3d, tuneFor } from "./sound";
 import { createSceneView, type SceneView } from "./view/scene";
@@ -18,6 +19,10 @@ export interface World3d {
   close(): void;
   /** Play up to a moment of the game's clock, and draw it. */
   frame(now: number): void;
+  /** The gems Leo has. */
+  gems(): number;
+  /** Spend some of them. False, and none are spent, if he hasn't enough. */
+  pay(price: number): boolean;
 }
 
 /** The canvas, and the box around it that words go in. */
@@ -145,6 +150,12 @@ export function createWorld3dScreen(
       saveWins(events);
       // Last, since it leaves the 3D world, and the screen has its own music.
       openScreens(events);
+    },
+    gems: () => state.gems,
+    pay(price) {
+      const paid = spendGems(state, price);
+      state = paid ?? state;
+      return paid !== null;
     },
   };
 }

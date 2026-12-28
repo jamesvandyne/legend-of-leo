@@ -4,7 +4,7 @@
 import { inline, stacked, type Bilingual } from "../text";
 import { strings } from "../text/strings";
 import { arcadeText } from "../text/world3d/arcade";
-import { button } from "./buttons";
+import { button, shortOfGems } from "./buttons";
 import { LEVELS, type MatchOptions } from "./match";
 
 export interface MatchMenu {
@@ -13,10 +13,13 @@ export interface MatchMenu {
   readonly how: Readonly<Record<1 | 2, Bilingual>>;
   readonly wins: number;
   readonly options: MatchOptions;
+  readonly price: number;
+  /** Whether Leo has enough gems. */
+  readonly canPay: boolean;
   start(options: MatchOptions): void;
 }
 
-export function showMatchMenu(page: HTMLElement, { goal, how, wins, options, start }: MatchMenu): void {
+export function showMatchMenu(page: HTMLElement, { goal, how, wins, options, price, canPay, start }: MatchMenu): void {
   let chosen = options;
   const menu = document.createElement("div");
   menu.className = "arcade-menu";
@@ -55,7 +58,8 @@ export function showMatchMenu(page: HTMLElement, { goal, how, wins, options, sta
     (level) => chosen.level === level,
     (level) => (chosen = { ...chosen, level }),
   );
-  const go = button(strings.start, "go", () => start(chosen));
+  const go = button(arcadeText.priced(strings.start, price), "go wide", () => canPay && start(chosen));
+  if (!canPay) go.setAttribute("aria-disabled", "true");
 
   const show = () => {
     players.show();
@@ -65,7 +69,7 @@ export function showMatchMenu(page: HTMLElement, { goal, how, wins, options, sta
     explained.innerHTML = stacked(how[chosen.players]);
   };
   show();
-  menu.append(intro, players.row, levels.row, go, explained);
+  menu.append(intro, players.row, levels.row, go, ...(canPay ? [] : [shortOfGems(price)]), explained);
   if (wins) {
     const won = document.createElement("p");
     won.className = "wins";

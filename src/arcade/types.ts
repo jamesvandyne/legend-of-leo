@@ -15,6 +15,10 @@ export interface ArcadeHost {
   /** What is saved now, and a way to change it. */
   fun(): Fun3d;
   keep(fun: Fun3d): void;
+  /** The gems Leo has. */
+  gems(): number;
+  /** Pay for a go. False, and nothing is paid, if he hasn't enough. */
+  pay(price: number): boolean;
   /** For players who asked for less motion: nothing flashes. */
   calm(): boolean;
 }

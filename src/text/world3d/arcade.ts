@@ -2,6 +2,8 @@
 
 import { concat, text, type Bilingual } from "../index";
 
+const gems = (n: number): Bilingual => ({ en: n === 1 ? text`1 gem` : text`${n} gems`, ja: text`ジェム${n}こ` });
+
 export const arcadeText = {
   name: { en: text`Skyline Arcade`, ja: text`スカイラインのゲームセンター` },
 
@@ -13,10 +15,23 @@ export const arcadeText = {
   tryHockey: { en: text`Air hockey: first to 7 goals!`, ja: text`エアホッケーは、先{さき}に7点{てん}とったら勝{か}ち！` },
   bringFriend: { en: text`Bring a friend for a game for two!`, ja: text`友{とも}だちとふたりでも遊{あそ}べるよ！` },
 
+  costsGems: { en: text`Every game costs gems. Beat monsters to win some!`, ja: text`ゲームにはジェムがいるよ。モンスターをたおして集{あつ}めよう！` },
+
   // What the grab button does at each machine.
   playClaw: { en: text`Play the claw machine`, ja: text`クレーンゲームをする` },
   playHockey: { en: text`Play air hockey`, ja: text`エアホッケーをする` },
   playPaddle: { en: text`Play Paddle Ball`, ja: text`パドルボールをする` },
+
+  // Paying
+  /** What a button does, and its price. */
+  priced: (label: Bilingual, price: number): Bilingual => ({
+    en: concat(label.en, text` (`, gems(price).en, text`)`),
+    ja: concat(label.ja, text`（`, gems(price).ja, text`）`),
+  }),
+  needGems: (price: number): Bilingual => ({
+    en: concat(text`You need `, gems(price).en, text` to play. Beat monsters to win some!`),
+    ja: concat(text`遊{あそ}ぶには、`, gems(price).ja, text`がいるよ。モンスターをたおして集{あつ}めよう！`),
+  }),
 
   // Choosing a game
   players: { en: text`Players`, ja: text`人数{にんずう}` },
@@ -58,7 +73,10 @@ export const arcadeText = {
 
   claw: {
     name: { en: text`Claw Machine`, ja: text`クレーンゲーム` },
-    how: { en: text`Move the claw with ◀ ▶ (or ← →), then press DROP (Space).`, ja: text`◀ ▶（← →）で動{うご}かして、「おとす」（スペース）でおろそう！` },
+    how: (price: number): Bilingual => ({
+      en: concat(text`Move the claw with ◀ ▶ (or ← →), then press DROP (Space). Each drop costs `, gems(price).en, text`.`),
+      ja: concat(text`◀ ▶（← →）で動{うご}かして、「おとす」（スペース）でおろそう！ 1回{いっかい}`, gems(price).ja, text`だよ。`),
+    }),
     left: { en: text`Left`, ja: text`左{ひだり}` },
     right: { en: text`Right`, ja: text`右{みぎ}` },
     drop: { en: text`DROP`, ja: text`おとす` },

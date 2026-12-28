@@ -3,6 +3,7 @@
 
 import { inline, type Bilingual } from "../text";
 import { arcadeText } from "../text/world3d/arcade";
+import { showGems } from "../view/gems";
 import type { ScreenId } from "../world3d/rules";
 import type { ClawEvent } from "./claw/rules";
 import { createClaw } from "./claw/view";
@@ -29,7 +30,16 @@ export interface Arcade {
 
 const NAMES: Record<ArcadeGameId, Bilingual> = { paddle: arcadeText.paddle, claw: arcadeText.claw.name, hockey: arcadeText.hockey.name };
 
-export function createArcade(heading: HTMLElement, page: HTMLElement, host: ArcadeHost, onEvent: ArcadeEvents): Arcade {
+export function createArcade(heading: HTMLElement, purse: HTMLElement, page: HTMLElement, wallet: ArcadeHost, onEvent: ArcadeEvents): Arcade {
+  const count = () => showGems(purse, wallet.gems());
+  const host: ArcadeHost = {
+    ...wallet,
+    pay(price) {
+      const paid = wallet.pay(price);
+      count();
+      return paid;
+    },
+  };
   const games: Record<ArcadeGameId, ArcadeGame> = {
     paddle: createPaddle(page, host, onEvent.paddle),
     claw: createClaw(page, host, onEvent.claw),
@@ -47,6 +57,7 @@ export function createArcade(heading: HTMLElement, page: HTMLElement, host: Arca
       heading.innerHTML = inline(NAMES[game]);
       playing = games[game];
       last = now;
+      count();
       playing.open();
     },
     close() {

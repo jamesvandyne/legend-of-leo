@@ -34,7 +34,7 @@ export const arcade = (): Place =>
         x: 5.4,
         z: 3.2,
         face: 0.4,
-        lines: [words.welcome, words.tryPaddle, words.tryClaw, words.tryHockey, words.bringFriend],
+        lines: [words.welcome, words.costsGems, words.tryPaddle, words.tryClaw, words.tryHockey, words.bringFriend],
       },
     ],
   });
