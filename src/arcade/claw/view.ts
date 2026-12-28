@@ -7,6 +7,7 @@ import { plain } from "../../view/marks";
 import { addPrize } from "../../world/arcadeWins";
 import { button } from "../buttons";
 import { bindKeys } from "../controls";
+import { PRICES } from "../prices";
 import { createStage, type GameStage } from "../stage";
 import type { ArcadeGame, ArcadeHost } from "../types";
 import { drawPrize } from "./prizes";
@@ -102,7 +103,7 @@ export function createClaw(page: HTMLElement, host: ArcadeHost, onEvent: (event:
       heading.innerHTML = stacked(words.yours).replace("<br>", " / ");
       stage.controls.append(pad, heading, shelf);
       showPrizes();
-      stage.say(words.how);
+      stage.say(words.how(PRICES.claw));
       stage.resize();
       stage.canvas.focus();
     },
@@ -118,6 +119,11 @@ export function createClaw(page: HTMLElement, host: ArcadeHost, onEvent: (event:
       if (!game || !stage) return;
       const held = (...codes: string[]) => (codes.some((c) => keys.held(c)) ? 1 : 0);
       const push = held("ArrowRight", "KeyD") - held("ArrowLeft", "KeyA") + pushed;
+      // Pressed again while the claw is busy, it costs nothing.
+      if (drop && game.stage === "waiting" && !host.pay(PRICES.claw)) {
+        drop = false;
+        stage.say(arcadeText.needGems(PRICES.claw), "bad");
+      }
       const next = stepClaw(game, { push, drop }, seconds, Math.random);
       drop = false;
       game = next.state;

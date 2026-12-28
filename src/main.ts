@@ -307,10 +307,13 @@ const world3d = createWorld3dScreen(
 );
 const arcade = createArcade(
   $("arcade-name"),
+  $("arcade-gems"),
   $("arcadepage"),
   {
     fun: () => progress.fun3d,
     keep: (fun3d) => keep({ ...progress, fun3d }),
+    gems: world3d.gems,
+    pay: world3d.pay,
     calm: () => window.matchMedia("(prefers-reduced-motion:reduce)").matches,
   },
   {

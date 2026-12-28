@@ -1,6 +1,6 @@
 # The 3D World
 
-Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 to 18 and 20 are built, 19 needs a real iPad. Not playtested.
+Status: proposed on 2026-12-23. Tickets are in `issues/`. 01 to 18, 20 and 21 are built, 19 needs a real iPad. Not playtested.
 
 Leo walks around in a 3D world seen from above: a forest and a desert with monsters and bosses, a small town, and a big city. The Village's learning games are inside its buildings.
 
@@ -32,7 +32,7 @@ The tickets are written for these. Say so if one is wrong.
 
 1. **The learning games are the same ones, with the same save.** A loaf baked in the 3D town is baked in the Village too, and stars earned at its Kanji School count in the Kanji Book as usual.
 2. **Leo's parents are "Mum" and "Dad".** This repo and the live game are public, so their real names were taken out of the prototype here.
-3. **Gems have no use yet** and are not saved. Toy Shop tickets are saved, but there is nothing to spend them on.
+3. **Gems pay for the arcade's games** (ticket 21) and are not saved. Toy Shop tickets are saved, but there is nothing to spend them on.
 
 ## How it fits the project
 
@@ -80,12 +80,13 @@ Don't assume these work because the code is there:
 | 18 | Math games in the desert | 08, 16 |
 | 19 | Try it on a real iPad | 01 |
 | 20 | Random battles | 02, 17 |
+| 21 | The arcade costs gems | 13, 14, 15 |
 
 The first playable version worth showing is 01 to 06. Ticket 19 can start as soon as 01 is in, and should: if an old iPad can't draw the forest, it changes the rest.
 
 ## Not planned
 
 - Leo's Gear Shop outfits in 3D (40 pieces to model).
-- A counter to spend tickets and gems.
+- A counter to spend tickets.
 - The Volcano, the Sea and the Ice Mountain in 3D.
 - A subway in the city.

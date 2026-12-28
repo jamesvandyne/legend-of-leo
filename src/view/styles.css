@@ -582,6 +582,8 @@ body[data-area=claw]{min-height:100vh;--neon:#ff3fa4;--rim:#ff3fa4;background:#1
 .arcade-menu .b.go{display:block;margin:12px auto}
 .arcade-menu .how{font-size:14px;line-height:1.8;color:#d9d3ee}
 .arcade-menu .wins{color:#ffe14a;font-weight:700;line-height:1.8;margin-top:8px}
+.arcade-gems{display:flex;align-items:center;margin-left:10px;color:#fff;font-size:18px;font-weight:700}.arcade-gems svg{width:16px;height:19px;margin-right:5px}
+#arcade .short{color:#ffe14a;font-size:15px;font-weight:700;line-height:1.7;margin:6px 0}
 .arcade-stage{display:flex;flex-direction:column;align-items:center;margin-top:6px}
 .arcade-screen{flex:none;border:6px solid var(--rim);border-radius:14px;box-shadow:0 0 24px var(--neon);overflow:hidden;line-height:0}
 .arcade-screen canvas{display:block;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}

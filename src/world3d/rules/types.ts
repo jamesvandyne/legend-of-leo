@@ -216,7 +216,7 @@ export interface World3dState {
   readonly here: Here;
   /** The other places he has been to, as he left them. */
   readonly away: Partial<Record<PlaceId, { readonly place: Place; readonly here: Here }>>;
-  /** Not saved, and nothing to spend them on yet. */
+  /** Spent at the arcade. Not saved. */
   readonly gems: number;
   /** For the next monster, gem... so the view can tell them apart. */
   readonly nextId: number;
